@@ -1,0 +1,59 @@
+name: sims-mod-health-registry
+x-registry: &registry
+  build: .
+  environment:
+    REGISTRY_DATABASE_URL: postgresql+psycopg://registry:${REGISTRY_DB_PASSWORD:?Set a random hex database password}@db:5432/sims_mod_health
+  read_only: true
+  tmpfs:
+    - /tmp:size=32m
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: sims_mod_health
+      POSTGRES_USER: registry
+      POSTGRES_PASSWORD: ${REGISTRY_DB_PASSWORD:?Set a random hex database password}
+    volumes:
+      - registry-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U registry -d sims_mod_health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  migrate:
+    <<: *registry
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    <<: *registry
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${REGISTRY_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+  sync:
+    <<: *registry
+    profiles: ["operator"]
+    environment:
+      REGISTRY_DATABASE_URL: postgresql+psycopg://registry:${REGISTRY_DB_PASSWORD:?Set a random hex database password}@db:5432/sims_mod_health
+      CURSEFORGE_API_KEY: ${CURSEFORGE_API_KEY:-}
+      GITHUB_RELEASES_TOKEN: ${GITHUB_RELEASES_TOKEN:-}
+    command: ["python", "-m", "app.sync_catalog", "--help"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+volumes:
+  registry-data:
