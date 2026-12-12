@@ -164,7 +164,7 @@ export function LibraryPage({
         </div>
       </section>
 
-      <LibraryStateNotice state={registryState} />
+      <LibraryStateNotice state={snapshot?.registryState ?? registryState} />
 
       {loadError && (
         <section className="library-empty" role="alert">
