@@ -67,7 +67,10 @@ fn eligible(offer: &DownloadOffer, mod_id: &str, recommended: &str, version: &st
         && offer.release_id == recommended
         && offer.version == version
         && offer.sha256.len() == 64
-        && offer.sha256.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        && offer
+            .sha256
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
         && crate::download_inbox::valid_name(&offer.filename)
 }
 
@@ -86,51 +89,91 @@ pub(crate) async fn list(db: &Path) -> Result<OfferSnapshot, String> {
     if matches!(snapshot.registry_state.as_str(), "offline" | "failure") {
         return Err("registry_download_identity_unavailable".into());
     }
-    let installation_id = snapshot.installation_id.ok_or("registry_download_no_installation")?;
+    let installation_id = snapshot
+        .installation_id
+        .ok_or("registry_download_no_installation")?;
     let patch = snapshot.game_version.ok_or("registry_download_no_patch")?;
     let mut releases_by_mod: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for item in &snapshot.items {
         if item.identity_status == "exact" {
             if let Some(identity) = &item.identity {
-                releases_by_mod.entry(identity.mod_id.clone()).or_default().insert(identity.release_id.clone());
+                releases_by_mod
+                    .entry(identity.mod_id.clone())
+                    .or_default()
+                    .insert(identity.release_id.clone());
             }
         }
     }
     let mut selected = BTreeMap::new();
     for item in &snapshot.items {
-        let (Some(identity), Some(health)) = (&item.identity, &item.health) else { continue; };
-        if !item.enabled || item.identity_status != "exact" || !identity.deterministic
-            || identity.confidence != "exact" || health.mod_id != identity.mod_id
+        let (Some(identity), Some(health)) = (&item.identity, &item.health) else {
+            continue;
+        };
+        if !item.enabled
+            || item.identity_status != "exact"
+            || !identity.deterministic
+            || identity.confidence != "exact"
+            || health.mod_id != identity.mod_id
             || health.release_id != identity.release_id
             || releases_by_mod.get(&identity.mod_id).map(BTreeSet::len) != Some(1)
         {
             continue;
         }
-        let (Some(recommended), Some(version)) = (&health.update.recommended_release_id, &health.update.recommended_version) else { continue; };
+        let (Some(recommended), Some(version)) = (
+            &health.update.recommended_release_id,
+            &health.update.recommended_version,
+        ) else {
+            continue;
+        };
         if recommended == &identity.release_id {
             continue;
         }
-        selected.insert(identity.release_id.clone(), (
-            identity.mod_id.clone(), recommended.clone(), version.clone(),
-            identity.mod_name.clone().unwrap_or_else(|| item.relative_path.clone()),
-        ));
+        selected.insert(
+            identity.release_id.clone(),
+            (
+                identity.mod_id.clone(),
+                recommended.clone(),
+                version.clone(),
+                identity
+                    .mod_name
+                    .clone()
+                    .unwrap_or_else(|| item.relative_path.clone()),
+            ),
+        );
     }
     let ids = selected.keys().cloned().collect::<Vec<_>>();
     let recommended_mods = ids.len();
     let mut seen = BTreeSet::new();
     let mut offers = Vec::new();
-    for offer in client.recommended_downloads(&patch, &ids).await.map_err(error)? {
-        let Some((mod_id, release, version, name)) = selected.get(&offer.installed_release_id) else { continue; };
+    for offer in client
+        .recommended_downloads(&patch, &ids)
+        .await
+        .map_err(error)?
+    {
+        let Some((mod_id, release, version, name)) = selected.get(&offer.installed_release_id)
+        else {
+            continue;
+        };
         if !eligible(&offer, mod_id, release, version) || !seen.insert(offer.artifact_id.clone()) {
             continue;
         }
         offers.push(OfferView {
-            installed_release_id: offer.installed_release_id, release_id: offer.release_id,
-            artifact_id: offer.artifact_id, mod_name: name.clone(), version: offer.version,
-            filename: offer.filename, source_url: offer.source_url, sha256: offer.sha256,
+            installed_release_id: offer.installed_release_id,
+            release_id: offer.release_id,
+            artifact_id: offer.artifact_id,
+            mod_name: name.clone(),
+            version: offer.version,
+            filename: offer.filename,
+            source_url: offer.source_url,
+            sha256: offer.sha256,
         });
     }
-    Ok(OfferSnapshot { installation_id, patch_version: patch, offers, recommended_mods })
+    Ok(OfferSnapshot {
+        installation_id,
+        patch_version: patch,
+        offers,
+        recommended_mods,
+    })
 }
 
 pub(crate) async fn enqueue(db: &Path, request: QueueRequest) -> Result<Vec<QueueOutcome>, String> {
@@ -138,7 +181,9 @@ pub(crate) async fn enqueue(db: &Path, request: QueueRequest) -> Result<Vec<Queu
         return Err("registry_download_batch_limit".into());
     }
     let snapshot = list(db).await?;
-    if snapshot.installation_id != request.installation_id || snapshot.patch_version != request.patch_version {
+    if snapshot.installation_id != request.installation_id
+        || snapshot.patch_version != request.patch_version
+    {
         return Err("registry_download_scope_changed".into());
     }
     let mut seen = BTreeSet::new();
@@ -147,11 +192,17 @@ pub(crate) async fn enqueue(db: &Path, request: QueueRequest) -> Result<Vec<Queu
         if !seen.insert(selection.artifact_id.clone()) {
             continue;
         }
-        let result = match snapshot.offers.iter().find(|offer|
-            offer.artifact_id == selection.artifact_id && offer.release_id == selection.release_id
-            && offer.sha256 == selection.sha256
-        ) {
-            Some(offer) => bulk_prepare::enqueue_github(db, offer.filename.clone(), offer.source_url.clone(), offer.sha256.clone()),
+        let result = match snapshot.offers.iter().find(|offer| {
+            offer.artifact_id == selection.artifact_id
+                && offer.release_id == selection.release_id
+                && offer.sha256 == selection.sha256
+        }) {
+            Some(offer) => bulk_prepare::enqueue_github(
+                db,
+                offer.filename.clone(),
+                offer.source_url.clone(),
+                offer.sha256.clone(),
+            ),
             None => Err("registry_download_offer_changed".into()),
         };
         outcomes.push(QueueOutcome {
@@ -169,14 +220,18 @@ mod tests {
     #[test]
     fn offer_must_match_exact_recommended_identity() {
         let offer = DownloadOffer {
-            installed_release_id: "old".into(), release_id: "new".into(), mod_id: "mod".into(),
-            artifact_id: "asset".into(), filename: "mod.zip".into(),
+            installed_release_id: "old".into(),
+            release_id: "new".into(),
+            mod_id: "mod".into(),
+            artifact_id: "asset".into(),
+            filename: "mod.zip".into(),
             source_url: "https://github.com/o/r/releases/download/v/mod.zip".into(),
-            sha256: "a".repeat(64), version: "2".into(),
+            sha256: "a".repeat(64),
+            version: "2".into(),
         };
-        assert!(eligible(&offer,"mod","new","2"));
-        assert!(!eligible(&offer,"other","new","2"));
-        assert!(!eligible(&offer,"mod","latest","2"));
-        assert!(!eligible(&offer,"mod","new","3"));
+        assert!(eligible(&offer, "mod", "new", "2"));
+        assert!(!eligible(&offer, "other", "new", "2"));
+        assert!(!eligible(&offer, "mod", "latest", "2"));
+        assert!(!eligible(&offer, "mod", "new", "3"));
     }
 }

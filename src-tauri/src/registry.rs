@@ -377,7 +377,10 @@ impl RegistryClient {
                 .await?;
             if response.patch_version != patch_version
                 || response.offers.len() > 500
-                || response.offers.iter().any(|offer| !chunk.contains(&offer.installed_release_id))
+                || response
+                    .offers
+                    .iter()
+                    .any(|offer| !chunk.contains(&offer.installed_release_id))
             {
                 return Err(RegistryError::InvalidResponse);
             }
