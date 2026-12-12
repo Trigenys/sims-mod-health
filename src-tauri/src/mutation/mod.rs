@@ -666,43 +666,8 @@ async fn download_and_stage(
         None,
     )?;
 
-    let source_url = validate_source_url(&request.source_kind, &request.source_url)?;
-    let source_kind = request.source_kind.clone();
-    let client = Client::builder()
-        .timeout(std::time::Duration::from_secs(60))
-        .redirect(Policy::custom(move |attempt| {
-            if source_url_allowed(&source_kind, attempt.url()) {
-                attempt.follow()
-            } else {
-                attempt.error("redirect target is not allowlisted for this source adapter")
-            }
-        }))
-        .build()?;
-
-    let mut response = client.get(source_url).send().await?.error_for_status()?;
-    if response
-        .content_length()
-        .map(|size| size > MAX_DOWNLOAD_BYTES)
-        .unwrap_or(false)
-    {
-        return Err(MutationError::DownloadTooLarge);
-    }
-
     let download_path = prepared.staging_root.join("replacement.download");
-    let mut file = File::create(&download_path)?;
-    let mut written = 0_u64;
-
-    while let Some(chunk) = response.chunk().await? {
-        written = written.saturating_add(chunk.len() as u64);
-        if written > MAX_DOWNLOAD_BYTES {
-            drop(file);
-            let _ = fs::remove_file(&download_path);
-            return Err(MutationError::DownloadTooLarge);
-        }
-        file.write_all(&chunk)?;
-    }
-    file.flush()?;
-    drop(file);
+    download_to_file(&request.source_kind, &request.source_url, &download_path).await?;
 
     let observed_sha256 = hash_file(&download_path)?;
     if let Some(expected) = prepared.expected_sha256.as_ref() {
@@ -745,6 +710,55 @@ async fn download_and_stage(
         &detail,
         None,
     )?;
+
+    Ok(())
+}
+
+// Shared by the legacy single-file transaction and the new inbox.
+// Only the caller's private staging path is written.
+pub(crate) async fn download_to_file(
+    source_kind: &str,
+    source_url: &str,
+    download_path: &Path,
+) -> Result<(), MutationError> {
+    let source_url = validate_source_url(source_kind, source_url)?;
+    let source_kind = source_kind.to_owned();
+    let client = Client::builder()
+        .connect_timeout(std::time::Duration::from_secs(15))
+        .timeout(std::time::Duration::from_secs(600))
+        .redirect(Policy::custom(move |attempt| {
+            if attempt.previous().len() < 5 && source_url_allowed(&source_kind, attempt.url()) {
+                attempt.follow()
+            } else {
+                attempt.error("redirect target is not allowlisted for this source adapter")
+            }
+        }))
+        .build()?;
+
+    let mut response = client.get(source_url).send().await?.error_for_status()?;
+    if response
+        .content_length()
+        .map(|size| size > MAX_DOWNLOAD_BYTES)
+        .unwrap_or(false)
+    {
+        return Err(MutationError::DownloadTooLarge);
+    }
+
+    let mut file = File::create(download_path)?;
+    let mut written = 0_u64;
+
+    while let Some(chunk) = response.chunk().await? {
+        written = written.saturating_add(chunk.len() as u64);
+        if written > MAX_DOWNLOAD_BYTES {
+            drop(file);
+            let _ = fs::remove_file(download_path);
+            return Err(MutationError::DownloadTooLarge);
+        }
+        file.write_all(&chunk)?;
+    }
+    file.flush()?;
+    file.sync_all()?;
+    drop(file);
 
     Ok(())
 }
