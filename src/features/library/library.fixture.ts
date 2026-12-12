@@ -18,6 +18,14 @@ export type EvidenceItem = {
   source?: string;
 };
 
+export type SourceBindingFile = {
+  installationId: number;
+  fileId: number;
+  relativePath: string;
+  sha256: string;
+  sourceUrl: string | null;
+};
+
 export type LibraryItem = {
   id: string;
   canonicalName: string;
@@ -37,6 +45,7 @@ export type LibraryItem = {
   whatItDoes: string;
   dependencies: { name: string; state: "Installed" | "Missing" | "Outdated" }[];
   localFiles: string[];
+  sourceBindingFiles?: SourceBindingFile[];
   evidence: EvidenceItem[];
   relatedMods: string[];
   gameVersion?: string | null;
