@@ -255,10 +255,7 @@ impl RegistryClient {
             .redirect(Policy::none())
             .build()?;
 
-        Ok(Self {
-            base_url,
-            client,
-        })
+        Ok(Self { base_url, client })
     }
 
     pub(crate) async fn check_ready(&self) -> Result<(), RegistryError> {
@@ -503,7 +500,10 @@ pub(crate) fn save_configuration(
     }
     if value.trim().is_empty() {
         connection
-            .execute("DELETE FROM preferences WHERE key = 'registry.base_url'", [])
+            .execute(
+                "DELETE FROM preferences WHERE key = 'registry.base_url'",
+                [],
+            )
             .map_err(|error| error.to_string())?;
     } else {
         let url = validate_registry_url(value).map_err(|error| error.to_string())?;

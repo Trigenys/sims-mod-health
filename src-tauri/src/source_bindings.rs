@@ -152,7 +152,9 @@ mod tests {
             )
             .unwrap();
         drop(connection);
-        assert!(crate::library::load(&db).unwrap().items[0].source_url.is_none());
+        assert!(crate::library::load(&db).unwrap().items[0]
+            .source_url
+            .is_none());
         assert_eq!(
             set(&db, request(&hash, None)).unwrap_err(),
             "source_binding_stale"
@@ -167,7 +169,9 @@ mod tests {
             .unwrap();
         drop(connection);
         set(&db, request(&hash, None)).unwrap();
-        assert!(crate::library::load(&db).unwrap().items[0].source_url.is_none());
+        assert!(crate::library::load(&db).unwrap().items[0]
+            .source_url
+            .is_none());
     }
 
     #[test]

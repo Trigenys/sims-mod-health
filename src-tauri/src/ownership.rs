@@ -47,20 +47,20 @@ pub(crate) struct SaveManifestRequest {
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ManifestMember {
-    relative_path: String,
-    sha256: String,
-    role: String,
-    index_matches: bool,
+    pub(crate) relative_path: String,
+    pub(crate) sha256: String,
+    pub(crate) role: String,
+    pub(crate) index_matches: bool,
 }
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct OwnershipManifest {
-    id: i64,
-    installation_id: i64,
-    name: String,
-    revision: i64,
-    members: Vec<ManifestMember>,
+    pub(crate) id: i64,
+    pub(crate) installation_id: i64,
+    pub(crate) name: String,
+    pub(crate) revision: i64,
+    pub(crate) members: Vec<ManifestMember>,
 }
 
 fn valid_hash(value: &str) -> bool {
@@ -81,7 +81,9 @@ fn path_key(value: &str) -> Result<String, String> {
                 || part == ".."
                 || part.ends_with('.')
                 || part.ends_with(' ')
-                || part.chars().any(|c| c.is_control() || "<>:\"|?*".contains(c))
+                || part
+                    .chars()
+                    .any(|c| c.is_control() || "<>:\"|?*".contains(c))
         })
     {
         return Err("ownership_invalid_path".into());
@@ -154,7 +156,11 @@ fn save_in(connection: &mut Connection, request: SaveManifestRequest) -> Result<
                    AND lf.file_kind IN ('package', 'ts4script')
                    AND f.kind = 'sha256' AND f.algorithm_version = 'sha256-v1'
                  GROUP BY lf.id HAVING COUNT(DISTINCT f.value) = 1",
-                params![member.file_id, request.installation_id, member.relative_path],
+                params![
+                    member.file_id,
+                    request.installation_id,
+                    member.relative_path
+                ],
                 |row| row.get(0),
             )
             .optional()
@@ -181,7 +187,13 @@ fn save_in(connection: &mut Connection, request: SaveManifestRequest) -> Result<
         tx.execute(
             "INSERT INTO ownership_members (manifest_id, path_key, relative_path, sha256, role)
              VALUES (?1, ?2, ?3, ?4, ?5)",
-            params![id, key, member.relative_path, member.sha256, member.role.as_str()],
+            params![
+                id,
+                key,
+                member.relative_path,
+                member.sha256,
+                member.role.as_str()
+            ],
         )
         .map_err(sql_error)?;
     }
@@ -269,7 +281,6 @@ pub(crate) fn remove(
     Ok(())
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -335,7 +346,10 @@ mod tests {
         let manifests = list(&db, 1).unwrap();
         assert_eq!(manifests[0].id, id);
         assert_eq!(manifests[0].members.len(), 2);
-        assert!(manifests[0].members.iter().all(|member| member.index_matches));
+        assert!(manifests[0]
+            .members
+            .iter()
+            .all(|member| member.index_matches));
         let connection = storage::open(&db).unwrap();
         connection
             .execute("DELETE FROM local_files WHERE id = 1", [])
@@ -384,8 +398,14 @@ mod tests {
         edit.manifest_id = Some(id);
         edit.expected_revision = Some(1);
         save(&db, edit).unwrap();
-        assert_eq!(remove(&db, 1, id, 1).unwrap_err(), "ownership_stale_revision");
-        assert_eq!(remove(&db, 2, id, 2).unwrap_err(), "ownership_stale_revision");
+        assert_eq!(
+            remove(&db, 1, id, 1).unwrap_err(),
+            "ownership_stale_revision"
+        );
+        assert_eq!(
+            remove(&db, 2, id, 2).unwrap_err(),
+            "ownership_stale_revision"
+        );
         assert_eq!(list(&db, 1).unwrap()[0].revision, 2);
         let invalid = request(vec![member(3, "Core.package", MemberRole::Exclusive)]);
         assert_eq!(save(&db, invalid).unwrap_err(), "ownership_stale_member");
