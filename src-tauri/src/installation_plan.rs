@@ -11,7 +11,7 @@ use crate::{
     ownership, storage,
 };
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct PlanRequest {
     pub(crate) installation_id: i64,

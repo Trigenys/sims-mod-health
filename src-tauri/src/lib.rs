@@ -1,4 +1,5 @@
 mod archive_engine;
+mod bulk_install;
 mod bulk_prepare;
 mod conflicts;
 mod dbpf;
@@ -783,6 +784,49 @@ async fn recover_reviewed_mod(
     .map_err(|error| error.to_string())?
 }
 
+#[tauri::command]
+async fn suggest_bulk_replacements(
+    state: State<'_, AppState>,
+    installation_id: i64,
+    job_ids: Vec<i64>,
+) -> Result<Vec<bulk_install::Suggestion>, String> {
+    let database = state.database_path.clone();
+    let app = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        bulk_install::suggestions(&database, &app, installation_id, job_ids)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn preview_bulk_replacements(
+    state: State<'_, AppState>,
+    requests: Vec<installation_plan::PlanRequest>,
+) -> Result<Vec<bulk_install::PreviewOutcome>, String> {
+    let database = state.database_path.clone();
+    let app = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        bulk_install::previews(&database, &app, requests)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn install_bulk_replacements(
+    state: State<'_, AppState>,
+    requests: Vec<live_installation::InstallRequest>,
+) -> Result<Vec<bulk_install::InstallOutcome>, String> {
+    let database = state.database_path.clone();
+    let app = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        bulk_install::install(&database, &app, requests)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
 fn installed_id(
     connection: &rusqlite::Connection,
     installation: &InstallationCandidate,
@@ -905,6 +949,9 @@ pub fn run() {
             preview_installation_plan,
             rehearse_installation_plan,
             install_reviewed_mod,
+            suggest_bulk_replacements,
+            preview_bulk_replacements,
+            install_bulk_replacements,
             recover_reviewed_mod,
             check_game_process,
             list_pending_mod_install_transactions,

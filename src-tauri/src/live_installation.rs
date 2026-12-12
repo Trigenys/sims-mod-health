@@ -23,9 +23,9 @@ pub(crate) struct InstallRequest {
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct InstallResult {
-    transaction_id: String,
-    changed_files: usize,
-    rescan_required: bool,
+    pub(crate) transaction_id: String,
+    pub(crate) changed_files: usize,
+    pub(crate) rescan_required: bool,
 }
 
 fn error(e: impl std::fmt::Display) -> String {
