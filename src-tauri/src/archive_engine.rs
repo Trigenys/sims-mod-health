@@ -211,4 +211,55 @@ mod tests {
         let root = tempfile::TempDir::new().unwrap();
         assert!(stage_member(&b"<html>not a mod"[..], root.path(), "a.package".into(), 15, 0).is_err());
     }
+
+    fn zip_bytes(entries: &[(&str, &[u8])]) -> Vec<u8> {
+        use std::io::Cursor;
+        use zip::{write::{SimpleFileOptions, ZipWriter}, CompressionMethod};
+        let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
+        let options = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
+        for (name, bytes) in entries {
+            writer.start_file(*name, options).unwrap();
+            writer.write_all(bytes).unwrap();
+        }
+        writer.finish().unwrap().into_inner()
+    }
+
+    fn inbox_fixture(root: &Path, bytes: &[u8]) {
+        let job = root.join("download-inbox").join("123-1-0");
+        fs::create_dir_all(&job).unwrap();
+        let payload = job.join("payload");
+        fs::write(&payload, bytes).unwrap();
+        let marker = serde_json::json!({
+            "id": "123-1-0", "filename": "mod.zip", "sizeBytes": bytes.len(),
+            "sha256": hash(&payload).unwrap(), "sourceKind": "manual", "integrity": "observed_only"
+        });
+        fs::write(job.join("entry.json"), serde_json::to_vec(&marker).unwrap()).unwrap();
+    }
+
+    #[test]
+    fn zip_stages_script_as_one_file_and_retains_ignored_entries() {
+        let root = tempfile::TempDir::new().unwrap();
+        let script = zip_bytes(&[("module.pyc", b"fixture")]);
+        let outer = zip_bytes(&[("Folder/core.ts4script", &script), ("README.txt", b"read me")]);
+        inbox_fixture(root.path(), &outer);
+        let inspection = inspect(root.path(), "123-1-0").unwrap();
+        assert_eq!(inspection.members.len(), 1);
+        assert_eq!(inspection.members[0].relative_path, "Folder/core.ts4script");
+        assert_eq!(inspection.ignored, vec!["README.txt"]);
+        assert!(load(root.path(), "123-1-0", &inspection.inspection_id).is_ok());
+        let staged = root.path().join("download-inbox").join("123-1-0")
+            .join(&inspection.inspection_id).join(&inspection.members[0].staged_name);
+        fs::write(staged, b"tampered").unwrap();
+        assert!(load(root.path(), "123-1-0", &inspection.inspection_id).is_err());
+    }
+
+    #[test]
+    fn case_colliding_archive_members_never_publish() {
+        let root = tempfile::TempDir::new().unwrap();
+        let script = zip_bytes(&[("module.pyc", b"fixture")]);
+        let outer = zip_bytes(&[("core.ts4script", &script), ("CORE.ts4script", &script)]);
+        inbox_fixture(root.path(), &outer);
+        assert!(inspect(root.path(), "123-1-0").is_err());
+    }
+
 }
