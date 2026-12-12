@@ -11,13 +11,13 @@ use crate::{
     mods_gate, storage,
 };
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct InstallRequest {
-    plan: PlanRequest,
-    review_token: String,
-    confirmed_source_and_dependencies: bool,
-    confirmed_game_closed: bool,
+    pub(crate) plan: PlanRequest,
+    pub(crate) review_token: String,
+    pub(crate) confirmed_source_and_dependencies: bool,
+    pub(crate) confirmed_game_closed: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -61,6 +61,10 @@ fn authorize(plan: &Plan, token: &str, source: bool, closed: bool) -> Result<(),
 pub(crate) fn install(db: &Path, app: &Path, request: InstallRequest) -> Result<InstallResult, String> {
     // All supported mutations and ownership edits share this database gate.
     let _gate = mods_gate::acquire(db)?;
+    install_locked(db, app, request)
+}
+
+pub(crate) fn install_locked(db: &Path, app: &Path, request: InstallRequest) -> Result<InstallResult, String> {
     game_closed()?;
     let plan = installation_plan::preview(db, app, request.plan.clone())?;
     authorize(&plan, &request.review_token, request.confirmed_source_and_dependencies,
