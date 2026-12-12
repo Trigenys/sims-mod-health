@@ -91,10 +91,10 @@ struct LocalInstallation {
 }
 
 #[derive(Debug, Clone)]
-struct ProbeBinding {
+pub(crate) struct ProbeBinding {
     local_file_id: i64,
     relative_path: String,
-    probe: RegistryArtifactProbe,
+    pub(crate) probe: RegistryArtifactProbe,
 }
 
 #[derive(Debug, Clone)]
@@ -182,7 +182,7 @@ pub(crate) fn load_local_context(
     let scan = latest_scan(&connection, installation.id)?;
     let (indexed_count, enabled_file_count, script_mods, package_files) =
         local_file_counts(&connection, installation.id)?;
-    let probes = load_registry_probes(&connection, installation.id)?;
+    let probes = load_registry_probes(&connection, installation.id, false)?;
 
     let (exact_duplicates, conflict_aggregation, analysis_partial) =
         match conflicts::analyze_installation(&connection, installation.id, &installation.mods_root)
@@ -609,9 +609,10 @@ fn local_file_counts(
     )
 }
 
-fn load_registry_probes(
+pub(crate) fn load_registry_probes(
     connection: &Connection,
     installation_id: i64,
+    include_disabled: bool,
 ) -> Result<Vec<ProbeBinding>, rusqlite::Error> {
     let mut statement = connection.prepare(
         "SELECT
@@ -630,12 +631,12 @@ fn load_registry_probes(
            ON f.local_file_id = lf.id
           AND f.kind IN ('sha256', 'curseforge', 'resource_signature', 'script_signature')
          WHERE lf.installation_id = ?1
-           AND lf.enabled = 1
+           AND (lf.enabled = 1 OR ?2)
            AND lf.file_kind IN ('package', 'ts4script')
          ORDER BY lf.id, f.kind",
     )?;
 
-    let rows = statement.query_map([installation_id], |row| {
+    let rows = statement.query_map(rusqlite::params![installation_id, include_disabled], |row| {
         Ok((
             row.get::<_, i64>(0)?,
             row.get::<_, String>(1)?,
