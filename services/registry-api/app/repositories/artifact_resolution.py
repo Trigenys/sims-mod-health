@@ -24,6 +24,9 @@ class ArtifactResolutionRecord:
     mod_id: uuid.UUID
     creator_id: uuid.UUID
     fingerprint: FingerprintKey
+    mod_name: str
+    creator_name: str
+    release_version: str | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -137,10 +140,14 @@ class ArtifactResolutionRepository:
                 ModRelease.id,
                 Mod.id,
                 Mod.creator_id,
+                Mod.name,
+                Creator.display_name,
+                ModRelease.version,
             )
             .join(Artifact, Artifact.id == Fingerprint.artifact_id)
             .join(ModRelease, ModRelease.id == Artifact.release_id)
             .join(Mod, Mod.id == ModRelease.mod_id)
+            .join(Creator, Creator.id == Mod.creator_id)
             .where(
                 tuple_(
                     Fingerprint.kind,
@@ -166,6 +173,9 @@ class ArtifactResolutionRepository:
                     mod_id=row[5],
                     creator_id=row[6],
                     fingerprint=key,
+                    mod_name=row[7],
+                    creator_name=row[8],
+                    release_version=row[9],
                 )
             )
 
