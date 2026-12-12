@@ -636,19 +636,22 @@ pub(crate) fn load_registry_probes(
          ORDER BY lf.id, f.kind",
     )?;
 
-    let rows = statement.query_map(rusqlite::params![installation_id, include_disabled], |row| {
-        Ok((
-            row.get::<_, i64>(0)?,
-            row.get::<_, String>(1)?,
-            row.get::<_, String>(2)?,
-            row.get::<_, Option<i64>>(3)?,
-            row.get::<_, Option<String>>(4)?,
-            row.get::<_, Option<String>>(5)?,
-            row.get::<_, Option<String>>(6)?,
-            row.get::<_, Option<String>>(7)?,
-            row.get::<_, Option<String>>(8)?,
-        ))
-    })?;
+    let rows = statement.query_map(
+        rusqlite::params![installation_id, include_disabled],
+        |row| {
+            Ok((
+                row.get::<_, i64>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, Option<i64>>(3)?,
+                row.get::<_, Option<String>>(4)?,
+                row.get::<_, Option<String>>(5)?,
+                row.get::<_, Option<String>>(6)?,
+                row.get::<_, Option<String>>(7)?,
+                row.get::<_, Option<String>>(8)?,
+            ))
+        },
+    )?;
 
     let mut bindings: Vec<ProbeBinding> = Vec::new();
     let mut index_by_file: HashMap<i64, usize> = HashMap::new();
