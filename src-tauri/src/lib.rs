@@ -6,13 +6,13 @@ mod discovery;
 mod fingerprint;
 mod game;
 mod library;
-mod source_bindings;
-mod ownership;
 mod mutation;
 mod overview;
+mod ownership;
 mod privacy;
 mod registry;
 mod scanner;
+mod source_bindings;
 mod storage;
 mod ts4script;
 
