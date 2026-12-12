@@ -47,7 +47,9 @@ fn err(error: impl std::fmt::Display) -> String {
 
 fn journal(db: &Path) -> Result<Connection, String> {
     let connection = storage::open(db).map_err(err)?;
-    connection.execute_batch("PRAGMA synchronous = FULL;").map_err(err)?;
+    connection
+        .execute_batch("PRAGMA synchronous = FULL;")
+        .map_err(err)?;
     Ok(connection)
 }
 
@@ -63,8 +65,11 @@ fn canonical_dir(path: &Path) -> Result<PathBuf, String> {
 // by this helper; live caller must provide exclusive access.
 fn target(root: &Path, relative: &str) -> Result<PathBuf, String> {
     let path = archive_engine::normalized_path(relative)?;
-    let extension = Path::new(&path).extension().and_then(|v| v.to_str())
-        .unwrap_or("").to_ascii_lowercase();
+    let extension = Path::new(&path)
+        .extension()
+        .and_then(|v| v.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
     if !matches!(extension.as_str(), "package" | "ts4script") {
         return Err("transaction_invalid_target".into());
     }
@@ -106,15 +111,25 @@ fn verify(path: &Path, expected: Option<&str>) -> Result<(), String> {
 }
 
 fn valid_hash(value: &str) -> bool {
-    value.len() == 64 && value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    value.len() == 64
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
 fn copy_verified(source: &Path, destination: &Path, expected: &str) -> Result<(), String> {
     verify(source, Some(expected))?;
     let mut input = File::open(source).map_err(err)?;
-    let mut output = OpenOptions::new().write(true).create_new(true)
-        .open(destination).map_err(err)?;
-    let copied = std::io::copy(&mut Read::by_ref(&mut input).take(MAX_FILE_BYTES + 1), &mut output).map_err(err)?;
+    let mut output = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(destination)
+        .map_err(err)?;
+    let copied = std::io::copy(
+        &mut Read::by_ref(&mut input).take(MAX_FILE_BYTES + 1),
+        &mut output,
+    )
+    .map_err(err)?;
     if copied > MAX_FILE_BYTES {
         return Err("transaction_size_limit".into());
     }
@@ -142,27 +157,43 @@ fn state(connection: &Connection, id: &str, value: &str) -> Result<(), String> {
         "UPDATE mod_install_journal SET state = ?2, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?1",
         params![id, value],
     ).map_err(err)?;
-    if changed != 1 { return Err("transaction_missing".into()); }
+    if changed != 1 {
+        return Err("transaction_missing".into());
+    }
     Ok(())
 }
 
 fn step_state(connection: &Connection, id: &str, ordinal: i64, value: &str) -> Result<(), String> {
-    let changed = connection.execute(
-        "UPDATE mod_install_steps SET state = ?3 WHERE transaction_id = ?1 AND ordinal = ?2",
-        params![id, ordinal, value],
-    ).map_err(err)?;
-    if changed != 1 { return Err("transaction_step_missing".into()); }
+    let changed = connection
+        .execute(
+            "UPDATE mod_install_steps SET state = ?3 WHERE transaction_id = ?1 AND ordinal = ?2",
+            params![id, ordinal, value],
+        )
+        .map_err(err)?;
+    if changed != 1 {
+        return Err("transaction_step_missing".into());
+    }
     Ok(())
 }
 
 fn steps(connection: &Connection, id: &str) -> Result<Vec<Step>, String> {
-    let mut statement = connection.prepare(
-        "SELECT ordinal, relative_path, old_sha256, new_sha256, state
+    let mut statement = connection
+        .prepare(
+            "SELECT ordinal, relative_path, old_sha256, new_sha256, state
          FROM mod_install_steps WHERE transaction_id = ?1 ORDER BY ordinal",
-    ).map_err(err)?;
-    let rows = statement.query_map([id], |row| Ok(Step {
-        ordinal: row.get(0)?, path: row.get(1)?, old: row.get(2)?, new: row.get(3)?, state: row.get(4)?,
-    })).map_err(err)?;
+        )
+        .map_err(err)?;
+    let rows = statement
+        .query_map([id], |row| {
+            Ok(Step {
+                ordinal: row.get(0)?,
+                path: row.get(1)?,
+                old: row.get(2)?,
+                new: row.get(3)?,
+                state: row.get(4)?,
+            })
+        })
+        .map_err(err)?;
     rows.collect::<Result<Vec<_>, _>>().map_err(err)
 }
 
@@ -179,7 +210,9 @@ fn backup_base(app_data: &Path) -> Result<PathBuf, String> {
         Err(e) => return Err(err(e)),
     }
     let root = canonical_dir(&root)?;
-    if root.parent() != Some(parent.as_path()) { return Err("transaction_backup_root".into()); }
+    if root.parent() != Some(parent.as_path()) {
+        return Err("transaction_backup_root".into());
+    }
     Ok(root)
 }
 
@@ -196,9 +229,13 @@ pub(crate) fn prepare(
     }
     let _gate = crate::mods_gate::acquire(db)?;
     let mut connection = journal(db)?;
-    let stored: String = connection.query_row(
-        "SELECT mods_root FROM installations WHERE id = ?1", [installation_id], |r| r.get(0),
-    ).map_err(err)?;
+    let stored: String = connection
+        .query_row(
+            "SELECT mods_root FROM installations WHERE id = ?1",
+            [installation_id],
+            |r| r.get(0),
+        )
+        .map_err(err)?;
     let root = canonical_dir(Path::new(&stored))?;
     let base = backup_base(app_data)?;
     if base.starts_with(&root) || root.starts_with(&base) {
@@ -210,7 +247,11 @@ pub(crate) fn prepare(
         let path = archive_engine::normalized_path(&change.relative_path)?;
         if !seen.insert(path.to_lowercase())
             || change.old_sha256 == change.new_sha256
-            || change.old_sha256.iter().chain(change.new_sha256.iter()).any(|h| !valid_hash(h))
+            || change
+                .old_sha256
+                .iter()
+                .chain(change.new_sha256.iter())
+                .any(|h| !valid_hash(h))
             || change.staged.is_some() != change.new_sha256.is_some()
         {
             return Err("transaction_invalid_change".into());
@@ -241,19 +282,34 @@ pub(crate) fn prepare(
     Ok(id)
 }
 
-fn load_roots(connection: &Connection, app_data: &Path, id: &str) -> Result<(PathBuf, PathBuf, String), String> {
-    if !safe_id(id) { return Err("transaction_invalid_id".into()); }
-    let (root, backup, status, current): (String, String, String, String) = connection.query_row(
-        "SELECT j.mods_root, j.backup_root, j.state, i.mods_root FROM mod_install_journal j
+fn load_roots(
+    connection: &Connection,
+    app_data: &Path,
+    id: &str,
+) -> Result<(PathBuf, PathBuf, String), String> {
+    if !safe_id(id) {
+        return Err("transaction_invalid_id".into());
+    }
+    let (root, backup, status, current): (String, String, String, String) = connection
+        .query_row(
+            "SELECT j.mods_root, j.backup_root, j.state, i.mods_root FROM mod_install_journal j
          JOIN installations i ON i.id = j.installation_id WHERE j.id = ?1",
-        [id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
-    ).optional().map_err(err)?.ok_or("transaction_missing")?;
+            [id],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+        )
+        .optional()
+        .map_err(err)?
+        .ok_or("transaction_missing")?;
     let root = PathBuf::from(root);
     let backup = PathBuf::from(backup);
-    if canonical_dir(&root)? != root || canonical_dir(Path::new(&current))? != root
-        || canonical_dir(&backup)? != backup || backup.parent() != Some(backup_base(app_data)?.as_path())
+    if canonical_dir(&root)? != root
+        || canonical_dir(Path::new(&current))? != root
+        || canonical_dir(&backup)? != backup
+        || backup.parent() != Some(backup_base(app_data)?.as_path())
         || backup.file_name().and_then(|n| n.to_str()) != Some(id)
-    { return Err("transaction_root_changed".into()); }
+    {
+        return Err("transaction_root_changed".into());
+    }
     Ok((root, backup, status))
 }
 
@@ -292,13 +348,19 @@ pub(crate) fn apply(
     let _gate = crate::mods_gate::acquire(db)?;
     let connection = journal(db)?;
     let (root, backup, status) = load_roots(&connection, app_data, id)?;
-    if status != "prepared" { return Err("transaction_not_prepared".into()); }
+    if status != "prepared" {
+        return Err("transaction_not_prepared".into());
+    }
     let steps = steps(&connection, id)?;
     // Verify the entire set again before touching any target.
     for step in &steps {
         verify(&target(&root, &step.path)?, step.old.as_deref())?;
-        if let Some(old) = &step.old { verify(&backup_path(&backup, step.ordinal), Some(old))?; }
-        if let Some(new) = &step.new { verify(&staged_path(&backup, step.ordinal), Some(new))?; }
+        if let Some(old) = &step.old {
+            verify(&backup_path(&backup, step.ordinal), Some(old))?;
+        }
+        if let Some(new) = &step.new {
+            verify(&staged_path(&backup, step.ordinal), Some(new))?;
+        }
     }
     state(&connection, id, "applying")?;
     let result = (|| {
@@ -310,7 +372,9 @@ pub(crate) fn apply(
             step_state(&connection, id, step.ordinal, "applied")?;
             checkpoint("applied", step.ordinal)?;
         }
-        for step in &steps { verify(&target(&root, &step.path)?, step.new.as_deref())?; }
+        for step in &steps {
+            verify(&target(&root, &step.path)?, step.new.as_deref())?;
+        }
         state(&connection, id, "completed")
     })();
     if let Err(cause) = result {
@@ -333,8 +397,13 @@ pub(crate) fn rollback(db: &Path, app_data: &Path, id: &str) -> Result<(), Strin
 fn rollback_inner(db: &Path, app_data: &Path, id: &str) -> Result<(), String> {
     let connection = journal(db)?;
     let (root, backup, status) = load_roots(&connection, app_data, id)?;
-    if status == "rolled_back" { return Ok(()); }
-    if !matches!(status.as_str(), "prepared" | "applying" | "rolling_back" | "recovery_required") {
+    if status == "rolled_back" {
+        return Ok(());
+    }
+    if !matches!(
+        status.as_str(),
+        "prepared" | "applying" | "rolling_back" | "recovery_required"
+    ) {
         return Err("transaction_not_recoverable".into());
     }
     state(&connection, id, "rolling_back")?;
@@ -345,11 +414,15 @@ fn rollback_inner(db: &Path, app_data: &Path, id: &str) -> Result<(), String> {
             let destination = target(&root, &step.path)?;
             let observed = hash_state(&destination)?;
             if matches!(step.state.as_str(), "pending" | "restored") {
-                if observed != step.old { return Err("transaction_external_change".into()); }
+                if observed != step.old {
+                    return Err("transaction_external_change".into());
+                }
             } else if observed != step.old && observed != step.new {
                 return Err("transaction_external_change".into());
             }
-            if let Some(old) = &step.old { verify(&backup_path(&backup, step.ordinal), Some(old))?; }
+            if let Some(old) = &step.old {
+                verify(&backup_path(&backup, step.ordinal), Some(old))?;
+            }
         }
         for step in steps.iter().rev() {
             let destination = target(&root, &step.path)?;
@@ -362,7 +435,9 @@ fn rollback_inner(db: &Path, app_data: &Path, id: &str) -> Result<(), String> {
                     let temporary = temp_path(&destination, id, step.ordinal, "restore")?;
                     // A previous recovery may have staged the exact backup.
                     match hash_state(&temporary)? {
-                        None => copy_verified(&backup_path(&backup, step.ordinal), &temporary, old)?,
+                        None => {
+                            copy_verified(&backup_path(&backup, step.ordinal), &temporary, old)?
+                        }
                         Some(hash) if hash == *old => (),
                         _ => return Err("transaction_restore_temp_conflict".into()),
                     }
@@ -393,7 +468,9 @@ fn rollback_inner(db: &Path, app_data: &Path, id: &str) -> Result<(), String> {
         }
         state(&connection, id, "rolled_back")
     })();
-    if result.is_err() { let _ = state(&connection, id, "recovery_required"); }
+    if result.is_err() {
+        let _ = state(&connection, id, "recovery_required");
+    }
     result
 }
 
@@ -414,12 +491,17 @@ pub(crate) fn pending(db: &Path) -> Result<Vec<PendingTransaction>, String> {
         "SELECT id, installation_id, state FROM mod_install_journal
          WHERE state IN ('prepared','applying','rolling_back','recovery_required') ORDER BY created_at, id",
     ).map_err(err)?;
-    let rows = statement.query_map([], |r| Ok(PendingTransaction {
-        id: r.get(0)?, installation_id: r.get(1)?, state: r.get(2)?,
-    })).map_err(err)?;
+    let rows = statement
+        .query_map([], |r| {
+            Ok(PendingTransaction {
+                id: r.get(0)?,
+                installation_id: r.get(1)?,
+                state: r.get(2)?,
+            })
+        })
+        .map_err(err)?;
     rows.collect::<Result<Vec<_>, _>>().map_err(err)
 }
-
 
 #[cfg(test)]
 mod tests {
@@ -460,22 +542,52 @@ mod tests {
         let extra = app.join("extra.incoming");
         fs::write(&core, b"new core").unwrap();
         fs::write(&extra, b"new extra").unwrap();
-        let id = prepare(&db, &app, 1, &[
-            Change { relative_path: "core.package".into(), old_sha256: Some(digest(b"old core")),
-                new_sha256: Some(digest(b"new core")), staged: Some(core) },
-            Change { relative_path: "obsolete.package".into(), old_sha256: Some(digest(b"old module")),
-                new_sha256: None, staged: None },
-            Change { relative_path: "extra.package".into(), old_sha256: None,
-                new_sha256: Some(digest(b"new extra")), staged: Some(extra) },
-        ]).unwrap();
-        Fixture { _temp: temp, app, db, mods, id }
+        let id = prepare(
+            &db,
+            &app,
+            1,
+            &[
+                Change {
+                    relative_path: "core.package".into(),
+                    old_sha256: Some(digest(b"old core")),
+                    new_sha256: Some(digest(b"new core")),
+                    staged: Some(core),
+                },
+                Change {
+                    relative_path: "obsolete.package".into(),
+                    old_sha256: Some(digest(b"old module")),
+                    new_sha256: None,
+                    staged: None,
+                },
+                Change {
+                    relative_path: "extra.package".into(),
+                    old_sha256: None,
+                    new_sha256: Some(digest(b"new extra")),
+                    staged: Some(extra),
+                },
+            ],
+        )
+        .unwrap();
+        Fixture {
+            _temp: temp,
+            app,
+            db,
+            mods,
+            id,
+        }
     }
 
     fn original(f: &Fixture) {
         assert_eq!(fs::read(f.mods.join("core.package")).unwrap(), b"old core");
-        assert_eq!(fs::read(f.mods.join("obsolete.package")).unwrap(), b"old module");
+        assert_eq!(
+            fs::read(f.mods.join("obsolete.package")).unwrap(),
+            b"old module"
+        );
         assert!(!f.mods.join("extra.package").exists());
-        assert_eq!(fs::read(f.mods.join("unrelated.package")).unwrap(), b"do not touch");
+        assert_eq!(
+            fs::read(f.mods.join("unrelated.package")).unwrap(),
+            b"do not touch"
+        );
     }
 
     #[test]
@@ -485,8 +597,14 @@ mod tests {
         apply(&f.db, &f.app, &f.id, |_, _| Ok(())).unwrap();
         assert_eq!(fs::read(f.mods.join("core.package")).unwrap(), b"new core");
         assert!(!f.mods.join("obsolete.package").exists());
-        assert_eq!(fs::read(f.mods.join("extra.package")).unwrap(), b"new extra");
-        assert_eq!(fs::read(f.mods.join("unrelated.package")).unwrap(), b"do not touch");
+        assert_eq!(
+            fs::read(f.mods.join("extra.package")).unwrap(),
+            b"new extra"
+        );
+        assert_eq!(
+            fs::read(f.mods.join("unrelated.package")).unwrap(),
+            b"do not touch"
+        );
         assert!(pending(&f.db).unwrap().is_empty());
     }
 
@@ -496,8 +614,13 @@ mod tests {
             for ordinal in 0..3 {
                 let f = fixture();
                 let error = apply(&f.db, &f.app, &f.id, |point, index| {
-                    if point == phase && index == ordinal { Err("injected".into()) } else { Ok(()) }
-                }).unwrap_err();
+                    if point == phase && index == ordinal {
+                        Err("injected".into())
+                    } else {
+                        Ok(())
+                    }
+                })
+                .unwrap_err();
                 assert!(error.starts_with("transaction_rolled_back"));
                 original(&f);
                 rollback(&f.db, &f.app, &f.id).unwrap();
@@ -535,9 +658,15 @@ mod tests {
         fs::write(f.mods.join("core.package"), b"user modification").unwrap();
         assert!(rollback(&f.db, &f.app, &f.id).is_err());
         assert_eq!(pending(&f.db).unwrap()[0].state, "recovery_required");
-        assert_eq!(fs::read(f.mods.join("core.package")).unwrap(), b"user modification");
+        assert_eq!(
+            fs::read(f.mods.join("core.package")).unwrap(),
+            b"user modification"
+        );
         assert_eq!(fs::read(backup_path(&backup, 0)).unwrap(), b"old core");
-        assert_eq!(fs::read(f.mods.join("obsolete.package")).unwrap(), b"old module");
+        assert_eq!(
+            fs::read(f.mods.join("obsolete.package")).unwrap(),
+            b"old module"
+        );
     }
 
     #[test]
@@ -547,6 +676,9 @@ mod tests {
         assert!(apply(&f.db, &f.app, &f.id, |_, _| Ok(())).is_err());
         assert_eq!(fs::read(f.mods.join("core.package")).unwrap(), b"old core");
         assert!(!f.mods.join("extra.package").exists());
-        assert_eq!(fs::read(f.mods.join("obsolete.package")).unwrap(), b"external edit");
+        assert_eq!(
+            fs::read(f.mods.join("obsolete.package")).unwrap(),
+            b"external edit"
+        );
     }
 }

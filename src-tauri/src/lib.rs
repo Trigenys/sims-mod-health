@@ -526,8 +526,12 @@ async fn set_registry_configuration(
 #[tauri::command]
 async fn check_registry_connection(state: State<'_, AppState>) -> Result<(), String> {
     let config = get_registry_configuration(state).await?;
-    let client = registry::RegistryClient::new(config.base_url).map_err(|error| error.to_string())?;
-    client.check_ready().await.map_err(|error| error.to_string())
+    let client =
+        registry::RegistryClient::new(config.base_url).map_err(|error| error.to_string())?;
+    client
+        .check_ready()
+        .await
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
@@ -600,7 +604,11 @@ async fn inspect_download_batch(
                 Ok(value) => (Some(value), None),
                 Err(error) => (None, Some(error)),
             };
-            InspectionOutcome { inbox_id: id.clone(), inspection, error }
+            InspectionOutcome {
+                inbox_id: id.clone(),
+                inspection,
+                error,
+            }
         })
     })
     .await

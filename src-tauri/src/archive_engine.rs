@@ -41,13 +41,24 @@ pub(crate) fn normalized_path(path: &str) -> Result<String, String> {
         return Err("archive_unsafe_path".into());
     }
     for part in normalized.split('/') {
-        let stem = part.split('.').next().unwrap_or("").trim_end().to_uppercase();
-        if part.is_empty() || part == "." || part == ".."
+        let stem = part
+            .split('.')
+            .next()
+            .unwrap_or("")
+            .trim_end()
+            .to_uppercase();
+        if part.is_empty()
+            || part == "."
+            || part == ".."
             || part.ends_with(['.', ' '])
-            || part.chars().any(|c| c.is_control() || "<>:\"|?*".contains(c))
-            || matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$")
-            || ((stem.starts_with("COM") || stem.starts_with("LPT"))
-                && stem.chars().count() == 4)
+            || part
+                .chars()
+                .any(|c| c.is_control() || "<>:\"|?*".contains(c))
+            || matches!(
+                stem.as_str(),
+                "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$"
+            )
+            || ((stem.starts_with("COM") || stem.starts_with("LPT")) && stem.chars().count() == 4)
         {
             return Err("archive_unsafe_path".into());
         }
@@ -56,7 +67,12 @@ pub(crate) fn normalized_path(path: &str) -> Result<String, String> {
 }
 
 fn kind(path: &str) -> Option<&'static str> {
-    match Path::new(path).extension()?.to_str()?.to_ascii_lowercase().as_str() {
+    match Path::new(path)
+        .extension()?
+        .to_str()?
+        .to_ascii_lowercase()
+        .as_str()
+    {
         "package" => Some("package"),
         "ts4script" => Some("ts4script"),
         _ => None,
@@ -64,7 +80,8 @@ fn kind(path: &str) -> Option<&'static str> {
 }
 
 fn hash(path: &Path) -> Result<String, String> {
-    fingerprint::sha256_file(path, || false).map_err(error)?
+    fingerprint::sha256_file(path, || false)
+        .map_err(error)?
         .ok_or_else(|| "archive_hash_cancelled".into())
 }
 
@@ -81,8 +98,11 @@ fn stage_member(
     }
     let staged_name = format!("{index}.{file_kind}");
     let target = root.join(&staged_name);
-    let mut output = OpenOptions::new().write(true).create_new(true)
-        .open(&target).map_err(error)?;
+    let mut output = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&target)
+        .map_err(error)?;
     let count = std::io::copy(&mut source.by_ref().take(bytes + 1), &mut output).map_err(error)?;
     if count != bytes {
         return Err("archive_member_size_mismatch".into());
@@ -94,7 +114,12 @@ fn stage_member(
     } else {
         ts4script::inspect_path(&target).map_err(|_| "archive_invalid_script".to_string())?;
     }
-    Ok(ArchiveMember { relative_path: name, sha256: hash(&target)?, size_bytes: bytes, staged_name })
+    Ok(ArchiveMember {
+        relative_path: name,
+        sha256: hash(&target)?,
+        size_bytes: bytes,
+        staged_name,
+    })
 }
 
 pub(crate) fn inspect(app_data: &Path, inbox_id: &str) -> Result<Inspection, String> {
@@ -125,10 +150,15 @@ pub(crate) fn inspect(app_data: &Path, inbox_id: &str) -> Result<Inspection, Str
                 continue;
             }
             let bytes = item.size();
-            expanded = expanded.checked_add(bytes).ok_or("archive_expanded_limit")?;
+            expanded = expanded
+                .checked_add(bytes)
+                .ok_or("archive_expanded_limit")?;
             if expanded > ts4script::MAX_TOTAL_EXPANDED_BYTES
                 || bytes > ts4script::MAX_ENTRY_EXPANDED_BYTES
-                || bytes > item.compressed_size().saturating_mul(ts4script::MAX_COMPRESSION_RATIO)
+                || bytes
+                    > item
+                        .compressed_size()
+                        .saturating_mul(ts4script::MAX_COMPRESSION_RATIO)
             {
                 return Err("archive_expanded_limit".into());
             }
@@ -139,26 +169,48 @@ pub(crate) fn inspect(app_data: &Path, inbox_id: &str) -> Result<Inspection, Str
             members.push(stage_member(&mut item, &root, name, bytes, index)?);
         }
     } else if kind(&entry.filename).is_some() {
-        members.push(stage_member(file, &root, normalized_path(&entry.filename)?, entry.size_bytes, 0)?);
+        members.push(stage_member(
+            file,
+            &root,
+            normalized_path(&entry.filename)?,
+            entry.size_bytes,
+            0,
+        )?);
     } else {
         return Err("archive_format_not_supported".into());
     }
     if members.is_empty() || hash(&payload)? != entry.sha256 {
         return Err("archive_empty_or_changed".into());
     }
-    let inspection = Inspection { inbox_id: inbox_id.into(), inspection_id,
-        archive_sha256: entry.sha256, members, ignored };
-    let mut marker = OpenOptions::new().write(true).create_new(true)
-        .open(root.join("inspection.partial")).map_err(error)?;
+    let inspection = Inspection {
+        inbox_id: inbox_id.into(),
+        inspection_id,
+        archive_sha256: entry.sha256,
+        members,
+        ignored,
+    };
+    let mut marker = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(root.join("inspection.partial"))
+        .map_err(error)?;
     serde_json::to_writer(&mut marker, &inspection).map_err(error)?;
     marker.flush().map_err(error)?;
     marker.sync_all().map_err(error)?;
     drop(marker);
-    fs::rename(root.join("inspection.partial"), root.join("inspection.json")).map_err(error)?;
+    fs::rename(
+        root.join("inspection.partial"),
+        root.join("inspection.json"),
+    )
+    .map_err(error)?;
     Ok(inspection)
 }
 
-pub(crate) fn load(app_data: &Path, inbox_id: &str, inspection_id: &str) -> Result<Inspection, String> {
+pub(crate) fn load(
+    app_data: &Path,
+    inbox_id: &str,
+    inspection_id: &str,
+) -> Result<Inspection, String> {
     let (entry, job, _) = download_inbox::verified_entry(app_data, inbox_id)?;
     let root = download_inbox::checked_child(&job, inspection_id)?;
     let marker = root.join("inspection.json");
@@ -166,10 +218,14 @@ pub(crate) fn load(app_data: &Path, inbox_id: &str, inspection_id: &str) -> Resu
     if !metadata.is_file() || metadata.len() > 8 * 1024 * 1024 {
         return Err("archive_invalid_manifest".into());
     }
-    let result: Inspection = serde_json::from_reader(File::open(marker).map_err(error)?).map_err(error)?;
-    if result.inbox_id != inbox_id || result.inspection_id != inspection_id
-        || result.archive_sha256 != entry.sha256 || result.members.is_empty()
-        || result.members.len() > ts4script::MAX_ARCHIVE_ENTRIES {
+    let result: Inspection =
+        serde_json::from_reader(File::open(marker).map_err(error)?).map_err(error)?;
+    if result.inbox_id != inbox_id
+        || result.inspection_id != inspection_id
+        || result.archive_sha256 != entry.sha256
+        || result.members.is_empty()
+        || result.members.len() > ts4script::MAX_ARCHIVE_ENTRIES
+    {
         return Err("archive_invalid_manifest".into());
     }
     let mut names = BTreeSet::new();
@@ -178,16 +234,26 @@ pub(crate) fn load(app_data: &Path, inbox_id: &str, inspection_id: &str) -> Resu
     for member in &result.members {
         let name = normalized_path(&member.relative_path)?;
         let staged = normalized_path(&member.staged_name)?;
-        total = total.checked_add(member.size_bytes).ok_or("archive_expanded_limit")?;
-        if member.size_bytes == 0 || member.size_bytes > ts4script::MAX_ENTRY_EXPANDED_BYTES
+        total = total
+            .checked_add(member.size_bytes)
+            .ok_or("archive_expanded_limit")?;
+        if member.size_bytes == 0
+            || member.size_bytes > ts4script::MAX_ENTRY_EXPANDED_BYTES
             || total > ts4script::MAX_TOTAL_EXPANDED_BYTES
-            || staged.contains('/') || !staged_names.insert(staged.to_lowercase()) || !names.insert(name.to_lowercase()) || kind(&name) != kind(&staged)
-            || kind(&name).is_none() {
+            || staged.contains('/')
+            || !staged_names.insert(staged.to_lowercase())
+            || !names.insert(name.to_lowercase())
+            || kind(&name) != kind(&staged)
+            || kind(&name).is_none()
+        {
             return Err("archive_invalid_manifest".into());
         }
         let target: PathBuf = root.join(staged);
         let metadata = download_inbox::safe_metadata(&target)?;
-        if !metadata.is_file() || metadata.len() != member.size_bytes || hash(&target)? != member.sha256 {
+        if !metadata.is_file()
+            || metadata.len() != member.size_bytes
+            || hash(&target)? != member.sha256
+        {
             return Err("archive_staged_member_changed".into());
         }
     }
@@ -199,22 +265,44 @@ mod tests {
     use super::*;
     #[test]
     fn windows_path_rules_reject_aliases_and_traversal() {
-        for name in ["../bad.package", "/a.package", "C:/a.package", "a//b.package", "AUX.package",
-            "dir./a.package", "dir /a.package", "LPT1.package", "a:stream.package"] {
+        for name in [
+            "../bad.package",
+            "/a.package",
+            "C:/a.package",
+            "a//b.package",
+            "AUX.package",
+            "dir./a.package",
+            "dir /a.package",
+            "LPT1.package",
+            "a:stream.package",
+        ] {
             assert!(normalized_path(name).is_err());
         }
-        assert_eq!(normalized_path("Folder\\mod.package").unwrap(), "Folder/mod.package");
+        assert_eq!(
+            normalized_path("Folder\\mod.package").unwrap(),
+            "Folder/mod.package"
+        );
     }
 
     #[test]
     fn fake_package_never_passes_structural_validation() {
         let root = tempfile::TempDir::new().unwrap();
-        assert!(stage_member(&b"<html>not a mod"[..], root.path(), "a.package".into(), 15, 0).is_err());
+        assert!(stage_member(
+            &b"<html>not a mod"[..],
+            root.path(),
+            "a.package".into(),
+            15,
+            0
+        )
+        .is_err());
     }
 
     fn zip_bytes(entries: &[(&str, &[u8])]) -> Vec<u8> {
         use std::io::Cursor;
-        use zip::{write::{SimpleFileOptions, ZipWriter}, CompressionMethod};
+        use zip::{
+            write::{SimpleFileOptions, ZipWriter},
+            CompressionMethod,
+        };
         let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
         let options = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
         for (name, bytes) in entries {
@@ -240,15 +328,22 @@ mod tests {
     fn zip_stages_script_as_one_file_and_retains_ignored_entries() {
         let root = tempfile::TempDir::new().unwrap();
         let script = zip_bytes(&[("module.pyc", b"fixture")]);
-        let outer = zip_bytes(&[("Folder/core.ts4script", &script), ("README.txt", b"read me")]);
+        let outer = zip_bytes(&[
+            ("Folder/core.ts4script", &script),
+            ("README.txt", b"read me"),
+        ]);
         inbox_fixture(root.path(), &outer);
         let inspection = inspect(root.path(), "123-1-0").unwrap();
         assert_eq!(inspection.members.len(), 1);
         assert_eq!(inspection.members[0].relative_path, "Folder/core.ts4script");
         assert_eq!(inspection.ignored, vec!["README.txt"]);
         assert!(load(root.path(), "123-1-0", &inspection.inspection_id).is_ok());
-        let staged = root.path().join("download-inbox").join("123-1-0")
-            .join(&inspection.inspection_id).join(&inspection.members[0].staged_name);
+        let staged = root
+            .path()
+            .join("download-inbox")
+            .join("123-1-0")
+            .join(&inspection.inspection_id)
+            .join(&inspection.members[0].staged_name);
         fs::write(staged, b"tampered").unwrap();
         assert!(load(root.path(), "123-1-0", &inspection.inspection_id).is_err());
     }
@@ -261,5 +356,4 @@ mod tests {
         inbox_fixture(root.path(), &outer);
         assert!(inspect(root.path(), "123-1-0").is_err());
     }
-
 }

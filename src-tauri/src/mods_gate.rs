@@ -1,4 +1,8 @@
-use std::{collections::HashSet, path::{Path, PathBuf}, sync::{Mutex, OnceLock}};
+use std::{
+    collections::HashSet,
+    path::{Path, PathBuf},
+    sync::{Mutex, OnceLock},
+};
 
 static ACTIVE: OnceLock<Mutex<HashSet<PathBuf>>> = OnceLock::new();
 
@@ -10,7 +14,10 @@ fn active() -> &'static Mutex<HashSet<PathBuf>> {
 
 impl Drop for Guard {
     fn drop(&mut self) {
-        active().lock().unwrap_or_else(|e| e.into_inner()).remove(&self.0);
+        active()
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .remove(&self.0);
     }
 }
 

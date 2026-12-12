@@ -29,24 +29,27 @@ pub(crate) fn local<T>(operation: impl FnOnce() -> T) -> T {
 
 // Two persistent workers per batch; global permit also bounds simultaneous
 // batches and individual local commands. Results retain input order.
-pub(crate) fn map<T: Sync, R: Send>(
-    items: &[T],
-    operation: impl Fn(&T) -> R + Sync,
-) -> Vec<R> {
+pub(crate) fn map<T: Sync, R: Send>(items: &[T], operation: impl Fn(&T) -> R + Sync) -> Vec<R> {
     let next = AtomicUsize::new(0);
     let results = Mutex::new((0..items.len()).map(|_| None).collect::<Vec<_>>());
     std::thread::scope(|scope| {
         for _ in 0..LOCAL_WORKERS.min(items.len()) {
             scope.spawn(|| loop {
                 let index = next.fetch_add(1, Ordering::Relaxed);
-                let Some(item) = items.get(index) else { break; };
+                let Some(item) = items.get(index) else {
+                    break;
+                };
                 let result = local(|| operation(item));
                 results.lock().unwrap_or_else(|e| e.into_inner())[index] = Some(result);
             });
         }
     });
-    results.into_inner().unwrap_or_else(|e| e.into_inner())
-        .into_iter().map(|value| value.expect("worker result")).collect()
+    results
+        .into_inner()
+        .unwrap_or_else(|e| e.into_inner())
+        .into_iter()
+        .map(|value| value.expect("worker result"))
+        .collect()
 }
 
 #[cfg(test)]

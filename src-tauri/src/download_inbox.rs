@@ -50,11 +50,18 @@ pub(crate) fn valid_name(name: &str) -> bool {
     if name.is_empty()
         || name.len() > 240
         || name.ends_with(['.', ' '])
-        || name.chars().any(|c| c.is_control() || "<>:\"/\\|?*".contains(c))
+        || name
+            .chars()
+            .any(|c| c.is_control() || "<>:\"/\\|?*".contains(c))
     {
         return false;
     }
-    let stem = name.split('.').next().unwrap_or("").trim_end().to_ascii_uppercase();
+    let stem = name
+        .split('.')
+        .next()
+        .unwrap_or("")
+        .trim_end()
+        .to_ascii_uppercase();
     if stem.is_empty()
         || matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
         || (stem.starts_with("COM") || stem.starts_with("LPT")) && stem.len() == 4
@@ -62,7 +69,11 @@ pub(crate) fn valid_name(name: &str) -> bool {
         return false;
     }
     matches!(
-        Path::new(name).extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase).as_deref(),
+        Path::new(name)
+            .extension()
+            .and_then(|e| e.to_str())
+            .map(str::to_ascii_lowercase)
+            .as_deref(),
         Some("zip" | "package" | "ts4script" | "rar" | "7z")
     )
 }
@@ -83,8 +94,11 @@ pub(crate) fn safe_metadata(path: &Path) -> Result<fs::Metadata, String> {
 }
 
 fn modified_ms(metadata: &fs::Metadata) -> Result<u64, String> {
-    let value = metadata.modified().map_err(io_error)?
-        .duration_since(UNIX_EPOCH).map_err(|_| "inbox_invalid_timestamp".to_string())?
+    let value = metadata
+        .modified()
+        .map_err(io_error)?
+        .duration_since(UNIX_EPOCH)
+        .map_err(|_| "inbox_invalid_timestamp".to_string())?
         .as_millis();
     u64::try_from(value).map_err(|_| "inbox_invalid_timestamp".into())
 }
@@ -138,15 +152,25 @@ fn scan_candidates(root: &Path) -> Result<(Vec<DownloadCandidate>, bool), String
             });
         }
     }
-    candidates.sort_by(|a, b| b.modified_ms.cmp(&a.modified_ms).then(a.filename.cmp(&b.filename)));
+    candidates.sort_by(|a, b| {
+        b.modified_ms
+            .cmp(&a.modified_ms)
+            .then(a.filename.cmp(&b.filename))
+    });
     Ok((candidates, truncated))
 }
 
 pub(crate) fn allocate(root: &Path) -> Result<(String, PathBuf), String> {
     for _ in 0..16 {
-        let now = SystemTime::now().duration_since(UNIX_EPOCH)
-            .map_err(|_| "inbox_invalid_timestamp".to_string())?.as_nanos();
-        let id = format!("{now}-{}-{}", std::process::id(), NEXT_ID.fetch_add(1, Ordering::Relaxed));
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_err(|_| "inbox_invalid_timestamp".to_string())?
+            .as_nanos();
+        let id = format!(
+            "{now}-{}-{}",
+            std::process::id(),
+            NEXT_ID.fetch_add(1, Ordering::Relaxed)
+        );
         let path = root.join(&id);
         match fs::create_dir(&path) {
             Ok(()) => return Ok((id, path)),
@@ -175,7 +199,10 @@ pub(crate) fn checked_child(parent: &Path, id: &str) -> Result<PathBuf, String> 
     Ok(child)
 }
 
-pub(crate) fn verified_entry(app_data: &Path, id: &str) -> Result<(InboxEntry, PathBuf, PathBuf), String> {
+pub(crate) fn verified_entry(
+    app_data: &Path,
+    id: &str,
+) -> Result<(InboxEntry, PathBuf, PathBuf), String> {
     let job = checked_child(&inbox_root(app_data)?, id)?;
     let marker = job.join("entry.json");
     let metadata = safe_metadata(&marker)?;
@@ -186,8 +213,12 @@ pub(crate) fn verified_entry(app_data: &Path, id: &str) -> Result<(InboxEntry, P
         .map_err(|_| "inbox_invalid_entry".to_string())?;
     let payload = job.join("payload");
     let metadata = safe_metadata(&payload)?;
-    if entry.id != id || !valid_name(&entry.filename) || !metadata.is_file()
-        || metadata.len() != entry.size_bytes || metadata.len() == 0 || metadata.len() > MAX_BYTES
+    if entry.id != id
+        || !valid_name(&entry.filename)
+        || !metadata.is_file()
+        || metadata.len() != entry.size_bytes
+        || metadata.len() == 0
+        || metadata.len() > MAX_BYTES
         || observed(&payload)? != entry.sha256
     {
         return Err("inbox_payload_changed".into());
@@ -211,17 +242,29 @@ pub(crate) struct ImportOutcome {
     error: Option<String>,
 }
 
-pub(crate) fn import_batch(app_data: &Path, requests: Vec<ImportRequest>) -> Result<Vec<ImportOutcome>, String> {
+pub(crate) fn import_batch(
+    app_data: &Path,
+    requests: Vec<ImportRequest>,
+) -> Result<Vec<ImportOutcome>, String> {
     if requests.len() > 500 {
         return Err("inbox_batch_limit".into());
     }
     Ok(crate::work_pool::map(&requests, |request| {
-        let result = import(app_data, request.filename.clone(), request.size_bytes, request.modified_ms);
+        let result = import(
+            app_data,
+            request.filename.clone(),
+            request.size_bytes,
+            request.modified_ms,
+        );
         let (entry, error) = match result {
             Ok(entry) => (Some(entry), None),
             Err(error) => (None, Some(error)),
         };
-        ImportOutcome { filename: request.filename.clone(), entry, error }
+        ImportOutcome {
+            filename: request.filename.clone(),
+            entry,
+            error,
+        }
     }))
 }
 
@@ -247,12 +290,20 @@ fn publish(
         size_bytes: metadata.len(),
         sha256,
         source_kind: source_kind.into(),
-        integrity: if expected.is_some() { "expected_hash_matched" } else { "observed_only" }.into(),
+        integrity: if expected.is_some() {
+            "expected_hash_matched"
+        } else {
+            "observed_only"
+        }
+        .into(),
     };
     fs::rename(&partial, job.join("payload")).map_err(io_error)?;
     let bytes = serde_json::to_vec(&entry).map_err(|_| "inbox_metadata_failed".to_string())?;
-    let mut marker = OpenOptions::new().write(true).create_new(true)
-        .open(job.join("entry.partial")).map_err(io_error)?;
+    let mut marker = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(job.join("entry.partial"))
+        .map_err(io_error)?;
     marker.write_all(&bytes).map_err(io_error)?;
     marker.sync_all().map_err(io_error)?;
     drop(marker);
@@ -273,8 +324,11 @@ fn import_from(
     let downloads = directory(downloads)?;
     let source = downloads.join(&filename);
     let before = safe_metadata(&source)?;
-    if !before.is_file() || before.len() != size_bytes || modified_ms(&before)? != timestamp
-        || size_bytes == 0 || size_bytes > MAX_BYTES
+    if !before.is_file()
+        || before.len() != size_bytes
+        || modified_ms(&before)? != timestamp
+        || size_bytes == 0
+        || size_bytes > MAX_BYTES
         || fs::canonicalize(&source).map_err(io_error)?.parent() != Some(downloads.as_path())
     {
         return Err("inbox_source_changed".into());
@@ -282,13 +336,19 @@ fn import_from(
     let (id, job) = allocate(root)?;
     let result = (|| {
         let input = File::open(&source).map_err(io_error)?;
-        let mut output = OpenOptions::new().write(true).create_new(true)
-            .open(job.join("payload.partial")).map_err(io_error)?;
-        let written = std::io::copy(&mut input.take(MAX_BYTES + 1), &mut output).map_err(io_error)?;
+        let mut output = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(job.join("payload.partial"))
+            .map_err(io_error)?;
+        let written =
+            std::io::copy(&mut input.take(MAX_BYTES + 1), &mut output).map_err(io_error)?;
         output.sync_all().map_err(io_error)?;
         drop(output);
         let after = safe_metadata(&source)?;
-        if written != size_bytes || after.len() != size_bytes || modified_ms(&after)? != timestamp
+        if written != size_bytes
+            || after.len() != size_bytes
+            || modified_ms(&after)? != timestamp
             || observed(&source)? != observed(&job.join("payload.partial"))?
         {
             return Err("inbox_source_changed".into());
@@ -307,7 +367,13 @@ pub(crate) fn import(
     modified_ms: u64,
 ) -> Result<InboxEntry, String> {
     let downloads = dirs::download_dir().ok_or("inbox_downloads_unavailable")?;
-    import_from(&downloads, &inbox_root(app_data)?, filename, size_bytes, modified_ms)
+    import_from(
+        &downloads,
+        &inbox_root(app_data)?,
+        filename,
+        size_bytes,
+        modified_ms,
+    )
 }
 
 pub(crate) async fn download(
@@ -321,16 +387,24 @@ pub(crate) async fn download(
     if !valid_name(&filename) {
         return Err("inbox_invalid_filename".into());
     }
-    if expected_sha256.as_ref().is_some_and(|hash|
-        hash.len() != 64 || !hash.bytes().all(|byte| byte.is_ascii_hexdigit()))
+    if expected_sha256
+        .as_ref()
+        .is_some_and(|hash| hash.len() != 64 || !hash.bytes().all(|byte| byte.is_ascii_hexdigit()))
     {
         return Err("inbox_invalid_hash".into());
     }
     let root = inbox_root(app_data)?;
     let (id, job) = allocate(&root)?;
     mutation::download_to_file("github_releases", &url, &job.join("payload.partial"))
-        .await.map_err(|_| "inbox_download_failed".to_string())?;
-    publish(&job, id, filename, "github_releases", expected_sha256.as_deref())
+        .await
+        .map_err(|_| "inbox_download_failed".to_string())?;
+    publish(
+        &job,
+        id,
+        filename,
+        "github_releases",
+        expected_sha256.as_deref(),
+    )
 }
 
 pub(crate) fn list(app_data: &Path) -> Result<InboxSnapshot, String> {
@@ -352,20 +426,25 @@ pub(crate) fn list(app_data: &Path) -> Result<InboxSnapshot, String> {
             continue;
         }
         let marker = job.join("entry.json");
-        if !safe_metadata(&marker).is_ok_and(|metadata| metadata.is_file() && metadata.len() <= 8192) {
+        if !safe_metadata(&marker)
+            .is_ok_and(|metadata| metadata.is_file() && metadata.len() <= 8192)
+        {
             continue;
         }
         let bytes = fs::read(marker).map_err(io_error)?;
-        let Ok(record) = serde_json::from_slice::<InboxEntry>(&bytes) else { continue; };
+        let Ok(record) = serde_json::from_slice::<InboxEntry>(&bytes) else {
+            continue;
+        };
         if entry.file_name().to_str() != Some(record.id.as_str())
             || !valid_name(&record.filename)
-            || !safe_metadata(&job.join("payload")).is_ok_and(|m| m.is_file() && m.len() == record.size_bytes)
+            || !safe_metadata(&job.join("payload"))
+                .is_ok_and(|m| m.is_file() && m.len() == record.size_bytes)
         {
             continue;
         }
         staged.push(record);
     }
-    staged.sort_by(|a,b| b.id.cmp(&a.id));
+    staged.sort_by(|a, b| b.id.cmp(&a.id));
     Ok(InboxSnapshot {
         downloads_root: downloads.map(|path| path.to_string_lossy().into_owned()),
         candidates,
@@ -393,9 +472,18 @@ mod tests {
         assert!(!truncated);
         assert_eq!(candidates.len(), 1);
         let candidate = &candidates[0];
-        let entry = import_from(&downloads, &root, candidate.filename.clone(),
-            candidate.size_bytes, candidate.modified_ms).unwrap();
-        assert_eq!(fs::read(root.join(&entry.id).join("payload")).unwrap(), b"example bytes");
+        let entry = import_from(
+            &downloads,
+            &root,
+            candidate.filename.clone(),
+            candidate.size_bytes,
+            candidate.modified_ms,
+        )
+        .unwrap();
+        assert_eq!(
+            fs::read(root.join(&entry.id).join("payload")).unwrap(),
+            b"example bytes"
+        );
         assert!(root.join(&entry.id).join("entry.json").is_file());
         assert_eq!(fs::read(source).unwrap(), b"example bytes");
         assert_eq!(entry.integrity, "observed_only");
@@ -407,9 +495,22 @@ mod tests {
         let source = temp.path().join("Example.package");
         fs::write(&source, b"abc").unwrap();
         let metadata = fs::metadata(&source).unwrap();
-        assert!(import_from(temp.path(), temp.path(), "Example.package".into(), 4,
-            modified_ms(&metadata).unwrap()).is_err());
-        for name in ["../bad.zip", "C:\\bad.zip", "x.zip.part", "NUL.zip", "folder/mod.zip", "file.exe"] {
+        assert!(import_from(
+            temp.path(),
+            temp.path(),
+            "Example.package".into(),
+            4,
+            modified_ms(&metadata).unwrap()
+        )
+        .is_err());
+        for name in [
+            "../bad.zip",
+            "C:\\bad.zip",
+            "x.zip.part",
+            "NUL.zip",
+            "folder/mod.zip",
+            "file.exe",
+        ] {
             assert!(!valid_name(name));
         }
     }
@@ -418,7 +519,14 @@ mod tests {
     fn mismatch_never_publishes_entry() {
         let temp = TempDir::new().unwrap();
         fs::write(temp.path().join("payload.partial"), b"bad bytes").unwrap();
-        assert!(publish(temp.path(), "1".into(), "mod.zip".into(), "manual", Some(&"0".repeat(64))).is_err());
+        assert!(publish(
+            temp.path(),
+            "1".into(),
+            "mod.zip".into(),
+            "manual",
+            Some(&"0".repeat(64))
+        )
+        .is_err());
         assert!(!temp.path().join("entry.json").exists());
     }
 }
