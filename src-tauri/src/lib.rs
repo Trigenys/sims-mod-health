@@ -640,25 +640,43 @@ async fn list_pending_mod_install_transactions(
 }
 
 #[tauri::command]
-async fn enqueue_bulk_manual(state: State<'_, AppState>, requests: Vec<bulk_prepare::ManualRequest>) -> Result<(), String> {
+async fn enqueue_bulk_manual(
+    state: State<'_, AppState>,
+    requests: Vec<bulk_prepare::ManualRequest>,
+) -> Result<(), String> {
     let database = state.database_path.clone();
     tauri::async_runtime::spawn_blocking(move || bulk_prepare::enqueue_manual(&database, requests))
-        .await.map_err(|error| error.to_string())?
+        .await
+        .map_err(|error| error.to_string())?
 }
 
 #[tauri::command]
-async fn enqueue_bulk_github(state: State<'_, AppState>, filename: String, url: String, sha256: String) -> Result<(), String> {
+async fn enqueue_bulk_github(
+    state: State<'_, AppState>,
+    filename: String,
+    url: String,
+    sha256: String,
+) -> Result<(), String> {
     let database = state.database_path.clone();
-    tauri::async_runtime::spawn_blocking(move || bulk_prepare::enqueue_github(&database, filename, url, sha256))
-        .await.map_err(|error| error.to_string())?
+    tauri::async_runtime::spawn_blocking(move || {
+        bulk_prepare::enqueue_github(&database, filename, url, sha256)
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 #[tauri::command]
-async fn enqueue_bulk_staged(state: State<'_, AppState>, inbox_ids: Vec<String>) -> Result<(), String> {
+async fn enqueue_bulk_staged(
+    state: State<'_, AppState>,
+    inbox_ids: Vec<String>,
+) -> Result<(), String> {
     let database = state.database_path.clone();
     let app = state.app_data_dir.clone();
-    tauri::async_runtime::spawn_blocking(move || work_pool::local(|| bulk_prepare::enqueue_staged(&database, &app, inbox_ids)))
-        .await.map_err(|error| error.to_string())?
+    tauri::async_runtime::spawn_blocking(move || {
+        work_pool::local(|| bulk_prepare::enqueue_staged(&database, &app, inbox_ids))
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 #[tauri::command]
@@ -667,17 +685,27 @@ async fn run_bulk_preparation(state: State<'_, AppState>) -> Result<(), String> 
 }
 
 #[tauri::command]
-async fn list_bulk_preparation(state: State<'_, AppState>) -> Result<Vec<bulk_prepare::JobView>, String> {
+async fn list_bulk_preparation(
+    state: State<'_, AppState>,
+) -> Result<Vec<bulk_prepare::JobView>, String> {
     let database = state.database_path.clone();
     tauri::async_runtime::spawn_blocking(move || bulk_prepare::list(&database))
-        .await.map_err(|error| error.to_string())?
+        .await
+        .map_err(|error| error.to_string())?
 }
 
 #[tauri::command]
-async fn change_bulk_preparation(state: State<'_, AppState>, job_id: i64, action: String) -> Result<(), String> {
+async fn change_bulk_preparation(
+    state: State<'_, AppState>,
+    job_id: i64,
+    action: String,
+) -> Result<(), String> {
     let database = state.database_path.clone();
-    tauri::async_runtime::spawn_blocking(move || bulk_prepare::change_state(&database, job_id, &action))
-        .await.map_err(|error| error.to_string())?
+    tauri::async_runtime::spawn_blocking(move || {
+        bulk_prepare::change_state(&database, job_id, &action)
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 #[tauri::command]

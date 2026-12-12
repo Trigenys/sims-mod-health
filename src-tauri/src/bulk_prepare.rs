@@ -1,9 +1,12 @@
 //! Persistent preparation only. Ready for review is not permission to install.
-use std::{path::{Path, PathBuf}, sync::atomic::{AtomicBool, Ordering}};
+use crate::{archive_engine, download_inbox, storage, work_pool};
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use crate::{archive_engine, download_inbox, storage, work_pool};
+use std::{
+    path::{Path, PathBuf},
+    sync::atomic::{AtomicBool, Ordering},
+};
 
 const MAX_BATCH: usize = 500;
 const NETWORK_WORKERS: usize = 3;
@@ -43,10 +46,14 @@ struct Job {
 
 struct RunGuard;
 impl Drop for RunGuard {
-    fn drop(&mut self) { RUNNING.store(false, Ordering::Release); }
+    fn drop(&mut self) {
+        RUNNING.store(false, Ordering::Release);
+    }
 }
 
-fn err(e: impl std::fmt::Display) -> String { e.to_string() }
+fn err(e: impl std::fmt::Display) -> String {
+    e.to_string()
+}
 
 fn connection(db: &Path) -> Result<Connection, String> {
     let c = storage::open(db).map_err(err)?;
@@ -64,14 +71,27 @@ fn key(parts: &[&str]) -> String {
 }
 
 pub(crate) fn enqueue_manual(db: &Path, requests: Vec<ManualRequest>) -> Result<(), String> {
-    if requests.is_empty() || requests.len() > MAX_BATCH { return Err("bulk_batch_limit".into()); }
+    if requests.is_empty() || requests.len() > MAX_BATCH {
+        return Err("bulk_batch_limit".into());
+    }
     let mut c = connection(db)?;
-    let tx = c.transaction_with_behavior(TransactionBehavior::Immediate).map_err(err)?;
+    let tx = c
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .map_err(err)?;
     for r in requests {
-        if !download_inbox::valid_name(&r.filename) || r.size_bytes == 0 || r.size_bytes > 256 * 1024 * 1024 || r.modified_ms > i64::MAX as u64 {
+        if !download_inbox::valid_name(&r.filename)
+            || r.size_bytes == 0
+            || r.size_bytes > 256 * 1024 * 1024
+            || r.modified_ms > i64::MAX as u64
+        {
             return Err("bulk_invalid_candidate".into());
         }
-        let source_key = key(&["manual", &r.filename, &r.size_bytes.to_string(), &r.modified_ms.to_string()]);
+        let source_key = key(&[
+            "manual",
+            &r.filename,
+            &r.size_bytes.to_string(),
+            &r.modified_ms.to_string(),
+        ]);
         tx.execute(
             "INSERT INTO bulk_prepare_jobs (source_key, source_kind, filename, size_bytes, modified_ms, state, updated_at)
              VALUES (?1,'manual',?2,?3,?4,'queued',strftime('%Y-%m-%dT%H:%M:%fZ','now'))
@@ -84,16 +104,32 @@ pub(crate) fn enqueue_manual(db: &Path, requests: Vec<ManualRequest>) -> Result<
 
 // Explicit public GitHub release links only. Never persist signed CDN links,
 // credentials, query tokens or an arbitrary URL. No provider bypass.
-pub(crate) fn enqueue_github(db: &Path, filename: String, url: String, sha256: String) -> Result<(), String> {
+pub(crate) fn enqueue_github(
+    db: &Path,
+    filename: String,
+    url: String,
+    sha256: String,
+) -> Result<(), String> {
     let parsed = reqwest::Url::parse(&url).map_err(|_| "bulk_invalid_source")?;
-    let parts: Vec<_> = parsed.path_segments().ok_or("bulk_invalid_source")?.collect();
-    if parsed.scheme() != "https" || parsed.host_str() != Some("github.com")
-        || parsed.port().is_some() || !parsed.username().is_empty() || parsed.password().is_some()
-        || parsed.query().is_some() || parsed.fragment().is_some()
-        || parts.len() != 6 || parts.iter().any(|p| p.is_empty())
-        || parts[2] != "releases" || parts[3] != "download"
+    let parts: Vec<_> = parsed
+        .path_segments()
+        .ok_or("bulk_invalid_source")?
+        .collect();
+    if parsed.scheme() != "https"
+        || parsed.host_str() != Some("github.com")
+        || parsed.port().is_some()
+        || !parsed.username().is_empty()
+        || parsed.password().is_some()
+        || parsed.query().is_some()
+        || parsed.fragment().is_some()
+        || parts.len() != 6
+        || parts.iter().any(|p| p.is_empty())
+        || parts[2] != "releases"
+        || parts[3] != "download"
         || !download_inbox::valid_name(&filename)
-        || sha256.len() != 64 || !sha256.bytes().all(|b| b.is_ascii_hexdigit()) {
+        || sha256.len() != 64
+        || !sha256.bytes().all(|b| b.is_ascii_hexdigit())
+    {
         return Err("bulk_invalid_source".into());
     }
     let hash = sha256.to_ascii_lowercase();
@@ -108,7 +144,9 @@ pub(crate) fn enqueue_github(db: &Path, filename: String, url: String, sha256: S
 }
 
 pub(crate) fn enqueue_staged(db: &Path, app: &Path, ids: Vec<String>) -> Result<(), String> {
-    if ids.is_empty() || ids.len() > MAX_BATCH { return Err("bulk_batch_limit".into()); }
+    if ids.is_empty() || ids.len() > MAX_BATCH {
+        return Err("bulk_batch_limit".into());
+    }
     // Validate bytes outside the SQLite write lock.
     let mut entries = Vec::new();
     for id in ids {
@@ -116,9 +154,20 @@ pub(crate) fn enqueue_staged(db: &Path, app: &Path, ids: Vec<String>) -> Result<
         entries.push(entry);
     }
     let mut c = connection(db)?;
-    let tx = c.transaction_with_behavior(TransactionBehavior::Immediate).map_err(err)?;
+    let tx = c
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .map_err(err)?;
     for entry in entries {
-        if tx.query_row("SELECT EXISTS(SELECT 1 FROM bulk_prepare_jobs WHERE inbox_id=?1)", [&entry.id], |r| r.get::<_,bool>(0)).map_err(err)? { continue; }
+        if tx
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM bulk_prepare_jobs WHERE inbox_id=?1)",
+                [&entry.id],
+                |r| r.get::<_, bool>(0),
+            )
+            .map_err(err)?
+        {
+            continue;
+        }
         tx.execute(
             "INSERT INTO bulk_prepare_jobs (source_key,source_kind,filename,inbox_id,state,updated_at)
              VALUES (?1,'staged',?2,?3,'queued',strftime('%Y-%m-%dT%H:%M:%fZ','now'))
@@ -131,7 +180,9 @@ pub(crate) fn enqueue_staged(db: &Path, app: &Path, ids: Vec<String>) -> Result<
 
 fn claim(db: &Path) -> Result<Option<Job>, String> {
     let mut c = connection(db)?;
-    let tx = c.transaction_with_behavior(TransactionBehavior::Immediate).map_err(err)?;
+    let tx = c
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .map_err(err)?;
     let job = tx.query_row(
         "SELECT id,filename,source_kind,size_bytes,modified_ms,source_url,expected_sha256,inbox_id
          FROM bulk_prepare_jobs WHERE state='queued' ORDER BY id LIMIT 1", [],
@@ -139,8 +190,12 @@ fn claim(db: &Path) -> Result<Option<Job>, String> {
             modified_ms:r.get::<_,Option<i64>>(4)?.map(|n| n as u64), source_url:r.get(5)?, expected_sha256:r.get(6)?, inbox_id:r.get(7)? }),
     ).optional().map_err(err)?;
     if let Some(job) = &job {
-        tx.execute("UPDATE bulk_prepare_jobs SET state='running',attempts=attempts+1,error=NULL,
-            updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?1 AND state='queued'", [job.id]).map_err(err)?;
+        tx.execute(
+            "UPDATE bulk_prepare_jobs SET state='running',attempts=attempts+1,error=NULL,
+            updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?1 AND state='queued'",
+            [job.id],
+        )
+        .map_err(err)?;
     }
     tx.commit().map_err(err)?;
     Ok(job)
@@ -151,25 +206,31 @@ fn checkpoint(db: &Path, id: i64, inbox: &str) -> Result<(), String> {
         "UPDATE bulk_prepare_jobs SET inbox_id=?2,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
          WHERE id=?1 AND state='running'", params![id,inbox],
     ).map_err(err)?;
-    if n != 1 { return Err("bulk_checkpoint_conflict".into()); }
+    if n != 1 {
+        return Err("bulk_checkpoint_conflict".into());
+    }
     Ok(())
 }
 
-fn finish(db: &Path, id: i64, result: Result<String,String>) -> Result<(), String> {
+fn finish(db: &Path, id: i64, result: Result<String, String>) -> Result<(), String> {
     let (state, inspection, error) = match result {
         Ok(id) => ("ready_for_review", Some(id), None),
         Err(error) => ("failed", None, Some(error)),
     };
-    let n = connection(db)?.execute(
-        "UPDATE bulk_prepare_jobs SET state=?2,inspection_id=?3,error=?4,
+    let n = connection(db)?
+        .execute(
+            "UPDATE bulk_prepare_jobs SET state=?2,inspection_id=?3,error=?4,
          updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?1 AND state='running'",
-        params![id,state,inspection,error],
-    ).map_err(err)?;
-    if n != 1 { return Err("bulk_finish_conflict".into()); }
+            params![id, state, inspection, error],
+        )
+        .map_err(err)?;
+    if n != 1 {
+        return Err("bulk_finish_conflict".into());
+    }
     Ok(())
 }
 
-async fn process(db: &Path, app: &Path, job: Job) -> Result<String,String> {
+async fn process(db: &Path, app: &Path, job: Job) -> Result<String, String> {
     let id = job.id;
     let inbox = match job.inbox_id {
         Some(id) => id,
@@ -178,44 +239,60 @@ async fn process(db: &Path, app: &Path, job: Job) -> Result<String,String> {
                 let root = app.to_path_buf();
                 let size = job.size_bytes.ok_or("bulk_invalid_candidate")?;
                 let modified = job.modified_ms.ok_or("bulk_invalid_candidate")?;
-                tauri::async_runtime::spawn_blocking(move || work_pool::local(|| {
-                    download_inbox::import(&root, job.filename, size, modified)
-                })).await.map_err(err)??
+                tauri::async_runtime::spawn_blocking(move || {
+                    work_pool::local(|| download_inbox::import(&root, job.filename, size, modified))
+                })
+                .await
+                .map_err(err)??
             } else if job.source_kind == "github_releases" {
-                download_inbox::download(app,job.filename,
-                    job.source_url.ok_or("bulk_invalid_source")?, job.expected_sha256).await?
+                download_inbox::download(
+                    app,
+                    job.filename,
+                    job.source_url.ok_or("bulk_invalid_source")?,
+                    job.expected_sha256,
+                )
+                .await?
             } else {
                 return Err("bulk_missing_inbox".into());
             };
-            checkpoint(db,id,&entry.id)?;
+            checkpoint(db, id, &entry.id)?;
             entry.id
         }
     };
     let root = app.to_path_buf();
-    tauri::async_runtime::spawn_blocking(move || work_pool::local(|| {
-        archive_engine::inspect(&root,&inbox).map(|result| result.inspection_id)
-    })).await.map_err(err)?
+    tauri::async_runtime::spawn_blocking(move || {
+        work_pool::local(|| {
+            archive_engine::inspect(&root, &inbox).map(|result| result.inspection_id)
+        })
+    })
+    .await
+    .map_err(err)?
 }
 
-async fn worker(db: PathBuf, app: PathBuf) -> Result<(),String> {
+async fn worker(db: PathBuf, app: PathBuf) -> Result<(), String> {
     // Limit a run even when new work is continuously submitted.
     for _ in 0..MAX_BATCH {
-        let Some(job) = claim(&db)? else { break; };
+        let Some(job) = claim(&db)? else {
+            break;
+        };
         let id = job.id;
-        let result = process(&db,&app,job).await;
-        finish(&db,id,result)?;
+        let result = process(&db, &app, job).await;
+        finish(&db, id, result)?;
     }
     Ok(())
 }
 
-pub(crate) async fn run(db: PathBuf, app: PathBuf) -> Result<(),String> {
-    if RUNNING.compare_exchange(false,true,Ordering::AcqRel,Ordering::Acquire).is_err() {
+pub(crate) async fn run(db: PathBuf, app: PathBuf) -> Result<(), String> {
+    if RUNNING
+        .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+        .is_err()
+    {
         return Err("bulk_already_running".into());
     }
     let _guard = RunGuard;
     let mut handles = Vec::new();
     for _ in 0..NETWORK_WORKERS {
-        handles.push(tauri::async_runtime::spawn(worker(db.clone(),app.clone())));
+        handles.push(tauri::async_runtime::spawn(worker(db.clone(), app.clone())));
     }
     let mut error = None;
     for handle in handles {
@@ -225,30 +302,53 @@ pub(crate) async fn run(db: PathBuf, app: PathBuf) -> Result<(),String> {
             Err(e) => error = Some(e.to_string()),
         }
     }
-    match error { Some(e) => Err(e), None => Ok(()) }
+    match error {
+        Some(e) => Err(e),
+        None => Ok(()),
+    }
 }
 
-pub(crate) fn recover(db: &Path) -> Result<(),String> {
-    connection(db)?.execute(
-        "UPDATE bulk_prepare_jobs SET state='queued',error='bulk_interrupted',
-         updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE state='running'", [],
-    ).map_err(err)?;
+pub(crate) fn recover(db: &Path) -> Result<(), String> {
+    connection(db)?
+        .execute(
+            "UPDATE bulk_prepare_jobs SET state='queued',error='bulk_interrupted',
+         updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE state='running'",
+            [],
+        )
+        .map_err(err)?;
     Ok(())
 }
 
-pub(crate) fn list(db: &Path) -> Result<Vec<JobView>,String> {
+pub(crate) fn list(db: &Path) -> Result<Vec<JobView>, String> {
     let c = connection(db)?;
-    let mut statement = c.prepare(
-        "SELECT id,filename,source_kind,state,attempts,inbox_id,inspection_id,error
+    let mut statement = c
+        .prepare(
+            "SELECT id,filename,source_kind,state,attempts,inbox_id,inspection_id,error
          FROM bulk_prepare_jobs ORDER BY id DESC LIMIT 5000",
-    ).map_err(err)?;
-    let rows = statement.query_map([], |r| Ok(JobView { id:r.get(0)?, filename:r.get(1)?,
-        source_kind:r.get(2)?, state:r.get(3)?, attempts:r.get(4)?, inbox_id:r.get(5)?,
-        inspection_id:r.get(6)?, error:r.get(7)? })).map_err(err)?;
-    rows.collect::<Result<Vec<_>,_>>().map_err(err)
+        )
+        .map_err(err)?;
+    let rows = statement
+        .query_map([], |r| {
+            Ok(JobView {
+                id: r.get(0)?,
+                filename: r.get(1)?,
+                source_kind: r.get(2)?,
+                state: r.get(3)?,
+                attempts: r.get(4)?,
+                inbox_id: r.get(5)?,
+                inspection_id: r.get(6)?,
+                error: r.get(7)?,
+            })
+        })
+        .map_err(err)?;
+    rows.collect::<Result<Vec<_>, _>>().map_err(err)
 }
 
-pub(crate) fn inspection(db: &Path, app: &Path, id: i64) -> Result<archive_engine::Inspection, String> {
+pub(crate) fn inspection(
+    db: &Path,
+    app: &Path,
+    id: i64,
+) -> Result<archive_engine::Inspection, String> {
     let c = connection(db)?;
     let (inbox, inspection): (String, String) = c.query_row(
         "SELECT inbox_id, inspection_id FROM bulk_prepare_jobs WHERE id=?1 AND state='ready_for_review'",
@@ -257,18 +357,20 @@ pub(crate) fn inspection(db: &Path, app: &Path, id: i64) -> Result<archive_engin
     archive_engine::load(app, &inbox, &inspection)
 }
 
-pub(crate) fn change_state(db: &Path,id: i64, action: &str) -> Result<(),String> {
-    let (old,new) = match action {
-        "pause" => ("queued","paused"),
-        "resume" => ("paused","queued"),
-        "retry" => ("failed","queued"),
+pub(crate) fn change_state(db: &Path, id: i64, action: &str) -> Result<(), String> {
+    let (old, new) = match action {
+        "pause" => ("queued", "paused"),
+        "resume" => ("paused", "queued"),
+        "retry" => ("failed", "queued"),
         _ => return Err("bulk_invalid_action".into()),
     };
     let n = connection(db)?.execute(
         "UPDATE bulk_prepare_jobs SET state=?3,error=NULL,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
          WHERE id=?1 AND state=?2", params![id,old,new],
     ).map_err(err)?;
-    if n != 1 { return Err("bulk_state_changed".into()); }
+    if n != 1 {
+        return Err("bulk_state_changed".into());
+    }
     Ok(())
 }
 
@@ -276,46 +378,63 @@ pub(crate) fn change_state(db: &Path,id: i64, action: &str) -> Result<(),String>
 mod tests {
     use super::*;
     fn request(name: &str) -> ManualRequest {
-        ManualRequest { filename:name.into(),size_bytes:10,modified_ms:20 }
+        ManualRequest {
+            filename: name.into(),
+            size_bytes: 10,
+            modified_ms: 20,
+        }
     }
     #[test]
     fn duplicate_submission_and_exclusive_claim() {
         let temp = tempfile::TempDir::new().unwrap();
         let db = temp.path().join("db.sqlite");
-        enqueue_manual(&db,vec![request("a.zip"),request("a.zip"),request("b.zip")]).unwrap();
+        enqueue_manual(
+            &db,
+            vec![request("a.zip"), request("a.zip"), request("b.zip")],
+        )
+        .unwrap();
         let first = claim(&db).unwrap().unwrap();
         let second = claim(&db).unwrap().unwrap();
-        assert_ne!(first.id,second.id);
+        assert_ne!(first.id, second.id);
         assert!(claim(&db).unwrap().is_none());
-        assert_eq!(list(&db).unwrap().len(),2);
+        assert_eq!(list(&db).unwrap().len(), 2);
     }
     #[test]
     fn interrupted_job_keeps_checkpoint_and_failure_does_not_block_next() {
         let temp = tempfile::TempDir::new().unwrap();
         let db = temp.path().join("db.sqlite");
-        enqueue_manual(&db,vec![request("a.zip"),request("b.zip")]).unwrap();
+        enqueue_manual(&db, vec![request("a.zip"), request("b.zip")]).unwrap();
         let first = claim(&db).unwrap().unwrap();
-        checkpoint(&db,first.id,"123-4-5").unwrap();
+        checkpoint(&db, first.id, "123-4-5").unwrap();
         recover(&db).unwrap();
         let resumed = claim(&db).unwrap().unwrap();
-        assert_eq!(resumed.id,first.id);
-        assert_eq!(resumed.inbox_id.as_deref(),Some("123-4-5"));
-        finish(&db,resumed.id,Err("bad_archive".into())).unwrap();
+        assert_eq!(resumed.id, first.id);
+        assert_eq!(resumed.inbox_id.as_deref(), Some("123-4-5"));
+        finish(&db, resumed.id, Err("bad_archive".into())).unwrap();
         let second = claim(&db).unwrap().unwrap();
-        finish(&db,second.id,Ok("inspection".into())).unwrap();
-        change_state(&db,first.id,"retry").unwrap();
-        assert_eq!(claim(&db).unwrap().unwrap().id,first.id);
-        assert!(change_state(&db,second.id,"retry").is_err());
+        finish(&db, second.id, Ok("inspection".into())).unwrap();
+        change_state(&db, first.id, "retry").unwrap();
+        assert_eq!(claim(&db).unwrap().unwrap().id, first.id);
+        assert!(change_state(&db, second.id, "retry").is_err());
     }
     #[test]
     fn source_policy_rejects_tokens_and_arbitrary_hosts() {
         let temp = tempfile::TempDir::new().unwrap();
         let db = temp.path().join("db.sqlite");
         let hash = "a".repeat(64);
-        for url in ["https://example.com/a.zip","https://github.com/o/r/releases/download/v/a.zip?token=secret"] {
-            assert!(enqueue_github(&db,"a.zip".into(),url.into(),hash.clone()).is_err());
+        for url in [
+            "https://example.com/a.zip",
+            "https://github.com/o/r/releases/download/v/a.zip?token=secret",
+        ] {
+            assert!(enqueue_github(&db, "a.zip".into(), url.into(), hash.clone()).is_err());
         }
-        enqueue_github(&db,"a.zip".into(),"https://github.com/o/r/releases/download/v/a.zip".into(),hash).unwrap();
-        assert_eq!(list(&db).unwrap().len(),1);
+        enqueue_github(
+            &db,
+            "a.zip".into(),
+            "https://github.com/o/r/releases/download/v/a.zip".into(),
+            hash,
+        )
+        .unwrap();
+        assert_eq!(list(&db).unwrap().len(), 1);
     }
 }

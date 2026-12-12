@@ -11,7 +11,7 @@ const file = {
 };
 
 describe("SourceBindingPanel", () => {
-  beforeEach(() => vi.mocked(invoke).mockReset());
+  beforeEach(() => { vi.mocked(invoke).mockReset(); });
 
   it("saves a creator link using the selected content fingerprint", async () => {
     vi.mocked(invoke).mockResolvedValue(undefined);
