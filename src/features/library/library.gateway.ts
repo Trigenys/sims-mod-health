@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import type { LibraryRegistryState } from "./LibraryStateNotice";
 import {
   findLibraryItem,
   libraryFixture,
@@ -11,13 +12,14 @@ export type LibrarySnapshot = {
   modsRoot: string | null;
   indexedCount: number;
   items: LibraryItem[];
+  registryState?: LibraryRegistryState;
 };
 
 export type LibraryGateway = {
   load: () => Promise<LibrarySnapshot>;
 };
 
-type LocalLibraryItem = {
+export type LocalLibraryItem = {
   id: number;
   relativePath: string;
   fileKind: string;
@@ -26,14 +28,17 @@ type LocalLibraryItem = {
   sizeBytes: number | null;
   embeddedVersion: string | null;
   creatorHint: string | null;
+  identityStatus?: string;
+  identity?: { artifact_id: string; mod_id: string; release_id: string; deterministic: boolean; confidence: string; mod_name?: string | null; creator_name?: string | null; release_version?: string | null } | null;
 };
 
-type LocalLibrarySnapshot = {
+export type LocalLibrarySnapshot = {
   hasInstallation: boolean;
   gameVersion: string | null;
   modsRoot: string | null;
   indexedCount: number;
   items: LocalLibraryItem[];
+  registryState?: LibraryRegistryState;
 };
 
 function isVisualHarness() {
@@ -56,16 +61,6 @@ function visualSnapshot(): LibrarySnapshot {
     modsRoot: "C:/Users/Player/Documents/Electronic Arts/The Sims 4/Mods",
     indexedCount: 324,
     items
-  };
-}
-
-function emptySnapshot(): LibrarySnapshot {
-  return {
-    hasInstallation: false,
-    gameVersion: null,
-    modsRoot: null,
-    indexedCount: 0,
-    items: []
   };
 }
 
@@ -125,24 +120,61 @@ function toLibraryItem(
   };
 }
 
+// Group exact selected artifact identities with the same release and
+// enabled state. Mixed releases remain visible separately; inferred candidates
+// never authorize grouping or filesystem mutation.
+export function groupLibraryItems(snapshot: LocalLibrarySnapshot): LibraryItem[] {
+  const groups = new Map<string, LibraryItem>();
+  for (const file of snapshot.items) {
+    const item = toLibraryItem(file, snapshot);
+    const match = file.identity;
+    if (match && file.identityStatus === "exact" && match.deterministic && match.confidence === "exact" && match.mod_id && match.release_id) {
+      const key = "registry-" + match.mod_id + "-" + match.release_id + "-" + file.enabled;
+      const previous = groups.get(key);
+      if (previous) {
+        previous.localFiles.push(file.relativePath);
+        previous.filenameAliases.push(...item.filenameAliases);
+        if (file.fileKind === "ts4script") previous.kind = "Script mod";
+        if (item.tone === "warning") previous.tone = "warning";
+        continue;
+      }
+      item.id = key;
+      item.canonicalName = match.mod_name || item.canonicalName;
+      item.creator = match.creator_name || item.creator;
+      item.installedVersion = match.release_version ?? null;
+      item.identified = true;
+      item.confidence = "exact";
+      item.whatItDoes = "Installed files match a registry release. Compatibility and complete file ownership are not yet established.";
+      item.evidence = [{ type: "fact", title: "Exact artifact identity", detail: "The registry matched the installed file fingerprint to a canonical release." }];
+      groups.set(key, item);
+    } else {
+      if (match && file.identityStatus === "probable") {
+        item.evidence.push({ type: "inference", title: "Likely canonical identity", detail: match.mod_name || match.mod_id });
+      }
+      if (file.identityStatus === "ambiguous") {
+        item.evidence.push({ type: "inference", title: "Ambiguous", detail: "Multiple registry candidates remain plausible." });
+      }
+      groups.set(item.id, item);
+    }
+  }
+  return [...groups.values()];
+}
+
 export const libraryGateway: LibraryGateway = {
   async load() {
     if (isVisualHarness()) {
       return visualSnapshot();
     }
 
-    try {
-      const snapshot = await invoke<LocalLibrarySnapshot>("get_library_snapshot");
-      return {
-        hasInstallation: snapshot.hasInstallation,
-        gameVersion: snapshot.gameVersion,
-        modsRoot: snapshot.modsRoot,
-        indexedCount: snapshot.indexedCount,
-        items: snapshot.items.map((item) => toLibraryItem(item, snapshot))
-      };
-    } catch {
-      return emptySnapshot();
-    }
+    const snapshot = await invoke<LocalLibrarySnapshot>("get_library_snapshot");
+    return {
+      hasInstallation: snapshot.hasInstallation,
+      gameVersion: snapshot.gameVersion,
+      modsRoot: snapshot.modsRoot,
+      indexedCount: snapshot.indexedCount,
+      registryState: snapshot.registryState,
+      items: groupLibraryItems(snapshot)
+    };
   }
 };
 
