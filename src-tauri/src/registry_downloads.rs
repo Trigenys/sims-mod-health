@@ -280,5 +280,4 @@ mod tests {
             assert!(normalize_target(invalid).is_err());
         }
     }
-
 }
