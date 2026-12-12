@@ -321,7 +321,7 @@ pub(crate) async fn build_snapshot(local: LocalOverviewContext) -> OverviewSnaps
                 unidentified: Some(local.enabled_file_count),
                 ..base_installation
             },
-            "ready",
+            "partial",
             "No fingerprinted enabled artifacts are available for registry evaluation yet.",
             ranked_attention,
         );
@@ -342,7 +342,7 @@ pub(crate) async fn build_snapshot(local: LocalOverviewContext) -> OverviewSnaps
                     unidentified: None,
                     ..base_installation
                 },
-                "offline",
+                "partial",
                 &error.to_string(),
                 ranked_attention,
             );
