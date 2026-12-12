@@ -6,6 +6,7 @@ mod discovery;
 mod fingerprint;
 mod game;
 mod library;
+mod source_bindings;
 mod mutation;
 mod overview;
 mod privacy;
@@ -439,6 +440,17 @@ async fn get_library_snapshot(state: State<'_, AppState>) -> Result<LibrarySnaps
     Ok(library::enrich(snapshot).await)
 }
 
+#[tauri::command]
+async fn set_library_source_binding(
+    state: State<'_, AppState>,
+    request: source_bindings::SourceBindingRequest,
+) -> Result<(), String> {
+    let database_path = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || source_bindings::set(&database_path, request))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
 fn installed_id(
     connection: &rusqlite::Connection,
     installation: &InstallationCandidate,
@@ -543,6 +555,7 @@ pub fn run() {
             get_mod_update_transaction,
             get_overview_snapshot,
             get_library_snapshot,
+            set_library_source_binding,
             list_exact_duplicates,
             analyze_local_conflicts
         ])
