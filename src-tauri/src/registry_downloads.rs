@@ -30,6 +30,7 @@ pub(crate) struct OfferView {
 pub(crate) struct OfferSnapshot {
     installation_id: i64,
     patch_version: String,
+    installed_patch: Option<String>,
     offers: Vec<OfferView>,
     recommended_mods: usize,
 }
@@ -47,6 +48,8 @@ pub(crate) struct Selection {
 pub(crate) struct QueueRequest {
     installation_id: i64,
     patch_version: String,
+    #[serde(default)]
+    target_patch: Option<String>,
     selections: Vec<Selection>,
 }
 
@@ -74,7 +77,17 @@ fn eligible(offer: &DownloadOffer, mod_id: &str, recommended: &str, version: &st
         && crate::download_inbox::valid_name(&offer.filename)
 }
 
-pub(crate) async fn list(db: &Path) -> Result<OfferSnapshot, String> {
+fn normalize_target(value: &str) -> Result<String, String> {
+    let value = value.trim();
+    if value.len() > 48 || value.split('.').count() != 4
+        || !value.split('.').all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit()) && part.parse::<u32>().is_ok()) {
+        return Err("registry_download_invalid_target_patch".into());
+    }
+    Ok(value.split('.').map(|part| part.parse::<u32>().unwrap().to_string()).collect::<Vec<_>>().join("."))
+}
+
+pub(crate) async fn list(db: &Path, target_patch: Option<&str>) -> Result<OfferSnapshot, String> {
+    let target_patch = target_patch.map(normalize_target).transpose()?;
     let path = db.to_path_buf();
     let (snapshot, url) = tauri::async_runtime::spawn_blocking(move || {
         let c = storage::open(&path).map_err(error)?;
@@ -85,14 +98,15 @@ pub(crate) async fn list(db: &Path) -> Result<OfferSnapshot, String> {
     .map_err(error)??;
     let client = RegistryClient::new(url).map_err(error)?;
     client.check_ready().await.map_err(error)?;
-    let snapshot = library::enrich(snapshot).await;
+    let snapshot = library::enrich_for_patch(snapshot, target_patch.as_deref()).await;
     if matches!(snapshot.registry_state.as_str(), "offline" | "failure") {
         return Err("registry_download_identity_unavailable".into());
     }
     let installation_id = snapshot
         .installation_id
         .ok_or("registry_download_no_installation")?;
-    let patch = snapshot.game_version.ok_or("registry_download_no_patch")?;
+    let installed_patch = snapshot.game_version.clone();
+    let patch = target_patch.or(snapshot.game_version).ok_or("registry_download_no_patch")?;
     let mut releases_by_mod: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for item in &snapshot.items {
         if item.identity_status == "exact" {
@@ -171,6 +185,7 @@ pub(crate) async fn list(db: &Path) -> Result<OfferSnapshot, String> {
     Ok(OfferSnapshot {
         installation_id,
         patch_version: patch,
+        installed_patch,
         offers,
         recommended_mods,
     })
@@ -180,7 +195,7 @@ pub(crate) async fn enqueue(db: &Path, request: QueueRequest) -> Result<Vec<Queu
     if request.selections.is_empty() || request.selections.len() > 500 {
         return Err("registry_download_batch_limit".into());
     }
-    let snapshot = list(db).await?;
+    let snapshot = list(db, request.target_patch.as_deref()).await?;
     if snapshot.installation_id != request.installation_id
         || snapshot.patch_version != request.patch_version
     {
@@ -197,11 +212,12 @@ pub(crate) async fn enqueue(db: &Path, request: QueueRequest) -> Result<Vec<Queu
                 && offer.release_id == selection.release_id
                 && offer.sha256 == selection.sha256
         }) {
-            Some(offer) => bulk_prepare::enqueue_github(
+            Some(offer) => bulk_prepare::enqueue_github_scoped(
                 db,
                 offer.filename.clone(),
                 offer.source_url.clone(),
                 offer.sha256.clone(),
+                Some((snapshot.installation_id, &snapshot.patch_version)),
             ),
             None => Err("registry_download_offer_changed".into()),
         };

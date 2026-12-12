@@ -829,8 +829,9 @@ async fn install_bulk_replacements(
 #[tauri::command]
 async fn list_recommended_downloads(
     state: State<'_, AppState>,
+    target_patch: Option<String>,
 ) -> Result<registry_downloads::OfferSnapshot, String> {
-    registry_downloads::list(&state.database_path).await
+    registry_downloads::list(&state.database_path, target_patch.as_deref()).await
 }
 
 #[tauri::command]

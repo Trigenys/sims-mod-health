@@ -110,6 +110,16 @@ pub(crate) fn enqueue_github(
     url: String,
     sha256: String,
 ) -> Result<(), String> {
+    enqueue_github_scoped(db, filename, url, sha256, None)
+}
+
+pub(crate) fn enqueue_github_scoped(
+    db: &Path,
+    filename: String,
+    url: String,
+    sha256: String,
+    scope: Option<(i64, &str)>,
+) -> Result<(), String> {
     let parsed = reqwest::Url::parse(&url).map_err(|_| "bulk_invalid_source")?;
     let parts: Vec<_> = parsed
         .path_segments()
@@ -133,12 +143,21 @@ pub(crate) fn enqueue_github(
         return Err("bulk_invalid_source".into());
     }
     let hash = sha256.to_ascii_lowercase();
-    let source_key = key(&["github_releases", parsed.as_str(), &hash, &filename]);
+    let (installation_id, target_patch) = match scope {
+        Some((id, patch)) => (Some(id), Some(patch)),
+        None => (None, None),
+    };
+    let source_key = key(&["github_releases", parsed.as_str(), &hash, &filename,
+        &installation_id.map(|id| id.to_string()).unwrap_or_default(), target_patch.unwrap_or("")]);
+    // Preserve deduplication for legacy unscoped jobs.
+    let source_key = if scope.is_none() {
+        key(&["github_releases", parsed.as_str(), &hash, &filename])
+    } else { source_key };
     connection(db)?.execute(
-        "INSERT INTO bulk_prepare_jobs (source_key, source_kind, filename, source_url, expected_sha256, state, updated_at)
-         VALUES (?1,'github_releases',?2,?3,?4,'queued',strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+        "INSERT INTO bulk_prepare_jobs (source_key, source_kind, filename, source_url, expected_sha256, target_installation_id, target_patch, state, updated_at)
+         VALUES (?1,'github_releases',?2,?3,?4,?5,?6,'queued',strftime('%Y-%m-%dT%H:%M:%fZ','now'))
          ON CONFLICT(source_key) DO NOTHING",
-        params![source_key, filename, parsed.as_str(), hash],
+        params![source_key, filename, parsed.as_str(), hash, installation_id, target_patch],
     ).map_err(err)?;
     Ok(())
 }

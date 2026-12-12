@@ -7,7 +7,7 @@ use std::{
 
 use rusqlite::Connection;
 
-pub(crate) const LATEST_SCHEMA_VERSION: u32 = 13;
+pub(crate) const LATEST_SCHEMA_VERSION: u32 = 14;
 
 struct Migration {
     version: u32,
@@ -66,6 +66,10 @@ const MIGRATIONS: &[Migration] = &[
     Migration {
         version: 13,
         sql: include_str!("../../migrations/0013_bulk_prepare_jobs.sql"),
+    },
+    Migration {
+        version: 14,
+        sql: include_str!("../../migrations/0014_bulk_target_patch.sql"),
     },
 ];
 
