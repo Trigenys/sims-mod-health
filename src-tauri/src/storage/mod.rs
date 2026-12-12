@@ -7,7 +7,7 @@ use std::{
 
 use rusqlite::Connection;
 
-pub(crate) const LATEST_SCHEMA_VERSION: u32 = 10;
+pub(crate) const LATEST_SCHEMA_VERSION: u32 = 11;
 
 struct Migration {
     version: u32,
@@ -54,6 +54,10 @@ const MIGRATIONS: &[Migration] = &[
     Migration {
         version: 10,
         sql: include_str!("../../migrations/0010_source_bindings.sql"),
+    },
+    Migration {
+        version: 11,
+        sql: include_str!("../../migrations/0011_ownership_manifests.sql"),
     },
 ];
 
@@ -240,6 +244,8 @@ mod tests {
             "local_artifacts".to_string(),
             "local_files".to_string(),
             "preferences".to_string(),
+            "ownership_manifests".to_string(),
+            "ownership_members".to_string(),
             "provider_update_events".to_string(),
             "provider_update_sessions".to_string(),
             "restore_points".to_string(),
