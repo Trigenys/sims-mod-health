@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { Button } from "../../components/ui/Button";
 import { Panel } from "../../components/ui/Panel";
@@ -6,7 +6,11 @@ import { useI18n, type TranslationKey } from "../../i18n/i18n";
 
 type Candidate = { filename: string; sizeBytes: number; modifiedMs: number };
 type Entry = { id: string; filename: string; sizeBytes: number; sha256: string; integrity: string };
-type InspectionOutcome = { inboxId: string; inspection: { members: { relativePath: string; sha256: string; sizeBytes: number }[]; ignored: string[] } | null; error: string | null };
+type QueueJob = { id: number; filename: string; sourceKind: string; state: string; attempts: number; inboxId: string | null; inspectionId: string | null; error: string | null };
+const stateLabels: Record<string, TranslationKey> = {
+  queued: "Queued", running: "Preparing", ready_for_review: "Ready for review — not installed",
+  failed: "Preparation failed", paused: "Paused"
+};
 type Snapshot = { downloadsRoot: string | null; candidates: Candidate[]; staged: Entry[]; truncated: boolean };
 
 export function DownloadInboxPanel() {
@@ -14,9 +18,11 @@ export function DownloadInboxPanel() {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
-  const [inspections, setInspections] = useState<InspectionOutcome[]>([]);
+
   const [error, setError] = useState<TranslationKey | null>(null);
-  const [outcomes, setOutcomes] = useState<{ filename: string; success: boolean }[]>([]);
+  const [jobs, setJobs] = useState<QueueJob[]>([]);
+  const [running, setRunning] = useState(false);
+  const [queueError, setQueueError] = useState(false);
 
   async function refresh() {
     setBusy(true);
@@ -31,25 +37,55 @@ export function DownloadInboxPanel() {
     }
   }
 
+  async function readQueue() {
+    try {
+      setJobs(await invoke<QueueJob[]>("list_bulk_preparation"));
+      setQueueError(false);
+    } catch {
+      setQueueError(true);
+    }
+  }
+
+  useEffect(() => {
+    void readQueue();
+    const timer = window.setInterval(() => { void readQueue(); }, 2000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  async function runQueue() {
+    setRunning(true);
+    setError(null);
+    try {
+      await invoke("run_bulk_preparation");
+    } catch {
+      setError("Queue execution unavailable — refresh and retry");
+    } finally {
+      setRunning(false);
+      await readQueue();
+    }
+  }
+
+  async function changeJob(jobId: number, action: "pause" | "resume" | "retry") {
+    try {
+      await invoke("change_bulk_preparation", { jobId, action });
+      await readQueue();
+    } catch {
+      setError("Queue execution unavailable — refresh and retry");
+    }
+  }
+
   async function importSelected() {
     if (!snapshot) return;
     setBusy(true);
     setError(null);
-    setOutcomes([]);
-    const results: { filename: string; success: boolean }[] = [];
-    const requests = snapshot.candidates.filter(file => selected.includes(file.filename));
     try {
-      const completed = await invoke<{ filename: string; entry: Entry | null; error: string | null }[]>("import_download_batch", { requests });
-      for (const result of completed) results.push({ filename: result.filename, success: result.entry !== null });
-    } catch {
-      for (const file of requests) results.push({ filename: file.filename, success: false });
-    }
-    setOutcomes(results);
-    try {
-      setSnapshot(await invoke<Snapshot>("list_download_inbox"));
+      await invoke("enqueue_bulk_manual", {
+        requests: snapshot.candidates.filter(file => selected.includes(file.filename))
+      });
       setSelected([]);
+      await readQueue();
     } catch {
-      setError("Could not read the download inbox");
+      setError("Could not prepare the selected downloads");
     } finally {
       setBusy(false);
     }
@@ -60,9 +96,8 @@ export function DownloadInboxPanel() {
     setBusy(true);
     setError(null);
     try {
-      setInspections(await invoke<InspectionOutcome[]>("inspect_download_batch", {
-        inboxIds: snapshot.staged.map(entry => entry.id)
-      }));
+      await invoke("enqueue_bulk_staged", { inboxIds: snapshot.staged.map(entry => entry.id) });
+      await readQueue();
     } catch {
       setError("Archive inspection failed");
     } finally {
@@ -97,38 +132,43 @@ export function DownloadInboxPanel() {
                         onChange={event => setSelected(old => event.target.checked ? [...old, file.filename] : old.filter(name => name !== file.filename))} />
                       {file.filename}
                     </label>
-                    <span>{(file.sizeBytes / 1048576).toFixed(2)} MiB</span>
+                    <span>{(file.sizeBytes / 1048576).toFixed(2)} {t("MiB")}</span>
                   </li>
                 ))}
               </ul>
-              <Button variant="primary" disabled={busy || selected.length === 0}
-                onClick={() => void importSelected()}>{t("Prepare selected downloads")} ({selected.length})</Button>
+              <Button variant="primary" disabled={busy || selected.length === 0 || selected.length > 500}
+                onClick={() => void importSelected()}>{t("Queue selected downloads")} ({selected.length})</Button>
             </>
           )}
           <h3>{t("Prepared downloads")}</h3>
-          <Button disabled={busy || snapshot.staged.length === 0 || snapshot.staged.length > 500} onClick={() => void inspectPrepared()}>{t("Inspect prepared downloads")}</Button>
+          <Button disabled={busy || snapshot.staged.length === 0 || snapshot.staged.length > 500} onClick={() => void inspectPrepared()}>{t("Queue prepared downloads for inspection")}</Button>
           <ul className="file-list">
             {snapshot.staged.map(entry => (
               <li key={entry.id}>
                 <span>{entry.filename}</span>
-                <span>{t(inspections.some(result => result.inboxId === entry.id && result.inspection) ? "Archive inspected" : inspections.some(result => result.inboxId === entry.id && result.error) ? "Archive inspection failed" : "Awaiting archive inspection")}</span>
+                <span>{t(stateLabels[jobs.find(job => job.inboxId === entry.id)?.state ?? ""] ?? "Awaiting archive inspection")}</span>
               </li>
             ))}
           </ul>
-          {inspections.map(result => result.inspection && (
-            <details key={result.inboxId}>
-              <summary>{snapshot.staged.find(entry => entry.id === result.inboxId)?.filename} — {result.inspection.members.length} {t("Mod files")}</summary>
-              <ul>{result.inspection.members.map(member => <li key={member.relativePath}>{member.relativePath}</li>)}</ul>
-              {result.inspection.ignored.length > 0 && <p>{t("Ignored archive entries")}: {result.inspection.ignored.join(", ")}</p>}
-            </details>
-          ))}
         </>
       )}
-      <div role="status" aria-live="polite">
-        {outcomes.map(result => (
-          <p key={result.filename}>{result.filename}: {t(result.success ? "Download prepared" : "Preparation failed — refresh and retry")}</p>
+      <h3>{t("Preparation queue")}</h3>
+      {queueError && <p role="alert">{t("Could not read the preparation queue")}</p>}
+      <Button disabled={running || queueError || jobs.some(job => job.state === "running") || !jobs.some(job => job.state === "queued")} onClick={() => void runQueue()}>{t("Run preparation queue")}</Button>
+      <p role="status" aria-live="polite">{jobs.filter(job => job.state === "ready_for_review").length} / {jobs.length} {t("Ready for review — not installed")}</p>
+      <ul className="file-list">
+        {jobs.map(job => (
+          <li key={job.id}>
+            <span>{job.filename}</span>
+            <span>{t(stateLabels[job.state] ?? "Unknown")}</span>
+            {job.error && <code>{job.error}</code>}
+            {job.state === "queued" && <Button onClick={() => void changeJob(job.id, "pause")}>{t("Pause")}</Button>}
+            {job.state === "paused" && <Button onClick={() => void changeJob(job.id, "resume")}>{t("Resume")}</Button>}
+            {job.state === "failed" && <Button onClick={() => void changeJob(job.id, "retry")}>{t("Retry")}</Button>}
+          </li>
         ))}
-      </div>
+      </ul>
+
     </Panel>
   );
 }
