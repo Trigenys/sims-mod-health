@@ -228,10 +228,19 @@ pub(crate) fn prepare(
     installation_id: i64,
     changes: &[Change],
 ) -> Result<String, String> {
+    let _gate = crate::mods_gate::acquire(db)?;
+    prepare_locked(db, app_data, installation_id, changes)
+}
+
+pub(crate) fn prepare_locked(
+    db: &Path,
+    app_data: &Path,
+    installation_id: i64,
+    changes: &[Change],
+) -> Result<String, String> {
     if changes.is_empty() || changes.len() > MAX_STEPS {
         return Err("transaction_step_limit".into());
     }
-    let _gate = crate::mods_gate::acquire(db)?;
     let mut connection = journal(db)?;
     let stored: String = connection
         .query_row(
@@ -347,10 +356,22 @@ pub(crate) fn apply(
     db: &Path,
     app_data: &Path,
     id: &str,
-    mut checkpoint: impl FnMut(&str, i64) -> Result<(), String>,
+    checkpoint: impl FnMut(&str, i64) -> Result<(), String>,
 ) -> Result<(), String> {
     let _gate = crate::mods_gate::acquire(db)?;
-    let connection = journal(db)?;
+    apply_locked(db, app_data, id, checkpoint, || Ok(()), |_, _| Ok(()))
+}
+
+pub(crate) fn apply_locked(
+    db: &Path,
+    app_data: &Path,
+    id: &str,
+    mut checkpoint: impl FnMut(&str, i64) -> Result<(), String>,
+    safety: impl Fn() -> Result<(), String>,
+    finalize: impl FnOnce(&rusqlite::Transaction<'_>, &str) -> Result<(), String>,
+) -> Result<(), String> {
+    let mut connection = journal(db)?;
+    safety()?;
     let (root, backup, status) = load_roots(&connection, app_data, id)?;
     if status != "prepared" {
         return Err("transaction_not_prepared".into());
@@ -369,6 +390,7 @@ pub(crate) fn apply(
     state(&connection, id, "applying")?;
     let result = (|| {
         for step in &steps {
+            safety()?;
             step_state(&connection, id, step.ordinal, "intent")?;
             checkpoint("intent", step.ordinal)?;
             install_one(&root, &backup, id, step)?;
@@ -379,12 +401,16 @@ pub(crate) fn apply(
         for step in &steps {
             verify(&target(&root, &step.path)?, step.new.as_deref())?;
         }
-        state(&connection, id, "completed")
+        safety()?;
+        let tx = connection.transaction().map_err(err)?;
+        finalize(&tx, id)?;
+        state(&tx, id, "completed")?;
+        tx.commit().map_err(err)
     })();
     if let Err(cause) = result {
         // If a real process crash prevents this handler, startup marks it
         // recovery_required; the same reconciliation logic can be retried.
-        if rollback_inner(db, app_data, id).is_err() {
+        if rollback_inner(db, app_data, id, &safety).is_err() {
             let _ = state(&connection, id, "recovery_required");
             return Err(format!("transaction_recovery_required: {cause}"));
         }
@@ -395,10 +421,16 @@ pub(crate) fn apply(
 
 pub(crate) fn rollback(db: &Path, app_data: &Path, id: &str) -> Result<(), String> {
     let _gate = crate::mods_gate::acquire(db)?;
-    rollback_inner(db, app_data, id)
+    rollback_inner(db, app_data, id, &|| Ok(()))
 }
 
-fn rollback_inner(db: &Path, app_data: &Path, id: &str) -> Result<(), String> {
+pub(crate) fn recover_live(db: &Path, app_data: &Path, id: &str, safety: impl Fn() -> Result<(), String>) -> Result<(), String> {
+    let _gate = crate::mods_gate::acquire(db)?;
+    rollback_inner(db, app_data, id, &safety)
+}
+
+fn rollback_inner(db: &Path, app_data: &Path, id: &str, safety: &impl Fn() -> Result<(), String>) -> Result<(), String> {
+    safety()?;
     let connection = journal(db)?;
     let (root, backup, status) = load_roots(&connection, app_data, id)?;
     if status == "rolled_back" {
@@ -429,6 +461,7 @@ fn rollback_inner(db: &Path, app_data: &Path, id: &str) -> Result<(), String> {
             }
         }
         for step in steps.iter().rev() {
+            safety()?;
             let destination = target(&root, &step.path)?;
             let observed = hash_state(&destination)?;
             if observed != step.old {

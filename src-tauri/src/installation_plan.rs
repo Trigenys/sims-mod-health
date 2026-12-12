@@ -4,6 +4,7 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 
 use crate::{
     archive_engine::{self, ArchiveMember},
@@ -54,6 +55,7 @@ pub(crate) struct Plan {
     pub(crate) items: Vec<PlanItem>,
     pub(crate) ignored_archive_entries: Vec<String>,
     pub(crate) blocked: bool,
+    pub(crate) review_token: String,
     // This preview is never a mutation authorization.
     pub(crate) requires_live_validation: bool,
 }
@@ -190,7 +192,7 @@ pub(crate) fn preview(
         request.complete_replacement,
     )?;
     let blocked = items.iter().any(|item| item.action == Action::Blocked);
-    Ok(Plan {
+    let mut plan = Plan {
         installation_id: request.installation_id,
         manifest_id: manifest.id,
         revision: manifest.revision,
@@ -199,8 +201,18 @@ pub(crate) fn preview(
         items,
         ignored_archive_entries: inspection.ignored,
         blocked,
+        review_token: String::new(),
         requires_live_validation: true,
-    })
+    };
+    let scope: (String, Option<String>) = connection.query_row(
+        "SELECT mods_root, game_version FROM installations WHERE id = ?1",
+        [request.installation_id],
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    ).map_err(|error| error.to_string())?;
+    let reviewed = serde_json::to_vec(&(&plan, scope, &inspection.archive_sha256, &request.target_prefix, request.complete_replacement))
+        .map_err(|error| error.to_string())?;
+    plan.review_token = format!("{:x}", Sha256::digest(reviewed));
+    Ok(plan)
 }
 
 #[cfg(test)]

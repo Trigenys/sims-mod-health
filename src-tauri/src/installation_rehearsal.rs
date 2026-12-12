@@ -257,6 +257,7 @@ mod tests {
             ],
             ignored_archive_entries: vec![],
             blocked: false,
+            review_token: String::new(),
             requires_live_validation: true,
         };
         let incoming = BTreeMap::from([

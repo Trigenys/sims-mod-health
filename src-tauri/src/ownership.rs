@@ -96,6 +96,7 @@ fn sql_error(error: rusqlite::Error) -> String {
 }
 
 pub(crate) fn save(database: &Path, request: SaveManifestRequest) -> Result<i64, String> {
+    let _gate = crate::mods_gate::acquire(database)?;
     let mut connection = storage::open(database).map_err(|error| error.to_string())?;
     save_in(&mut connection, request)
 }
@@ -267,6 +268,7 @@ pub(crate) fn remove(
     manifest_id: i64,
     revision: i64,
 ) -> Result<(), String> {
+    let _gate = crate::mods_gate::acquire(database)?;
     let connection = storage::open(database).map_err(|error| error.to_string())?;
     let changed = connection
         .execute(
