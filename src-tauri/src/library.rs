@@ -1,9 +1,16 @@
-use std::path::Path;
+use std::{collections::HashMap, path::Path};
 
 use rusqlite::{Connection, OptionalExtension};
 use serde::Serialize;
 
-use crate::storage;
+use crate::{
+    overview::load_registry_probes,
+    registry::{
+        configured_registry_url, ArtifactMatch, ArtifactResolution, RegistryArtifactProbe,
+        RegistryClient,
+    },
+    storage,
+};
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -13,6 +20,11 @@ pub(crate) struct LibrarySnapshot {
     pub(crate) mods_root: Option<String>,
     pub(crate) indexed_count: u64,
     pub(crate) items: Vec<LocalLibraryItem>,
+    pub(crate) registry_state: String,
+    #[serde(skip)]
+    probes: Vec<RegistryArtifactProbe>,
+    #[serde(skip)]
+    registry_url: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -26,6 +38,8 @@ pub(crate) struct LocalLibraryItem {
     pub(crate) size_bytes: Option<i64>,
     pub(crate) embedded_version: Option<String>,
     pub(crate) creator_hint: Option<String>,
+    pub(crate) identity: Option<ArtifactMatch>,
+    pub(crate) identity_status: String,
 }
 
 pub(crate) fn load(database_path: &Path) -> Result<LibrarySnapshot, String> {
@@ -56,6 +70,9 @@ pub(crate) fn load(database_path: &Path) -> Result<LibrarySnapshot, String> {
             mods_root: None,
             indexed_count: 0,
             items: Vec::new(),
+            registry_state: "partial".into(),
+            probes: Vec::new(),
+            registry_url: String::new(),
         });
     };
 
@@ -67,6 +84,13 @@ pub(crate) fn load(database_path: &Path) -> Result<LibrarySnapshot, String> {
         mods_root: Some(mods_root),
         indexed_count: items.len() as u64,
         items,
+        registry_state: "partial".into(),
+        probes: load_registry_probes(&connection, installation_id, true)
+            .map_err(|error| error.to_string())?
+            .into_iter()
+            .map(|binding| binding.probe)
+            .collect(),
+        registry_url: configured_registry_url(&connection),
     })
 }
 
@@ -100,10 +124,91 @@ fn load_items(
             size_bytes: row.get(5)?,
             embedded_version: row.get(6)?,
             creator_hint: row.get(7)?,
+            identity: None,
+            identity_status: "unresolved".into(),
         })
     })?;
 
     rows.collect()
+}
+
+pub(crate) async fn enrich(mut snapshot: LibrarySnapshot) -> LibrarySnapshot {
+    if snapshot.probes.is_empty() {
+        return snapshot;
+    }
+    let result = match RegistryClient::new(snapshot.registry_url.clone()) {
+        Ok(client) => client.resolve_artifacts(&snapshot.probes).await,
+        Err(error) => Err(error),
+    };
+    match result {
+        Ok(resolutions) => {
+            apply_resolutions(&mut snapshot.items, &resolutions);
+            snapshot.registry_state = if snapshot
+                .items
+                .iter()
+                .all(|item| item.identity_status == "exact")
+            {
+                "ready"
+            } else {
+                "partial"
+            }
+            .into();
+        }
+        Err(error) => {
+            snapshot.registry_state = if error.is_transport() {
+                "offline"
+            } else {
+                "failure"
+            }
+            .into();
+        }
+    }
+    snapshot
+}
+
+fn apply_resolutions(items: &mut [LocalLibraryItem], resolutions: &[ArtifactResolution]) {
+    let mut by_ref = HashMap::new();
+    for resolution in resolutions {
+        // Duplicate response refs must not authorize grouping.
+        by_ref
+            .entry(resolution.client_ref.as_str())
+            .and_modify(|entry| *entry = None)
+            .or_insert(Some(resolution));
+    }
+    for item in items {
+        item.identity = None;
+        item.identity_status = "unresolved".into();
+        let key = item.id.to_string();
+        let Some(Some(resolution)) = by_ref.get(key.as_str()) else {
+            continue;
+        };
+        if resolution.status != "resolved" {
+            if resolution.status == "ambiguous" {
+                item.identity_status = "ambiguous".into();
+            }
+            continue;
+        }
+        let Some(selected) = resolution.selected_artifact_id.as_deref() else {
+            continue;
+        };
+        let mut matches = resolution
+            .matches
+            .iter()
+            .filter(|candidate| candidate.artifact_id == selected);
+        let Some(matched) = matches.next() else {
+            continue;
+        };
+        if matches.next().is_some() || matched.mod_id.is_empty() || matched.release_id.is_empty() {
+            item.identity_status = "ambiguous".into();
+            continue;
+        }
+        if matched.deterministic && matched.confidence == "exact" {
+            item.identity_status = "exact".into();
+        } else {
+            item.identity_status = "probable".into();
+        }
+        item.identity = Some(matched.clone());
+    }
 }
 
 #[cfg(test)]
