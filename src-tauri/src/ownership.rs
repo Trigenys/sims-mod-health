@@ -190,7 +190,10 @@ fn save_in(connection: &mut Connection, request: SaveManifestRequest) -> Result<
     Ok(id)
 }
 
-pub(crate) fn list(database: &Path, installation_id: i64) -> Result<Vec<OwnershipManifest>, String> {
+pub(crate) fn list(
+    database: &Path,
+    installation_id: i64,
+) -> Result<Vec<OwnershipManifest>, String> {
     let mut connection = storage::open(database).map_err(|error| error.to_string())?;
     let tx = connection.transaction().map_err(sql_error)?;
     let mut manifests = {
@@ -347,8 +350,16 @@ mod tests {
     #[test]
     fn exclusive_conflicts_roll_back_entire_manifest_and_shared_can_coexist() {
         let (_temp, db) = fixture();
-        save(&db, request(vec![member(1, "Core.package", MemberRole::Shared)])).unwrap();
-        save(&db, request(vec![member(1, "Core.package", MemberRole::Shared)])).unwrap();
+        save(
+            &db,
+            request(vec![member(1, "Core.package", MemberRole::Shared)]),
+        )
+        .unwrap();
+        save(
+            &db,
+            request(vec![member(1, "Core.package", MemberRole::Shared)]),
+        )
+        .unwrap();
         let rejected = save(
             &db,
             request(vec![
@@ -364,7 +375,11 @@ mod tests {
     #[test]
     fn stale_revision_and_cross_installation_cannot_change_existing_manifest() {
         let (_temp, db) = fixture();
-        let id = save(&db, request(vec![member(1, "Core.package", MemberRole::Exclusive)])).unwrap();
+        let id = save(
+            &db,
+            request(vec![member(1, "Core.package", MemberRole::Exclusive)]),
+        )
+        .unwrap();
         let mut edit = request(vec![member(2, "Script.ts4script", MemberRole::Exclusive)]);
         edit.manifest_id = Some(id);
         edit.expected_revision = Some(1);
@@ -380,9 +395,20 @@ mod tests {
 
     #[test]
     fn rejects_unsafe_paths_and_normalizes_case_for_collision_detection() {
-        for path in ["../other.package", "/other.package", "C:/file.package", "a//b.package", "a/../b", "a./b", "a:b"] {
+        for path in [
+            "../other.package",
+            "/other.package",
+            "C:/file.package",
+            "a//b.package",
+            "a/../b",
+            "a./b",
+            "a:b",
+        ] {
             assert!(path_key(path).is_err());
         }
-        assert_eq!(path_key("Folder\\Core.package").unwrap(), path_key("folder/core.package").unwrap());
+        assert_eq!(
+            path_key("Folder\\Core.package").unwrap(),
+            path_key("folder/core.package").unwrap()
+        );
     }
 }
