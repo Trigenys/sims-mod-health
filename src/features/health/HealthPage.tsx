@@ -1,3 +1,4 @@
+import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useMemo, useState } from "react";
 import { Topbar } from "../../components/layout/Topbar";
 import { Button } from "../../components/ui/Button";
@@ -705,8 +706,34 @@ function ConflictEvidenceDrawer({
 
 function RecoveryPanel() {
   const { t } = useI18n();
+  const [pending, setPending] = useState<{id: string; installationId: number; state: string}[] | null>(null);
+  const [gameState, setGameState] = useState<string | null>(null);
+  const [recoveryError, setRecoveryError] = useState(false);
+  const [checking, setChecking] = useState(false);
+  async function refreshRecovery() {
+    setChecking(true); setRecoveryError(false); setPending(null); setGameState(null);
+    try {
+      const [rows, status] = await Promise.all([
+        invoke<{id: string; installationId: number; state: string}[]>("list_pending_mod_install_transactions"),
+        invoke<string>("check_game_process")
+      ]);
+      setPending(rows); setGameState(status);
+    } catch { setRecoveryError(true); }
+    finally { setChecking(false); }
+  }
   return (
     <div className="health-recovery-grid">
+      <Panel className="recovery-card">
+        <h2>{t("Pending installation recovery")}</h2>
+        <Button disabled={checking} onClick={() => void refreshRecovery()}>{t("Check pending recovery")}</Button>
+        {recoveryError && <p role="alert">{t("Recovery status unavailable")}</p>}
+        {gameState && <p>{t(gameState === "running" ? "Game is running — close it before installation" : gameState === "not_detected" ? "Game process not detected — not an exclusive lock" : "Game process status unknown")}</p>}
+        {pending?.length === 0 && <p>{t("No pending multifile transactions")}</p>}
+        {pending && pending.length > 0 && <ul className="file-list">{pending.map(row => (
+          <li key={row.id}><code>{row.id}</code><span>{t(row.state === "prepared" ? "Prepared transaction" : row.state === "rolling_back" ? "Rolling back" : row.state === "applying" ? "Applying transaction" : "Recovery required")}</span></li>
+        ))}</ul>}
+        <p>{t("Recovery execution remains disabled until Windows qualification.")}</p>
+      </Panel>
       <Panel className="recovery-card recovery-card--primary">
         <span className="section-kicker">{t("Recovery").toUpperCase()}</span>
         <h2>{t("Restore points are created only when needed.")}</h2>

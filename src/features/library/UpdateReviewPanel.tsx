@@ -11,6 +11,7 @@ type Role = "exclusive" | "shared" | "preserve";
 type Member = { relativePath: string; sha256: string; role: Role; indexMatches: boolean };
 type Manifest = { id: number; installationId: number; revision: number; name: string; members: Member[] };
 type ReadyJob = { id: number; filename: string; state: string; inboxId: string | null; inspectionId: string | null };
+type Rehearsal = { changedFiles: number; preservedFiles: number; copiedBytes: number; transactionId: string; sandboxRemoved: boolean };
 type Action = "add" | "replace" | "remove" | "keep" | "blocked";
 type Plan = { items: { relativePath: string; action: Action; reason: string }[]; ignoredArchiveEntries: string[]; blocked: boolean; requiresLiveValidation: boolean };
 const roleLabels: Record<Role, TranslationKey> = {
@@ -42,6 +43,7 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
   const [complete, setComplete] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [plan, setPlan] = useState<Plan | null>(null);
+  const [rehearsal, setRehearsal] = useState<Rehearsal | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<TranslationKey | null>(null);
   const [failed, setFailed] = useState(false);
@@ -53,7 +55,7 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
   const staleMembers = current?.members.filter(m => !eligible.some(f => f.relativePath === m.relativePath && f.sha256 === m.sha256)) ?? [];
   const visible = [...chosen, ...eligible.filter(f => !chosenIds.has(f.id) && query.trim() !== "" && f.relativePath.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 300)];
 
-  function invalidate() { setPlan(null); setConfirmed(false); }
+  function invalidate() { setPlan(null); setRehearsal(null); setConfirmed(false); }
   function report(error: TranslationKey) { setFailed(true); setMessage(error); }
 
   async function load() {
@@ -89,7 +91,7 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
 
   async function save() {
     if (installationId == null || !confirmed || chosen.length === 0 || staleMembers.length > 0) return;
-    setBusy(true); setMessage(null); setFailed(false); setPlan(null);
+    setBusy(true); setMessage(null); setFailed(false); setPlan(null); setRehearsal(null);
     try {
       const id = await invoke<number>("save_ownership_manifest", {
         request: { installationId, manifestId, expectedRevision: current?.revision ?? null, name: name.trim(),
@@ -111,6 +113,19 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
         inboxId: job.inboxId, inspectionId: job.inspectionId, targetPrefix: prefix.trim(), completeReplacement: complete
       } }));
     } catch { report("Plan could not be created — refresh the inventory and archive"); }
+    finally { setBusy(false); }
+  }
+
+  async function rehearse() {
+    const job = jobs.find(j => String(j.id) === jobId);
+    if (!current || !job?.inboxId || !job.inspectionId || installationId == null || !plan || plan.blocked) return;
+    setBusy(true); setMessage(null); setFailed(false); setRehearsal(null);
+    try {
+      setRehearsal(await invoke<Rehearsal>("rehearse_installation_plan", { request: {
+        installationId, manifestId: current.id, expectedRevision: current.revision,
+        inboxId: job.inboxId, inspectionId: job.inspectionId, targetPrefix: prefix.trim(), completeReplacement: complete
+      } }));
+    } catch { report("Installation rehearsal failed — no active Mods files were changed"); }
     finally { setBusy(false); }
   }
 
@@ -154,7 +169,7 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
           <label><input type="checkbox" checked={confirmed} disabled={busy} onChange={e => setConfirmed(e.target.checked)} />{t("I reviewed these ownership assignments")}</label>
           <Button disabled={busy || !confirmed || !name.trim() || chosen.length === 0 || staleMembers.length > 0} onClick={() => void save()}>{t("Save file ownership")}</Button>
           <h3>{t("Prepared replacement archive")}</h3>
-          <select aria-label={t("Prepared replacement archive")} value={jobId} disabled={busy} onChange={e => { setJobId(e.target.value); setPlan(null); }}>
+          <select aria-label={t("Prepared replacement archive")} value={jobId} disabled={busy} onChange={e => { setJobId(e.target.value); setPlan(null); setRehearsal(null); }}>
             <option value="">{t("Choose a prepared archive")}</option>
             {jobs.map(j => <option key={j.id} value={j.id}>{j.filename}</option>)}
           </select>
@@ -171,6 +186,8 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
               </li>
             ))}</ul>
             {plan.ignoredArchiveEntries.length > 0 && <p>{t("Ignored archive entries")}: {plan.ignoredArchiveEntries.join(", ")}</p>}
+            <Button disabled={busy || plan.blocked || !savedMatches} onClick={() => void rehearse()}>{t("Test installation on isolated copies")}</Button>
+            {rehearsal && <div role="status"><p>{t("Rehearsal passed — active Mods unchanged")}</p><p>{t("{{count}} files changed in the test copy", { count: rehearsal.changedFiles })}</p>{!rehearsal.sandboxRemoved && <p>{t("Test copies could not be cleaned up")}</p>}</div>}
             <p>{t("Installation is not enabled in this build.")}</p>
           </>}
         </>

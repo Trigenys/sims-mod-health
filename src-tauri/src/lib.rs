@@ -8,6 +8,7 @@ mod discovery;
 mod download_inbox;
 mod fingerprint;
 mod game;
+mod game_process;
 mod installation_plan;
 mod installation_rehearsal;
 mod library;
@@ -747,6 +748,13 @@ async fn rehearse_installation_plan(
     .map_err(|error| error.to_string())?
 }
 
+#[tauri::command]
+async fn check_game_process() -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(game_process::status)
+        .await
+        .map_err(|error| error.to_string())
+}
+
 fn installed_id(
     connection: &rusqlite::Connection,
     installation: &InstallationCandidate,
@@ -868,6 +876,7 @@ pub fn run() {
             inspect_download_batch,
             preview_installation_plan,
             rehearse_installation_plan,
+            check_game_process,
             list_pending_mod_install_transactions,
             enqueue_bulk_manual,
             enqueue_bulk_github,
