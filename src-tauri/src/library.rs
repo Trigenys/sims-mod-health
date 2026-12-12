@@ -193,7 +193,11 @@ pub(crate) async fn enrich(mut snapshot: LibrarySnapshot) -> LibrarySnapshot {
         .items
         .iter()
         .filter(|item| item.identity_status == "exact")
-        .filter_map(|item| item.identity.as_ref().map(|identity| identity.release_id.clone()))
+        .filter_map(|item| {
+            item.identity
+                .as_ref()
+                .map(|identity| identity.release_id.clone())
+        })
         .collect::<BTreeSet<_>>()
         .into_iter()
         .collect::<Vec<_>>();
