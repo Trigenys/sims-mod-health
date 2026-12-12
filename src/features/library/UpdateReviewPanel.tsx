@@ -106,7 +106,7 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
   async function preview() {
     const job = jobs.find(j => String(j.id) === jobId);
     if (!current || !job?.inboxId || !job.inspectionId || installationId == null) return;
-    setBusy(true); setMessage(null); setFailed(false); setPlan(null);
+    setBusy(true); setMessage(null); setFailed(false); setPlan(null); setRehearsal(null);
     try {
       setPlan(await invoke<Plan>("preview_installation_plan", { request: {
         installationId, manifestId: current.id, expectedRevision: current.revision,
@@ -173,8 +173,8 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
             <option value="">{t("Choose a prepared archive")}</option>
             {jobs.map(j => <option key={j.id} value={j.id}>{j.filename}</option>)}
           </select>
-          <label>{t("Destination subfolder (optional)")}<input value={prefix} disabled={busy} onChange={e => { setPrefix(e.target.value); setPlan(null); }} /></label>
-          <label><input type="checkbox" checked={complete} disabled={busy} onChange={e => { setComplete(e.target.checked); setPlan(null); }} />{t("I verified this archive is a complete replacement for the selected mod")}</label>
+          <label>{t("Destination subfolder (optional)")}<input value={prefix} disabled={busy} onChange={e => { setPrefix(e.target.value); setPlan(null); setRehearsal(null); }} /></label>
+          <label><input type="checkbox" checked={complete} disabled={busy} onChange={e => { setComplete(e.target.checked); setPlan(null); setRehearsal(null); }} />{t("I verified this archive is a complete replacement for the selected mod")}</label>
           <Button variant="primary" disabled={busy || !savedMatches || !jobId} onClick={() => void preview()}>{t("Preview file operations")}</Button>
           {plan && <>
             <h3>{t("Proposed file operations")}</h3>
