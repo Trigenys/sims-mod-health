@@ -551,7 +551,6 @@ mod tests {
     }
 }
 
-
 #[cfg(test)]
 mod probe_contract_tests {
     use super::*;
@@ -581,7 +580,6 @@ mod probe_contract_tests {
         assert!(json.get("clientRef").is_none());
     }
 }
-
 
 #[cfg(test)]
 mod endpoint_tests {
