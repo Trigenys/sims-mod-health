@@ -4,7 +4,7 @@ import re
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import cast
+from typing import Literal, cast
 
 from app.repositories.health_state import (
     CompatibilityEvidenceRecord,
@@ -196,26 +196,57 @@ class HealthStateService:
             uuid.UUID, list[CompatibilityEvidenceRecord]
         ],
     ) -> UpdateAssessment:
-        newer = [
-            release
-            for release in mod_releases
-            if release.id != installed.id and _is_newer_release(release, installed)
+        # Publication and compatibility are independent. Legacy target fields
+        # prefer a compatible upgrade but still expose an unverified newer
+        # release for review when none is confirmed. Never use available alone
+        # as authorization to install.
+        alternatives = [release for release in mod_releases if release.id != installed.id]
+        newer = [release for release in alternatives if _is_newer_release(release, installed)]
+        latest = max([installed, *alternatives], key=_release_order_key)
+        decisions = {
+            release.id: self._compatibility_for_release(
+                release.id, patch_version, evidence_by_release
+            )
+            for release in alternatives
+        }
+        compatible = [
+            release for release in alternatives
+            if decisions[release.id].state == "compatible"
+            and not decisions[release.id].disputed
         ]
-        if not newer:
-            return UpdateAssessment(available=False)
-
-        target = max(newer, key=_release_order_key)
-        target_decision = self._compatibility_for_release(
-            target.id,
-            patch_version,
-            evidence_by_release,
+        compatible_newer = [release for release in newer if release in compatible]
+        target = max(compatible_newer or newer, key=_release_order_key, default=None)
+        installed_decision = self._compatibility_for_release(
+            installed.id, patch_version, evidence_by_release
         )
+        recommended = max(compatible_newer, key=_release_order_key, default=None)
+        if recommended is None and installed_decision.state != "compatible":
+            recommended = max(compatible, key=_release_order_key, default=None)
+
+        action: Literal["upgrade", "downgrade", "review"] | None = None
+        if recommended is not None:
+            if _is_newer_release(recommended, installed):
+                action = "upgrade"
+            elif _is_newer_release(installed, recommended):
+                action = "downgrade"
+            else:
+                action = "review"
+
         return UpdateAssessment(
-            available=True,
-            target_release_id=target.id,
-            target_version=target.version,
-            target_compatibility_state=target_decision.state,
-            target_disputed=target_decision.disputed,
+            available=target is not None,
+            target_release_id=target.id if target else None,
+            target_version=target.version if target else None,
+            target_compatibility_state=decisions[target.id].state if target else None,
+            target_disputed=decisions[target.id].disputed if target else False,
+            latest_release_id=latest.id,
+            latest_version=latest.version,
+            recommended_release_id=recommended.id if recommended else None,
+            recommended_version=recommended.version if recommended else None,
+            recommended_action=action,
+            recommended_evidence=[
+                self._serialize_evidence(report)
+                for report in decisions[recommended.id].evidence
+            ] if recommended else [],
         )
 
     def _final_state(

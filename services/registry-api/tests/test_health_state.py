@@ -321,6 +321,12 @@ def test_update_available_is_independent_from_target_compatibility(
         "target_version": "2.0.0",
         "target_compatibility_state": "unknown",
         "target_disputed": False,
+        "latest_release_id": str(newer.id),
+        "latest_version": "2.0.0",
+        "recommended_release_id": None,
+        "recommended_version": None,
+        "recommended_action": None,
+        "recommended_evidence": [],
     }
 
 
@@ -397,3 +403,79 @@ def test_absent_current_source_evidence_never_manufactures_broken(
     assert item["compatibility_state"] == "unknown"
     assert item["reason"] == "no_current_patch_evidence"
     assert item["evidence"] == []
+
+
+def add_release(session: Session, installed: ModRelease, source: Source, version: str, days: int) -> ModRelease:
+    release = ModRelease(
+        mod_id=installed.mod_id,
+        version=version,
+        released_at=NOW + timedelta(days=days),
+        source_id=source.id,
+        source_record_id=f"release-{version}",
+        source_url=f"https://example.invalid/{version}",
+        retrieved_at=NOW,
+    )
+    session.add(release)
+    session.flush()
+    return release
+
+
+def test_selects_compatible_upgrade_instead_of_latest_unknown_or_broken(db_session: Session) -> None:
+    source = seed_source(db_session, "catalog")
+    installed, compatible = seed_mod_with_releases(db_session, source)
+    broken = add_release(db_session, installed, source, "3.0.0", 1)
+    unknown = add_release(db_session, installed, source, "4.0.0", 2)
+    patch = seed_patch(db_session, source, "1.128.90.1030")
+    add_exact_report(db_session, release=compatible, patch=patch, source=source, status="compatible")
+    add_exact_report(db_session, release=broken, patch=patch, source=source, status="broken")
+    db_session.commit()
+
+    update = evaluate(installed, patch.normalized_version)["update"]
+    assert update["latest_release_id"] == str(unknown.id)
+    assert update["target_release_id"] == str(compatible.id)
+    assert update["recommended_release_id"] == str(compatible.id)
+    assert update["recommended_action"] == "upgrade"
+    assert update["recommended_evidence"][0]["status"] == "compatible"
+
+
+def test_recommends_compatible_downgrade_for_older_game_patch(db_session: Session) -> None:
+    source = seed_source(db_session, "catalog")
+    older, installed = seed_mod_with_releases(db_session, source)
+    patch = seed_patch(db_session, source, "1.119.0.0")
+    add_exact_report(db_session, release=older, patch=patch, source=source, status="compatible")
+    add_exact_report(db_session, release=installed, patch=patch, source=source, status="broken")
+    db_session.commit()
+
+    update = evaluate(installed, patch.normalized_version)["update"]
+    assert update["available"] is False
+    assert update["recommended_release_id"] == str(older.id)
+    assert update["recommended_action"] == "downgrade"
+
+
+def test_disputed_newer_release_is_not_recommended(db_session: Session) -> None:
+    source = seed_source(db_session, "catalog")
+    other = seed_source(db_session, "other")
+    installed, newer = seed_mod_with_releases(db_session, source)
+    patch = seed_patch(db_session, source, "1.128.90.1030")
+    add_exact_report(db_session, release=newer, patch=patch, source=source, status="compatible")
+    add_exact_report(db_session, release=newer, patch=patch, source=other, status="broken")
+    db_session.commit()
+
+    update = evaluate(installed, patch.normalized_version)["update"]
+    assert update["available"] is True
+    assert update["target_disputed"] is True
+    assert update["recommended_release_id"] is None
+    assert update["recommended_evidence"] == []
+
+
+def test_keeps_compatible_installed_release_when_only_older_release_is_compatible(db_session: Session) -> None:
+    source = seed_source(db_session, "catalog")
+    older, installed = seed_mod_with_releases(db_session, source)
+    patch = seed_patch(db_session, source, "1.128.90.1030")
+    for release in (older, installed):
+        add_exact_report(db_session, release=release, patch=patch, source=source, status="compatible")
+    db_session.commit()
+
+    update = evaluate(installed, patch.normalized_version)["update"]
+    assert update["available"] is False
+    assert update["recommended_release_id"] is None

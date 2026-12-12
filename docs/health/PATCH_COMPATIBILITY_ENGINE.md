@@ -88,3 +88,22 @@ The endpoint accepts at most 100 installed release IDs per batch.
 ## Privacy
 
 Only registry release IDs and the normalized game patch version are required. No local paths, raw mod files, saves, households or diagnostics are sent.
+
+
+## Patch-specific replacement recommendation (#124)
+
+The health response exposes `latest_release_id` / `latest_version` separately
+from `recommended_release_id`, `recommended_version`, `recommended_action`
+and `recommended_evidence`. The latter represent a release with undisputed,
+patch-scoped compatible evidence, not a guarantee of downloadability or
+dependency safety. The selection prefers the newest compatible upgrade,
+or a compatible older alternative when the installed release is not confirmed
+compatible. A compatible installed release is not downgraded unnecessarily.
+A downgrade or ambiguous ordering requires explicit review.
+
+For existing consumers, `available` means a newer release exists and the legacy
+`target_*` fields prefer a compatible upgrade, falling back to the latest newer
+release for review only. Never authorize installation using `available` alone.
+Release-channel eligibility, delivery permissions, dependency validation,
+ownership manifests, UI wiring and transactional installation remain separate
+gates of #124. The selector does not authorize unattended installation.
