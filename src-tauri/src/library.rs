@@ -1,4 +1,7 @@
-use std::{collections::{BTreeSet, HashMap}, path::Path};
+use std::{
+    collections::{BTreeSet, HashMap},
+    path::Path,
+};
 
 use rusqlite::{Connection, OptionalExtension};
 use serde::Serialize;
@@ -6,8 +9,8 @@ use serde::Serialize;
 use crate::{
     overview::load_registry_probes,
     registry::{
-        configured_registry_url, ArtifactMatch, ArtifactResolution, HealthAssessment, RegistryArtifactProbe,
-        RegistryClient,
+        configured_registry_url, ArtifactMatch, ArtifactResolution, HealthAssessment,
+        RegistryArtifactProbe, RegistryClient,
     },
     storage,
 };
@@ -168,20 +171,32 @@ pub(crate) async fn enrich(mut snapshot: LibrarySnapshot) -> LibrarySnapshot {
     match result {
         Ok(resolutions) => apply_resolutions(&mut snapshot.items, &resolutions),
         Err(error) => {
-            snapshot.registry_state = if error.is_transport() { "offline" } else { "failure" }.into();
+            snapshot.registry_state = if error.is_transport() {
+                "offline"
+            } else {
+                "failure"
+            }
+            .into();
             return snapshot;
         }
     }
 
     snapshot.registry_state = "partial".into();
-    let Some(patch) = snapshot.game_version.as_deref().filter(|value| !value.trim().is_empty()) else {
+    let Some(patch) = snapshot
+        .game_version
+        .as_deref()
+        .filter(|value| !value.trim().is_empty())
+    else {
         return snapshot;
     };
-    let releases = snapshot.items.iter()
+    let releases = snapshot
+        .items
+        .iter()
         .filter(|item| item.identity_status == "exact")
         .filter_map(|item| item.identity.as_ref().map(|identity| identity.release_id.clone()))
         .collect::<BTreeSet<_>>()
-        .into_iter().collect::<Vec<_>>();
+        .into_iter()
+        .collect::<Vec<_>>();
     if releases.is_empty() {
         return snapshot;
     }
@@ -197,7 +212,8 @@ pub(crate) async fn enrich(mut snapshot: LibrarySnapshot) -> LibrarySnapshot {
 fn apply_library_health(items: &mut [LocalLibraryItem], assessments: &[HealthAssessment]) {
     let mut by_release = HashMap::new();
     for assessment in assessments {
-        by_release.entry(assessment.release_id.as_str())
+        by_release
+            .entry(assessment.release_id.as_str())
             .and_modify(|entry| *entry = None)
             .or_insert(Some(assessment));
     }
@@ -206,8 +222,12 @@ fn apply_library_health(items: &mut [LocalLibraryItem], assessments: &[HealthAss
         if item.identity_status != "exact" {
             continue;
         }
-        let Some(identity) = &item.identity else { continue; };
-        let Some(Some(assessment)) = by_release.get(identity.release_id.as_str()) else { continue; };
+        let Some(identity) = &item.identity else {
+            continue;
+        };
+        let Some(Some(assessment)) = by_release.get(identity.release_id.as_str()) else {
+            continue;
+        };
         if assessment.mod_id == identity.mod_id {
             item.health = Some((**assessment).clone());
         }
@@ -262,9 +282,9 @@ fn apply_resolutions(items: &mut [LocalLibraryItem], resolutions: &[ArtifactReso
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::registry::UpdateAssessment;
     use rusqlite::params;
     use tempfile::TempDir;
-    use crate::registry::UpdateAssessment;
 
     #[test]
     fn empty_database_never_invents_library_items() {
@@ -366,5 +386,4 @@ mod tests {
         apply_library_health(std::slice::from_mut(&mut item), &[assessment]);
         assert!(item.health.is_none());
     }
-
 }
