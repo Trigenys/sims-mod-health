@@ -209,7 +209,7 @@ fn apply_library_health(items: &mut [LocalLibraryItem], assessments: &[HealthAss
         let Some(identity) = &item.identity else { continue; };
         let Some(Some(assessment)) = by_release.get(identity.release_id.as_str()) else { continue; };
         if assessment.mod_id == identity.mod_id {
-            item.health = Some((*assessment).clone());
+            item.health = Some((**assessment).clone());
         }
     }
 }
@@ -264,6 +264,7 @@ mod tests {
     use super::*;
     use rusqlite::params;
     use tempfile::TempDir;
+    use crate::registry::UpdateAssessment;
 
     #[test]
     fn empty_database_never_invents_library_items() {
@@ -314,4 +315,56 @@ mod tests {
             "Gameplay/ActuallyInstalled.package"
         );
     }
+
+    #[test]
+    fn health_only_attaches_to_unambiguous_exact_matching_release() {
+        let mut item = LocalLibraryItem {
+            id: 1,
+            relative_path: "example.package".into(),
+            file_kind: "package".into(),
+            enabled: true,
+            parse_status: "parsed".into(),
+            size_bytes: None,
+            embedded_version: None,
+            creator_hint: None,
+            identity: Some(ArtifactMatch {
+                artifact_id: "artifact-a".into(),
+                release_id: "release-a".into(),
+                mod_id: "mod-a".into(),
+                confidence: "exact".into(),
+                deterministic: true,
+                mod_name: None,
+                creator_name: None,
+                release_version: None,
+            }),
+            identity_status: "exact".into(),
+            health: None,
+            sha256: None,
+            source_url: None,
+        };
+        let assessment = HealthAssessment {
+            release_id: "release-a".into(),
+            mod_id: "mod-a".into(),
+            state: "compatible".into(),
+            compatibility_state: "compatible".into(),
+            disputed: false,
+            reason: "exact_patch_evidence".into(),
+            update: UpdateAssessment::default(),
+        };
+        apply_library_health(std::slice::from_mut(&mut item), &[assessment.clone()]);
+        assert!(item.health.is_some());
+        apply_library_health(
+            std::slice::from_mut(&mut item),
+            &[assessment.clone(), assessment.clone()],
+        );
+        assert!(item.health.is_none());
+        let mut mismatched = assessment.clone();
+        mismatched.mod_id = "other-mod".into();
+        apply_library_health(std::slice::from_mut(&mut item), &[mismatched]);
+        assert!(item.health.is_none());
+        item.identity_status = "probable".into();
+        apply_library_health(std::slice::from_mut(&mut item), &[assessment]);
+        assert!(item.health.is_none());
+    }
+
 }
