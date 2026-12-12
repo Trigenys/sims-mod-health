@@ -462,6 +462,52 @@ pub(crate) fn configured_registry_url(connection: &Connection) -> String {
         .unwrap_or_else(|| DEFAULT_REGISTRY_URL.to_string())
 }
 
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct RegistryConfiguration {
+    pub(crate) base_url: String,
+    pub(crate) environment_override: bool,
+}
+
+pub(crate) fn configuration(connection: &Connection) -> RegistryConfiguration {
+    let environment_override = std::env::var("SIMS_MOD_HEALTH_REGISTRY_URL")
+        .map(|value| !value.trim().is_empty())
+        .unwrap_or(false);
+    // Do not display malformed endpoint strings, which might contain credentials.
+    let base_url = validate_registry_url(&configured_registry_url(connection)).unwrap_or_default();
+    RegistryConfiguration {
+        base_url,
+        environment_override,
+    }
+}
+
+pub(crate) fn save_configuration(
+    connection: &Connection,
+    value: &str,
+) -> Result<RegistryConfiguration, String> {
+    if configuration(connection).environment_override {
+        return Err("registry_environment_override".into());
+    }
+    if value.trim().is_empty() {
+        connection
+            .execute("DELETE FROM preferences WHERE key = 'registry.base_url'", [])
+            .map_err(|error| error.to_string())?;
+    } else {
+        let url = validate_registry_url(value).map_err(|error| error.to_string())?;
+        let encoded = serde_json::to_string(&url).map_err(|error| error.to_string())?;
+        connection
+            .execute(
+                "INSERT INTO preferences (key, value_json, updated_at)
+                 VALUES ('registry.base_url', ?1, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+                 ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json,
+                    updated_at = excluded.updated_at",
+                [encoded],
+            )
+            .map_err(|error| error.to_string())?;
+    }
+    Ok(configuration(connection))
+}
+
 fn validate_relationship_set_size(count: usize) -> Result<(), RegistryError> {
     if count > RELATIONSHIP_MAX {
         return Err(RegistryError::UnsafeRelationshipBatch {
@@ -520,5 +566,30 @@ mod probe_contract_tests {
         assert_eq!(json["identity_hints"]["creator"], "Creator");
         assert_eq!(json["fingerprints"][0]["algorithm_version"], "sha256-v1");
         assert!(json.get("clientRef").is_none());
+    }
+}
+
+
+#[cfg(test)]
+mod endpoint_tests {
+    use super::*;
+
+    #[test]
+    fn rejects_missing_or_insecure_remote_endpoint_and_embedded_secrets() {
+        for value in [
+            "",
+            "http://example.com",
+            "https://user:password@example.com",
+            "https://example.com?token=secret",
+            "https://example.com#fragment",
+            "file:///tmp/registry",
+        ] {
+            assert!(validate_registry_url(value).is_err());
+        }
+        assert_eq!(
+            validate_registry_url("https://registry.example.com/").unwrap(),
+            "https://registry.example.com"
+        );
+        assert!(validate_registry_url("http://127.0.0.1:8000").is_ok());
     }
 }
