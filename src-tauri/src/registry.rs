@@ -14,7 +14,6 @@ const RELATIONSHIP_MAX: usize = 500;
 const DEFAULT_REGISTRY_URL: &str = "http://127.0.0.1:8000";
 
 #[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
 pub(crate) struct RegistryFingerprintProbe {
     pub(crate) kind: String,
     pub(crate) value: String,
@@ -22,7 +21,6 @@ pub(crate) struct RegistryFingerprintProbe {
 }
 
 #[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
 pub(crate) struct RegistryIdentityHints {
     pub(crate) creator: Option<String>,
     pub(crate) mod_name: Option<String>,
@@ -30,7 +28,6 @@ pub(crate) struct RegistryIdentityHints {
 }
 
 #[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
 pub(crate) struct RegistryArtifactProbe {
     pub(crate) client_ref: String,
     pub(crate) artifact_kind: Option<String>,
@@ -40,13 +37,16 @@ pub(crate) struct RegistryArtifactProbe {
     pub(crate) fingerprints: Vec<RegistryFingerprintProbe>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub(crate) struct ArtifactMatch {
     pub(crate) artifact_id: String,
     pub(crate) release_id: String,
     pub(crate) mod_id: String,
     pub(crate) confidence: String,
     pub(crate) deterministic: bool,
+    pub(crate) mod_name: Option<String>,
+    pub(crate) creator_name: Option<String>,
+    pub(crate) release_version: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
