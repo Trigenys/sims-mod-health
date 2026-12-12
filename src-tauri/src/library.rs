@@ -153,7 +153,10 @@ pub(crate) async fn enrich(mut snapshot: LibrarySnapshot) -> LibrarySnapshot {
         return snapshot;
     }
     let result = match RegistryClient::new(snapshot.registry_url.clone()) {
-        Ok(client) => client.resolve_artifacts(&snapshot.probes).await,
+        Ok(client) => match client.check_ready().await {
+            Ok(()) => client.resolve_artifacts(&snapshot.probes).await,
+            Err(error) => Err(error),
+        },
         Err(error) => Err(error),
     };
     match result {
