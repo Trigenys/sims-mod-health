@@ -56,7 +56,7 @@ pub(crate) struct Plan {
     pub(crate) ignored_archive_entries: Vec<String>,
     pub(crate) blocked: bool,
     pub(crate) review_token: String,
-    // This preview is never a mutation authorization.
+    // A digest binds the reviewed preview; live installation still revalidates.
     pub(crate) requires_live_validation: bool,
 }
 

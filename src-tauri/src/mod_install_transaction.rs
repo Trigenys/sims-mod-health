@@ -1,5 +1,5 @@
-//! Internal transaction core. Do not expose a mutation command until live
-//! game/scan exclusion, plan authorization and Windows qualification exist.
+//! Transaction core shared by isolated rehearsal and explicitly reviewed installation.
+//! Live callers must hold the operation gate and provide a safety check.
 use std::{
     collections::BTreeSet,
     fs::{self, File, OpenOptions},
@@ -719,4 +719,17 @@ mod tests {
             b"external edit"
         );
     }
+
+    #[test]
+    fn failed_metadata_finalization_rolls_back_files() {
+        let f = fixture();
+        let _gate = crate::mods_gate::acquire(&f.db).unwrap();
+        let result = apply_locked(
+            &f.db, &f.app, &f.id, |_, _| Ok(()), || Ok(()),
+            |_, _| Err("metadata_write_failed".into()),
+        );
+        assert!(result.unwrap_err().starts_with("transaction_rolled_back"));
+        original(&f);
+    }
+
 }

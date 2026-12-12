@@ -25,7 +25,7 @@ describe("UpdateReviewPanel", () => {
       if (command === "get_local_library_snapshot") return local;
       if (command === "list_ownership_manifests") return [manifest];
       if (command === "list_bulk_preparation") return [{ id: 4, filename: "new.zip", state: "ready_for_review", inboxId: "1-2-3", inspectionId: "4-5-6" }];
-      if (command === "preview_installation_plan") return { blocked: true, requiresLiveValidation: true, ignoredArchiveEntries: [],
+      if (command === "preview_installation_plan") return { blocked: true, reviewToken: "test-token", requiresLiveValidation: true, ignoredArchiveEntries: [],
         items: [{ relativePath: "core.package", action: "blocked", reason: "protected_member" }] };
       throw new Error("unexpected command");
     });
@@ -39,7 +39,8 @@ describe("UpdateReviewPanel", () => {
       installationId: 1, manifestId: 8, expectedRevision: 1, inboxId: "1-2-3", inspectionId: "4-5-6",
       targetPrefix: "", completeReplacement: false
     }});
-    expect(screen.getByText("Installation is not enabled in this build.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Test installation on isolated copies" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Install reviewed replacement" })).not.toBeInTheDocument();
   });
 
   it("requires explicit ownership confirmation and defaults selected files to preserve", async () => {

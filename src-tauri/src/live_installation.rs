@@ -208,4 +208,47 @@ mod tests {
         plan.blocked = true;
         assert!(authorize(&plan,"expected",true,true).is_err());
     }
+
+    #[test]
+    fn finalization_updates_ownership_and_invalidates_only_touched_index() {
+        let temp = tempfile::TempDir::new().unwrap();
+        let db = temp.path().join("db.sqlite");
+        let mut connection = storage::open(&db).unwrap();
+        connection.execute_batch(
+            "INSERT INTO installations(id,game_root,mods_root,platform,discovered_at,last_seen_at)
+                VALUES(1,'game','mods','windows','now','now');
+             INSERT INTO ownership_manifests(id,installation_id,name,updated_at)
+                VALUES(1,1,'Mod','now');
+             INSERT INTO local_files(id,installation_id,relative_path,file_kind)
+                VALUES(1,1,'core.package','package'),(2,1,'unrelated.package','package');"
+        ).unwrap();
+        let old = "a".repeat(64);
+        let new = "b".repeat(64);
+        connection.execute(
+            "INSERT INTO ownership_members(manifest_id,path_key,relative_path,sha256,role)
+                VALUES(1,'core.package','core.package',?1,'exclusive')", [&old]
+        ).unwrap();
+        let plan = Plan {
+            installation_id: 1, manifest_id: 1, revision: 1, inbox_id: "a".into(),
+            inspection_id: "b".into(), ignored_archive_entries: vec![], blocked: false,
+            review_token: "expected".into(), requires_live_validation: true,
+            items: vec![installation_plan::PlanItem {
+                relative_path: "core.package".into(), action: Action::Replace,
+                old_sha256: Some(old.clone()), new_sha256: Some(new.clone()), reason: "fixture",
+            }],
+        };
+        let tx = connection.transaction().unwrap();
+        finalize(&tx, &plan).unwrap();
+        tx.rollback().unwrap();
+        let observed: String = connection.query_row("SELECT sha256 FROM ownership_members WHERE manifest_id=1", [], |row| row.get(0)).unwrap();
+        assert_eq!(observed, old);
+        let tx = connection.transaction().unwrap();
+        finalize(&tx, &plan).unwrap();
+        tx.commit().unwrap();
+        let observed: String = connection.query_row("SELECT sha256 FROM ownership_members WHERE manifest_id=1", [], |row| row.get(0)).unwrap();
+        assert_eq!(observed, new);
+        let remaining: String = connection.query_row("SELECT relative_path FROM local_files", [], |row| row.get(0)).unwrap();
+        assert_eq!(remaining, "unrelated.package");
+    }
+
 }
