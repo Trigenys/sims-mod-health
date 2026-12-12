@@ -265,3 +265,124 @@ pub(crate) fn remove(
     }
     Ok(())
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tempfile::TempDir;
+
+    fn fixture() -> (TempDir, std::path::PathBuf) {
+        let temp = TempDir::new().unwrap();
+        let db = temp.path().join("ownership.sqlite");
+        let connection = storage::open(&db).unwrap();
+        connection
+            .execute_batch(
+                "INSERT INTO installations (id, game_root, mods_root, platform, discovered_at, last_seen_at)
+                 VALUES (1, 'game', 'mods', 'windows', 'now', 'now'),
+                        (2, 'game2', 'mods2', 'windows', 'now', 'now');
+                 INSERT INTO local_files (id, installation_id, relative_path, file_kind)
+                 VALUES (1, 1, 'Core.package', 'package'),
+                        (2, 1, 'Script.ts4script', 'ts4script'),
+                        (3, 2, 'Core.package', 'package');",
+            )
+            .unwrap();
+        for id in 1..=3 {
+            connection
+                .execute(
+                    "INSERT INTO fingerprints (local_file_id, kind, value, algorithm_version, computed_at)
+                     VALUES (?1, 'sha256', ?2, 'sha256-v1', 'now')",
+                    params![id, "a".repeat(64)],
+                )
+                .unwrap();
+        }
+        (temp, db)
+    }
+
+    fn member(id: i64, path: &str, role: MemberRole) -> MemberInput {
+        MemberInput {
+            file_id: id,
+            relative_path: path.into(),
+            sha256: "a".repeat(64),
+            role,
+        }
+    }
+
+    fn request(members: Vec<MemberInput>) -> SaveManifestRequest {
+        SaveManifestRequest {
+            installation_id: 1,
+            manifest_id: None,
+            expected_revision: None,
+            name: "Example".into(),
+            members,
+        }
+    }
+
+    #[test]
+    fn saves_multiple_members_and_keeps_stale_paths_for_review() {
+        let (_temp, db) = fixture();
+        let id = save(
+            &db,
+            request(vec![
+                member(1, "Core.package", MemberRole::Exclusive),
+                member(2, "Script.ts4script", MemberRole::Preserve),
+            ]),
+        )
+        .unwrap();
+        let manifests = list(&db, 1).unwrap();
+        assert_eq!(manifests[0].id, id);
+        assert_eq!(manifests[0].members.len(), 2);
+        assert!(manifests[0].members.iter().all(|member| member.index_matches));
+        let connection = storage::open(&db).unwrap();
+        connection
+            .execute("DELETE FROM local_files WHERE id = 1", [])
+            .unwrap();
+        drop(connection);
+        let manifests = list(&db, 1).unwrap();
+        assert!(!manifests[0].members[0].index_matches);
+        assert!(manifests[0].members[1].index_matches);
+        assert_eq!(manifests[0].members[1].role, "preserve");
+    }
+
+    #[test]
+    fn exclusive_conflicts_roll_back_entire_manifest_and_shared_can_coexist() {
+        let (_temp, db) = fixture();
+        save(&db, request(vec![member(1, "Core.package", MemberRole::Shared)])).unwrap();
+        save(&db, request(vec![member(1, "Core.package", MemberRole::Shared)])).unwrap();
+        let rejected = save(
+            &db,
+            request(vec![
+                member(2, "Script.ts4script", MemberRole::Exclusive),
+                member(1, "Core.package", MemberRole::Exclusive),
+            ]),
+        );
+        assert_eq!(rejected.unwrap_err(), "ownership_conflict");
+        assert_eq!(list(&db, 1).unwrap().len(), 2);
+        assert!(list(&db, 2).unwrap().is_empty());
+    }
+
+    #[test]
+    fn stale_revision_and_cross_installation_cannot_change_existing_manifest() {
+        let (_temp, db) = fixture();
+        let id = save(&db, request(vec![member(1, "Core.package", MemberRole::Exclusive)])).unwrap();
+        let mut edit = request(vec![member(2, "Script.ts4script", MemberRole::Exclusive)]);
+        edit.manifest_id = Some(id);
+        edit.expected_revision = Some(1);
+        save(&db, edit).unwrap();
+        assert_eq!(remove(&db, 1, id, 1).unwrap_err(), "ownership_stale_revision");
+        assert_eq!(remove(&db, 2, id, 2).unwrap_err(), "ownership_stale_revision");
+        assert_eq!(list(&db, 1).unwrap()[0].revision, 2);
+        let invalid = request(vec![member(3, "Core.package", MemberRole::Exclusive)]);
+        assert_eq!(save(&db, invalid).unwrap_err(), "ownership_stale_member");
+        remove(&db, 1, id, 2).unwrap();
+        assert!(list(&db, 1).unwrap().is_empty());
+    }
+
+    #[test]
+    fn rejects_unsafe_paths_and_normalizes_case_for_collision_detection() {
+        for path in ["../other.package", "/other.package", "C:/file.package", "a//b.package", "a/../b", "a./b", "a:b"] {
+            assert!(path_key(path).is_err());
+        }
+        assert_eq!(path_key("Folder\\Core.package").unwrap(), path_key("folder/core.package").unwrap());
+    }
+}
