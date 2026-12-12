@@ -7,6 +7,7 @@ mod fingerprint;
 mod game;
 mod library;
 mod source_bindings;
+mod ownership;
 mod mutation;
 mod overview;
 mod privacy;
@@ -451,6 +452,43 @@ async fn set_library_source_binding(
         .map_err(|error| error.to_string())?
 }
 
+#[tauri::command]
+async fn save_ownership_manifest(
+    state: State<'_, AppState>,
+    request: ownership::SaveManifestRequest,
+) -> Result<i64, String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || ownership::save(&database, request))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn list_ownership_manifests(
+    state: State<'_, AppState>,
+    installation_id: i64,
+) -> Result<Vec<ownership::OwnershipManifest>, String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || ownership::list(&database, installation_id))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn remove_ownership_manifest(
+    state: State<'_, AppState>,
+    installation_id: i64,
+    manifest_id: i64,
+    revision: i64,
+) -> Result<(), String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        ownership::remove(&database, installation_id, manifest_id, revision)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
 fn installed_id(
     connection: &rusqlite::Connection,
     installation: &InstallationCandidate,
@@ -556,6 +594,9 @@ pub fn run() {
             get_overview_snapshot,
             get_library_snapshot,
             set_library_source_binding,
+            save_ownership_manifest,
+            list_ownership_manifests,
+            remove_ownership_manifest,
             list_exact_duplicates,
             analyze_local_conflicts
         ])
