@@ -189,6 +189,7 @@ const fr = {
   "Disable": "Désactiver",
   "Enable": "Activer",
   "Creator page": "Page du créateur",
+  "Review inspected files": "Examiner les fichiers inspectés",
   "Queued": "En attente",
   "Preparing": "Préparation en cours",
   "Ready for review — not installed": "Prêt à examiner — non installé",

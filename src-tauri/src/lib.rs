@@ -680,6 +680,20 @@ async fn change_bulk_preparation(state: State<'_, AppState>, job_id: i64, action
         .await.map_err(|error| error.to_string())?
 }
 
+#[tauri::command]
+async fn get_bulk_preparation_inspection(
+    state: State<'_, AppState>,
+    job_id: i64,
+) -> Result<archive_engine::Inspection, String> {
+    let database = state.database_path.clone();
+    let app = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        work_pool::local(|| bulk_prepare::inspection(&database, &app, job_id))
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
 fn installed_id(
     connection: &rusqlite::Connection,
     installation: &InstallationCandidate,
@@ -806,6 +820,7 @@ pub fn run() {
             run_bulk_preparation,
             list_bulk_preparation,
             change_bulk_preparation,
+            get_bulk_preparation_inspection,
             list_exact_duplicates,
             analyze_local_conflicts
         ])

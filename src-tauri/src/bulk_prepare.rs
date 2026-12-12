@@ -248,6 +248,15 @@ pub(crate) fn list(db: &Path) -> Result<Vec<JobView>,String> {
     rows.collect::<Result<Vec<_>,_>>().map_err(err)
 }
 
+pub(crate) fn inspection(db: &Path, app: &Path, id: i64) -> Result<archive_engine::Inspection, String> {
+    let c = connection(db)?;
+    let (inbox, inspection): (String, String) = c.query_row(
+        "SELECT inbox_id, inspection_id FROM bulk_prepare_jobs WHERE id=?1 AND state='ready_for_review'",
+        [id], |r| Ok((r.get(0)?, r.get(1)?)),
+    ).optional().map_err(err)?.ok_or("bulk_not_ready")?;
+    archive_engine::load(app, &inbox, &inspection)
+}
+
 pub(crate) fn change_state(db: &Path,id: i64, action: &str) -> Result<(),String> {
     let (old,new) = match action {
         "pause" => ("queued","paused"),
