@@ -34,6 +34,14 @@ fn match_manifest<'a>(
 ) -> Option<(&'a ownership::OwnershipManifest, String)> {
     // Match exact relative paths, including a common destination prefix.
     // Require at least one exclusive match and no competing manifest claim.
+    let mut claims: BTreeMap<String, Vec<(i64, bool)>> = BTreeMap::new();
+    for manifest in manifests {
+        for member in &manifest.members {
+            if let Ok(key) = path_key(&member.relative_path) {
+                claims.entry(key).or_default().push((manifest.id, member.role == "exclusive"));
+            }
+        }
+    }
     let mut candidates = BTreeMap::new();
     for manifest in manifests {
         if manifest.members.iter().any(|member| !member.index_matches) {
@@ -61,17 +69,18 @@ fn match_manifest<'a>(
             for path in paths {
                 let destination = if prefix.is_empty() { path.clone() } else { format!("{prefix}/{path}") };
                 let Ok(key) = path_key(&destination) else { conflict = true; break; };
-                for other in manifests {
-                    for member in &other.members {
-                        if path_key(&member.relative_path).ok().as_deref() == Some(key.as_str()) {
-                            if other.id != manifest.id { conflict = true; }
-                            else if member.role == "exclusive" { matched = true; }
-                        }
+                if let Some(owners) = claims.get(&key) {
+                    for (id, exclusive) in owners {
+                        if *id != manifest.id { conflict = true; }
+                        else if *exclusive { matched = true; }
                     }
                 }
             }
             if matched && !conflict {
                 candidates.insert((manifest.id, prefix), manifest);
+                if candidates.len() > 1 {
+                    return None;
+                }
             }
         }
     }
