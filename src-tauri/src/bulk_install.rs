@@ -38,7 +38,10 @@ fn match_manifest<'a>(
     for manifest in manifests {
         for member in &manifest.members {
             if let Ok(key) = path_key(&member.relative_path) {
-                claims.entry(key).or_default().push((manifest.id, member.role == "exclusive"));
+                claims
+                    .entry(key)
+                    .or_default()
+                    .push((manifest.id, member.role == "exclusive"));
             }
         }
     }
@@ -49,16 +52,29 @@ fn match_manifest<'a>(
         }
         let mut prefixes = BTreeSet::new();
         for member in manifest.members.iter().filter(|m| m.role == "exclusive") {
-            let Ok(old) = path_key(&member.relative_path) else { continue; };
+            let Ok(old) = path_key(&member.relative_path) else {
+                continue;
+            };
             for path in paths {
-                let Ok(new) = path_key(path) else { continue; };
+                let Ok(new) = path_key(path) else {
+                    continue;
+                };
                 if old == new {
                     prefixes.insert(String::new());
                 } else if old.ends_with(&format!("/{new}")) {
-                    let prefix_length = member.relative_path.replace('\\', "/").split('/').count()
+                    let prefix_length = member
+                        .relative_path
+                        .replace('\\', "/")
+                        .split('/')
+                        .count()
                         .saturating_sub(path.split('/').count());
-                    let prefix = member.relative_path.replace('\\', "/").split('/')
-                        .take(prefix_length).collect::<Vec<_>>().join("/");
+                    let prefix = member
+                        .relative_path
+                        .replace('\\', "/")
+                        .split('/')
+                        .take(prefix_length)
+                        .collect::<Vec<_>>()
+                        .join("/");
                     prefixes.insert(prefix);
                 }
             }
@@ -67,12 +83,22 @@ fn match_manifest<'a>(
             let mut matched = false;
             let mut conflict = false;
             for path in paths {
-                let destination = if prefix.is_empty() { path.clone() } else { format!("{prefix}/{path}") };
-                let Ok(key) = path_key(&destination) else { conflict = true; break; };
+                let destination = if prefix.is_empty() {
+                    path.clone()
+                } else {
+                    format!("{prefix}/{path}")
+                };
+                let Ok(key) = path_key(&destination) else {
+                    conflict = true;
+                    break;
+                };
                 if let Some(owners) = claims.get(&key) {
                     for (id, exclusive) in owners {
-                        if *id != manifest.id { conflict = true; }
-                        else if *exclusive { matched = true; }
+                        if *id != manifest.id {
+                            conflict = true;
+                        } else if *exclusive {
+                            matched = true;
+                        }
                     }
                 }
             }
@@ -84,29 +110,64 @@ fn match_manifest<'a>(
             }
         }
     }
-    if candidates.len() != 1 { return None; }
-    candidates.into_iter().next().map(|((_, prefix), manifest)| (manifest, prefix))
+    if candidates.len() != 1 {
+        return None;
+    }
+    candidates
+        .into_iter()
+        .next()
+        .map(|((_, prefix), manifest)| (manifest, prefix))
 }
 
-pub(crate) fn suggestions(db: &Path, app: &Path, installation_id: i64, jobs: Vec<i64>) -> Result<Vec<Suggestion>, String> {
-    if jobs.is_empty() || jobs.len() > MAX_BATCH || jobs.iter().collect::<BTreeSet<_>>().len() != jobs.len() {
+pub(crate) fn suggestions(
+    db: &Path,
+    app: &Path,
+    installation_id: i64,
+    jobs: Vec<i64>,
+) -> Result<Vec<Suggestion>, String> {
+    if jobs.is_empty()
+        || jobs.len() > MAX_BATCH
+        || jobs.iter().collect::<BTreeSet<_>>().len() != jobs.len()
+    {
         return Err("bulk_install_batch_limit".into());
     }
     let manifests = ownership::list(db, installation_id)?;
     Ok(work_pool::map(&jobs, |job_id| {
         let inspection = match bulk_prepare::inspection(db, app, *job_id) {
             Ok(inspection) => inspection,
-            Err(_) => return Suggestion { job_id: *job_id, request: None, manifest_name: None, reason: "inspection_unavailable" },
+            Err(_) => {
+                return Suggestion {
+                    job_id: *job_id,
+                    request: None,
+                    manifest_name: None,
+                    reason: "inspection_unavailable",
+                }
+            }
         };
-        let paths = inspection.members.iter().map(|m| m.relative_path.clone()).collect::<Vec<_>>();
+        let paths = inspection
+            .members
+            .iter()
+            .map(|m| m.relative_path.clone())
+            .collect::<Vec<_>>();
         let Some((manifest, prefix)) = match_manifest(&manifests, &paths) else {
-            return Suggestion { job_id: *job_id, request: None, manifest_name: None, reason: "no_unique_manifest" };
+            return Suggestion {
+                job_id: *job_id,
+                request: None,
+                manifest_name: None,
+                reason: "no_unique_manifest",
+            };
         };
         Suggestion {
             job_id: *job_id,
-            request: Some(PlanRequest { installation_id, manifest_id: manifest.id,
-                expected_revision: manifest.revision, inbox_id: inspection.inbox_id,
-                inspection_id: inspection.inspection_id, target_prefix: prefix, complete_replacement: false }),
+            request: Some(PlanRequest {
+                installation_id,
+                manifest_id: manifest.id,
+                expected_revision: manifest.revision,
+                inbox_id: inspection.inbox_id,
+                inspection_id: inspection.inspection_id,
+                target_prefix: prefix,
+                complete_replacement: false,
+            }),
             manifest_name: Some(manifest.name.clone()),
             reason: "unique_path_overlap",
         }
@@ -122,7 +183,9 @@ pub(crate) struct PreviewOutcome {
 }
 
 fn validate_batch(requests: &[PlanRequest]) -> Result<(), String> {
-    if requests.is_empty() || requests.len() > MAX_BATCH { return Err("bulk_install_batch_limit".into()); }
+    if requests.is_empty() || requests.len() > MAX_BATCH {
+        return Err("bulk_install_batch_limit".into());
+    }
     let mut manifests = BTreeSet::new();
     let mut archives = BTreeSet::new();
     for request in requests {
@@ -136,15 +199,28 @@ fn validate_batch(requests: &[PlanRequest]) -> Result<(), String> {
     Ok(())
 }
 
-pub(crate) fn previews(db: &Path, app: &Path, requests: Vec<PlanRequest>) -> Result<Vec<PreviewOutcome>, String> {
+pub(crate) fn previews(
+    db: &Path,
+    app: &Path,
+    requests: Vec<PlanRequest>,
+) -> Result<Vec<PreviewOutcome>, String> {
     validate_batch(&requests)?;
     let indexed = requests.into_iter().enumerate().collect::<Vec<_>>();
-    Ok(work_pool::map(&indexed, |(index, request)| {
-        match installation_plan::preview(db, app, request.clone()) {
-            Ok(plan) => PreviewOutcome { index: *index, plan: Some(plan), error: None },
-            Err(error) => PreviewOutcome { index: *index, plan: None, error: Some(error) },
-        }
-    }))
+    Ok(work_pool::map(
+        &indexed,
+        |(index, request)| match installation_plan::preview(db, app, request.clone()) {
+            Ok(plan) => PreviewOutcome {
+                index: *index,
+                plan: Some(plan),
+                error: None,
+            },
+            Err(error) => PreviewOutcome {
+                index: *index,
+                plan: None,
+                error: Some(error),
+            },
+        },
+    ))
 }
 
 // Conservative: any equal or ancestor path across different plans is a conflict,
@@ -165,9 +241,13 @@ fn disjoint(plans: &[Plan]) -> Result<(), String> {
                 prefix = parent;
             }
             let child = format!("{key}/");
-            if owners.range(child.clone()..).take_while(|(path, _)| path.starts_with(&child))
+            if owners
+                .range(child.clone()..)
+                .take_while(|(path, _)| path.starts_with(&child))
                 .any(|(_, owner)| *owner != index)
-            { return Err("bulk_install_path_conflict".into()); }
+            {
+                return Err("bulk_install_path_conflict".into());
+            }
             owners.insert(key, index);
         }
     }
@@ -183,16 +263,27 @@ pub(crate) struct InstallOutcome {
     error: Option<String>,
 }
 
-pub(crate) fn install(db: &Path, app: &Path, requests: Vec<InstallRequest>) -> Result<Vec<InstallOutcome>, String> {
+pub(crate) fn install(
+    db: &Path,
+    app: &Path,
+    requests: Vec<InstallRequest>,
+) -> Result<Vec<InstallOutcome>, String> {
     let scope = requests.iter().map(|r| r.plan.clone()).collect::<Vec<_>>();
     validate_batch(&scope)?;
     let _gate = mods_gate::acquire(db)?;
-    let plans = work_pool::map(&scope, |request| installation_plan::preview(db, app, request.clone()))
-        .into_iter().collect::<Result<Vec<_>, _>>()?;
+    let plans = work_pool::map(&scope, |request| {
+        installation_plan::preview(db, app, request.clone())
+    })
+    .into_iter()
+    .collect::<Result<Vec<_>, _>>()?;
     for (plan, request) in plans.iter().zip(&requests) {
-        if plan.blocked || plan.review_token != request.review_token
-            || !request.confirmed_game_closed || !request.confirmed_source_and_dependencies
-        { return Err("bulk_install_review_changed".into()); }
+        if plan.blocked
+            || plan.review_token != request.review_token
+            || !request.confirmed_game_closed
+            || !request.confirmed_source_and_dependencies
+        {
+            return Err("bulk_install_review_changed".into());
+        }
     }
     disjoint(&plans)?;
     let mut outcomes = Vec::new();
@@ -200,11 +291,21 @@ pub(crate) fn install(db: &Path, app: &Path, requests: Vec<InstallRequest>) -> R
     for request in requests {
         let manifest_id = request.plan.manifest_id;
         if stop {
-            outcomes.push(InstallOutcome { manifest_id, state: "not_attempted", result: None, error: None });
+            outcomes.push(InstallOutcome {
+                manifest_id,
+                state: "not_attempted",
+                result: None,
+                error: None,
+            });
             continue;
         }
         match live_installation::install_locked(db, app, request) {
-            Ok(result) => outcomes.push(InstallOutcome { manifest_id, state: "installed", result: Some(result), error: None }),
+            Ok(result) => outcomes.push(InstallOutcome {
+                manifest_id,
+                state: "installed",
+                result: Some(result),
+                error: None,
+            }),
             Err(error) => {
                 let pending = storage::open(db).ok().and_then(|c| c.query_row(
                     "SELECT EXISTS(SELECT 1 FROM mod_install_journal WHERE state IN ('prepared','applying','rolling_back','recovery_required'))",
@@ -212,7 +313,12 @@ pub(crate) fn install(db: &Path, app: &Path, requests: Vec<InstallRequest>) -> R
                 // Continue only after a fully rolled back operation. Other
                 // errors may signal changed game or inventory conditions.
                 stop = pending || !error.starts_with("transaction_rolled_back:");
-                outcomes.push(InstallOutcome { manifest_id, state: "failed", result: None, error: Some(error) });
+                outcomes.push(InstallOutcome {
+                    manifest_id,
+                    state: "failed",
+                    result: None,
+                    error: Some(error),
+                });
             }
         }
     }
@@ -225,14 +331,26 @@ mod tests {
     use ownership::{ManifestMember, OwnershipManifest};
 
     fn manifest(id: i64, path: &str) -> OwnershipManifest {
-        OwnershipManifest { id, installation_id: 1, name: format!("Mod {id}"), revision: 1,
-            members: vec![ManifestMember { relative_path: path.into(), sha256: "a".repeat(64),
-                role: "exclusive".into(), index_matches: true }] }
+        OwnershipManifest {
+            id,
+            installation_id: 1,
+            name: format!("Mod {id}"),
+            revision: 1,
+            members: vec![ManifestMember {
+                relative_path: path.into(),
+                sha256: "a".repeat(64),
+                role: "exclusive".into(),
+                index_matches: true,
+            }],
+        }
     }
 
     #[test]
     fn only_unique_existing_path_overlap_is_suggested() {
-        let manifests = vec![manifest(1, "Folder/core.package"), manifest(2, "other.package")];
+        let manifests = vec![
+            manifest(1, "Folder/core.package"),
+            manifest(2, "other.package"),
+        ];
         let (matched, prefix) = match_manifest(&manifests, &["core.package".into()]).unwrap();
         assert_eq!(matched.id, 1);
         assert_eq!(prefix, "Folder");
@@ -244,9 +362,13 @@ mod tests {
     #[test]
     fn batch_rejects_duplicate_manifests_and_mixed_installations() {
         let request = PlanRequest {
-            installation_id: 1, manifest_id: 1, expected_revision: 1,
-            inbox_id: "one".into(), inspection_id: "inspection".into(),
-            target_prefix: String::new(), complete_replacement: false,
+            installation_id: 1,
+            manifest_id: 1,
+            expected_revision: 1,
+            inbox_id: "one".into(),
+            inspection_id: "inspection".into(),
+            target_prefix: String::new(),
+            complete_replacement: false,
         };
         let mut other = request.clone();
         other.inbox_id = "two".into();
@@ -260,18 +382,29 @@ mod tests {
     #[test]
     fn conflicts_include_case_and_file_directory_aliases() {
         let plan = |id, path: &str| Plan {
-            installation_id: 1, manifest_id: id, revision: 1,
-            inbox_id: id.to_string(), inspection_id: "inspection".into(),
+            installation_id: 1,
+            manifest_id: id,
+            revision: 1,
+            inbox_id: id.to_string(),
+            inspection_id: "inspection".into(),
             items: vec![installation_plan::PlanItem {
-                relative_path: path.into(), action: installation_plan::Action::Add,
-                old_sha256: None, new_sha256: Some("b".repeat(64)), reason: "fixture",
+                relative_path: path.into(),
+                action: installation_plan::Action::Add,
+                old_sha256: None,
+                new_sha256: Some("b".repeat(64)),
+                reason: "fixture",
             }],
-            ignored_archive_entries: vec![], blocked: false,
-            review_token: "token".into(), requires_live_validation: true,
+            ignored_archive_entries: vec![],
+            blocked: false,
+            review_token: "token".into(),
+            requires_live_validation: true,
         };
         assert!(disjoint(&[plan(1, "Core.package"), plan(2, "core.package")]).is_err());
-        assert!(disjoint(&[plan(1, "core.package"), plan(2, "Core.package/other.package")]).is_err());
+        assert!(disjoint(&[
+            plan(1, "core.package"),
+            plan(2, "Core.package/other.package")
+        ])
+        .is_err());
         assert!(disjoint(&[plan(1, "A/core.package"), plan(2, "B/core.package")]).is_ok());
     }
-
 }

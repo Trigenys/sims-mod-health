@@ -424,12 +424,22 @@ pub(crate) fn rollback(db: &Path, app_data: &Path, id: &str) -> Result<(), Strin
     rollback_inner(db, app_data, id, &|| Ok(()))
 }
 
-pub(crate) fn recover_live(db: &Path, app_data: &Path, id: &str, safety: impl Fn() -> Result<(), String>) -> Result<(), String> {
+pub(crate) fn recover_live(
+    db: &Path,
+    app_data: &Path,
+    id: &str,
+    safety: impl Fn() -> Result<(), String>,
+) -> Result<(), String> {
     let _gate = crate::mods_gate::acquire(db)?;
     rollback_inner(db, app_data, id, &safety)
 }
 
-fn rollback_inner(db: &Path, app_data: &Path, id: &str, safety: &impl Fn() -> Result<(), String>) -> Result<(), String> {
+fn rollback_inner(
+    db: &Path,
+    app_data: &Path,
+    id: &str,
+    safety: &impl Fn() -> Result<(), String>,
+) -> Result<(), String> {
     safety()?;
     let connection = journal(db)?;
     let (root, backup, status) = load_roots(&connection, app_data, id)?;
@@ -725,11 +735,14 @@ mod tests {
         let f = fixture();
         let _gate = crate::mods_gate::acquire(&f.db).unwrap();
         let result = apply_locked(
-            &f.db, &f.app, &f.id, |_, _| Ok(()), || Ok(()),
+            &f.db,
+            &f.app,
+            &f.id,
+            |_, _| Ok(()),
+            || Ok(()),
             |_, _| Err("metadata_write_failed".into()),
         );
         assert!(result.unwrap_err().starts_with("transaction_rolled_back"));
         original(&f);
     }
-
 }

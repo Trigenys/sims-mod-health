@@ -58,30 +58,49 @@ fn authorize(plan: &Plan, token: &str, source: bool, closed: bool) -> Result<(),
     Ok(())
 }
 
-pub(crate) fn install(db: &Path, app: &Path, request: InstallRequest) -> Result<InstallResult, String> {
+pub(crate) fn install(
+    db: &Path,
+    app: &Path,
+    request: InstallRequest,
+) -> Result<InstallResult, String> {
     // All supported mutations and ownership edits share this database gate.
     let _gate = mods_gate::acquire(db)?;
     install_locked(db, app, request)
 }
 
-pub(crate) fn install_locked(db: &Path, app: &Path, request: InstallRequest) -> Result<InstallResult, String> {
+pub(crate) fn install_locked(
+    db: &Path,
+    app: &Path,
+    request: InstallRequest,
+) -> Result<InstallResult, String> {
     game_closed()?;
     let plan = installation_plan::preview(db, app, request.plan.clone())?;
-    authorize(&plan, &request.review_token, request.confirmed_source_and_dependencies,
-        request.confirmed_game_closed)?;
+    authorize(
+        &plan,
+        &request.review_token,
+        request.confirmed_source_and_dependencies,
+        request.confirmed_game_closed,
+    )?;
 
     let connection = storage::open(db).map_err(error)?;
-    let blocked: bool = connection.query_row(
-        "SELECT EXISTS(SELECT 1 FROM mod_install_journal
+    let blocked: bool = connection
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM mod_install_journal
          WHERE state IN ('prepared','applying','rolling_back','recovery_required'))",
-        [], |row| row.get(0),
-    ).map_err(error)?;
+            [],
+            |row| row.get(0),
+        )
+        .map_err(error)?;
     if blocked {
         return Err("installation_pending_recovery".into());
     }
-    let stored: String = connection.query_row(
-        "SELECT mods_root FROM installations WHERE id=?1", [plan.installation_id], |r| r.get(0),
-    ).map_err(error)?;
+    let stored: String = connection
+        .query_row(
+            "SELECT mods_root FROM installations WHERE id=?1",
+            [plan.installation_id],
+            |r| r.get(0),
+        )
+        .map_err(error)?;
     drop(connection);
     let live = transaction::canonical_dir(Path::new(&stored))?;
     let inspection = archive_engine::load(app, &plan.inbox_id, &plan.inspection_id)?;
@@ -106,33 +125,50 @@ pub(crate) fn install_locked(db: &Path, app: &Path, request: InstallRequest) -> 
             continue;
         }
         if item.old_sha256.is_some() {
-            total_bytes = total_bytes.checked_add(download_inbox::safe_metadata(&path)?.len())
+            total_bytes = total_bytes
+                .checked_add(download_inbox::safe_metadata(&path)?.len())
                 .ok_or("installation_size_limit")?;
         }
         let staged = if let Some(new) = &item.new_sha256 {
-            let (source, hash) = incoming.get(&item.relative_path).ok_or("installation_missing_member")?;
+            let (source, hash) = incoming
+                .get(&item.relative_path)
+                .ok_or("installation_missing_member")?;
             if new != hash {
                 return Err("installation_member_mismatch".into());
             }
             transaction::verify(source, Some(new))?;
-            total_bytes = total_bytes.checked_add(download_inbox::safe_metadata(source)?.len())
+            total_bytes = total_bytes
+                .checked_add(download_inbox::safe_metadata(source)?.len())
                 .ok_or("installation_size_limit")?;
             Some(source.clone())
         } else {
             None
         };
-        changes.push(Change { relative_path: item.relative_path.clone(), old_sha256: item.old_sha256.clone(),
-            new_sha256: item.new_sha256.clone(), staged });
+        changes.push(Change {
+            relative_path: item.relative_path.clone(),
+            old_sha256: item.old_sha256.clone(),
+            new_sha256: item.new_sha256.clone(),
+            staged,
+        });
     }
     if changes.is_empty() || total_bytes > 512 * 1024 * 1024 {
         return Err("installation_empty_or_size_limit".into());
     }
     game_closed()?;
     let id = transaction::prepare_locked(db, app, plan.installation_id, &changes)?;
-    transaction::apply_locked(db, app, &id, |_, _| Ok(()), game_closed, |tx, _| {
-        finalize(tx, &plan)
-    })?;
-    Ok(InstallResult { transaction_id: id, changed_files: changes.len(), rescan_required: true })
+    transaction::apply_locked(
+        db,
+        app,
+        &id,
+        |_, _| Ok(()),
+        game_closed,
+        |tx, _| finalize(tx, &plan),
+    )?;
+    Ok(InstallResult {
+        transaction_id: id,
+        changed_files: changes.len(),
+        rescan_required: true,
+    })
 }
 
 // Called in the same SQL transaction as the journal completion marker.
@@ -153,17 +189,27 @@ fn finalize(tx: &Transaction<'_>, plan: &Plan) -> Result<(), String> {
         let path_key = archive_engine::normalized_path(&item.relative_path)?.to_lowercase();
         match item.action {
             Action::Add => {
-                let new = item.new_sha256.as_deref().ok_or("installation_missing_hash")?;
+                let new = item
+                    .new_sha256
+                    .as_deref()
+                    .ok_or("installation_missing_hash")?;
                 tx.execute(
                     "INSERT INTO ownership_members (manifest_id,path_key,relative_path,sha256,role)
                      VALUES (?1,?2,?3,?4,'exclusive')",
-                    params![plan.manifest_id,path_key,item.relative_path,new],
-                ).map_err(error)?;
+                    params![plan.manifest_id, path_key, item.relative_path, new],
+                )
+                .map_err(error)?;
             }
             Action::Replace | Action::Remove => {
-                let old = item.old_sha256.as_deref().ok_or("installation_missing_hash")?;
+                let old = item
+                    .old_sha256
+                    .as_deref()
+                    .ok_or("installation_missing_hash")?;
                 let count = if item.action == Action::Replace {
-                    let new = item.new_sha256.as_deref().ok_or("installation_missing_hash")?;
+                    let new = item
+                        .new_sha256
+                        .as_deref()
+                        .ok_or("installation_missing_hash")?;
                     tx.execute(
                         "UPDATE ownership_members SET sha256=?4 WHERE manifest_id=?1 AND path_key=?2
                          AND sha256=?3 AND role='exclusive'",
@@ -173,10 +219,13 @@ fn finalize(tx: &Transaction<'_>, plan: &Plan) -> Result<(), String> {
                     tx.execute(
                         "DELETE FROM ownership_members WHERE manifest_id=?1 AND path_key=?2
                          AND sha256=?3 AND role='exclusive'",
-                        params![plan.manifest_id,path_key,old],
-                    ).map_err(error)?
+                        params![plan.manifest_id, path_key, old],
+                    )
+                    .map_err(error)?
                 };
-                if count != 1 { return Err("installation_ownership_changed".into()); }
+                if count != 1 {
+                    return Err("installation_ownership_changed".into());
+                }
             }
             _ => return Err("installation_invalid_action".into()),
         }
@@ -184,14 +233,17 @@ fn finalize(tx: &Transaction<'_>, plan: &Plan) -> Result<(), String> {
         // current. A full scan repopulates these entries after success.
         tx.execute(
             "DELETE FROM local_files WHERE installation_id=?1 AND relative_path=?2",
-            params![plan.installation_id,item.relative_path],
-        ).map_err(error)?;
+            params![plan.installation_id, item.relative_path],
+        )
+        .map_err(error)?;
     }
     Ok(())
 }
 
 pub(crate) fn recover(db: &Path, app: &Path, id: &str, confirmed: bool) -> Result<(), String> {
-    if !confirmed { return Err("installation_confirmation_required".into()); }
+    if !confirmed {
+        return Err("installation_confirmation_required".into());
+    }
     transaction::recover_live(db, app, id, game_closed)
 }
 
@@ -201,16 +253,23 @@ mod tests {
     #[test]
     fn rejects_changed_plan_and_missing_confirmation() {
         let mut plan = Plan {
-            installation_id: 1, manifest_id: 1, revision: 1, inbox_id: "a".into(),
-            inspection_id: "b".into(), items: vec![], ignored_archive_entries: vec![],
-            blocked: false, review_token: "expected".into(), requires_live_validation: true,
+            installation_id: 1,
+            manifest_id: 1,
+            revision: 1,
+            inbox_id: "a".into(),
+            inspection_id: "b".into(),
+            items: vec![],
+            ignored_archive_entries: vec![],
+            blocked: false,
+            review_token: "expected".into(),
+            requires_live_validation: true,
         };
-        assert!(authorize(&plan,"expected",true,true).is_ok());
-        assert!(authorize(&plan,"other",true,true).is_err());
-        assert!(authorize(&plan,"expected",false,true).is_err());
-        assert!(authorize(&plan,"expected",true,false).is_err());
+        assert!(authorize(&plan, "expected", true, true).is_ok());
+        assert!(authorize(&plan, "other", true, true).is_err());
+        assert!(authorize(&plan, "expected", false, true).is_err());
+        assert!(authorize(&plan, "expected", true, false).is_err());
         plan.blocked = true;
-        assert!(authorize(&plan,"expected",true,true).is_err());
+        assert!(authorize(&plan, "expected", true, true).is_err());
     }
 
     #[test]
@@ -228,31 +287,58 @@ mod tests {
         ).unwrap();
         let old = "a".repeat(64);
         let new = "b".repeat(64);
-        connection.execute(
-            "INSERT INTO ownership_members(manifest_id,path_key,relative_path,sha256,role)
-                VALUES(1,'core.package','core.package',?1,'exclusive')", [&old]
-        ).unwrap();
+        connection
+            .execute(
+                "INSERT INTO ownership_members(manifest_id,path_key,relative_path,sha256,role)
+                VALUES(1,'core.package','core.package',?1,'exclusive')",
+                [&old],
+            )
+            .unwrap();
         let plan = Plan {
-            installation_id: 1, manifest_id: 1, revision: 1, inbox_id: "a".into(),
-            inspection_id: "b".into(), ignored_archive_entries: vec![], blocked: false,
-            review_token: "expected".into(), requires_live_validation: true,
+            installation_id: 1,
+            manifest_id: 1,
+            revision: 1,
+            inbox_id: "a".into(),
+            inspection_id: "b".into(),
+            ignored_archive_entries: vec![],
+            blocked: false,
+            review_token: "expected".into(),
+            requires_live_validation: true,
             items: vec![installation_plan::PlanItem {
-                relative_path: "core.package".into(), action: Action::Replace,
-                old_sha256: Some(old.clone()), new_sha256: Some(new.clone()), reason: "fixture",
+                relative_path: "core.package".into(),
+                action: Action::Replace,
+                old_sha256: Some(old.clone()),
+                new_sha256: Some(new.clone()),
+                reason: "fixture",
             }],
         };
         let tx = connection.transaction().unwrap();
         finalize(&tx, &plan).unwrap();
         tx.rollback().unwrap();
-        let observed: String = connection.query_row("SELECT sha256 FROM ownership_members WHERE manifest_id=1", [], |row| row.get(0)).unwrap();
+        let observed: String = connection
+            .query_row(
+                "SELECT sha256 FROM ownership_members WHERE manifest_id=1",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
         assert_eq!(observed, old);
         let tx = connection.transaction().unwrap();
         finalize(&tx, &plan).unwrap();
         tx.commit().unwrap();
-        let observed: String = connection.query_row("SELECT sha256 FROM ownership_members WHERE manifest_id=1", [], |row| row.get(0)).unwrap();
+        let observed: String = connection
+            .query_row(
+                "SELECT sha256 FROM ownership_members WHERE manifest_id=1",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
         assert_eq!(observed, new);
-        let remaining: String = connection.query_row("SELECT relative_path FROM local_files", [], |row| row.get(0)).unwrap();
+        let remaining: String = connection
+            .query_row("SELECT relative_path FROM local_files", [], |row| {
+                row.get(0)
+            })
+            .unwrap();
         assert_eq!(remaining, "unrelated.package");
     }
-
 }

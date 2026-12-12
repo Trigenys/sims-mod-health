@@ -764,9 +764,11 @@ async fn install_reviewed_mod(
 ) -> Result<live_installation::InstallResult, String> {
     let database = state.database_path.clone();
     let app = state.app_data_dir.clone();
-    tauri::async_runtime::spawn_blocking(move || live_installation::install(&database, &app, request))
-        .await
-        .map_err(|error| error.to_string())?
+    tauri::async_runtime::spawn_blocking(move || {
+        live_installation::install(&database, &app, request)
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 #[tauri::command]
@@ -806,11 +808,9 @@ async fn preview_bulk_replacements(
 ) -> Result<Vec<bulk_install::PreviewOutcome>, String> {
     let database = state.database_path.clone();
     let app = state.app_data_dir.clone();
-    tauri::async_runtime::spawn_blocking(move || {
-        bulk_install::previews(&database, &app, requests)
-    })
-    .await
-    .map_err(|error| error.to_string())?
+    tauri::async_runtime::spawn_blocking(move || bulk_install::previews(&database, &app, requests))
+        .await
+        .map_err(|error| error.to_string())?
 }
 
 #[tauri::command]
@@ -820,11 +820,9 @@ async fn install_bulk_replacements(
 ) -> Result<Vec<bulk_install::InstallOutcome>, String> {
     let database = state.database_path.clone();
     let app = state.app_data_dir.clone();
-    tauri::async_runtime::spawn_blocking(move || {
-        bulk_install::install(&database, &app, requests)
-    })
-    .await
-    .map_err(|error| error.to_string())?
+    tauri::async_runtime::spawn_blocking(move || bulk_install::install(&database, &app, requests))
+        .await
+        .map_err(|error| error.to_string())?
 }
 
 fn installed_id(

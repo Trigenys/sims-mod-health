@@ -204,13 +204,21 @@ pub(crate) fn preview(
         review_token: String::new(),
         requires_live_validation: true,
     };
-    let scope: (String, Option<String>) = connection.query_row(
-        "SELECT mods_root, game_version FROM installations WHERE id = ?1",
-        [request.installation_id],
-        |row| Ok((row.get(0)?, row.get(1)?)),
-    ).map_err(|error| error.to_string())?;
-    let reviewed = serde_json::to_vec(&(&plan, scope, &inspection.archive_sha256, &request.target_prefix, request.complete_replacement))
+    let scope: (String, Option<String>) = connection
+        .query_row(
+            "SELECT mods_root, game_version FROM installations WHERE id = ?1",
+            [request.installation_id],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
         .map_err(|error| error.to_string())?;
+    let reviewed = serde_json::to_vec(&(
+        &plan,
+        scope,
+        &inspection.archive_sha256,
+        &request.target_prefix,
+        request.complete_replacement,
+    ))
+    .map_err(|error| error.to_string())?;
     plan.review_token = format!("{:x}", Sha256::digest(reviewed));
     Ok(plan)
 }
