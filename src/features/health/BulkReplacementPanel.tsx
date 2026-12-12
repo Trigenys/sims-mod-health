@@ -24,6 +24,7 @@ export function BulkReplacementPanel({ jobs }: { jobs: Job[] }) {
   const [sourceConfirmed, setSourceConfirmed] = useState(false);
   const [gameClosed, setGameClosed] = useState(false);
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
+  const [rescanState, setRescanState] = useState<"running" | "completed" | "failed" | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<TranslationKey | null>(null);
   const validPicked = picked.filter(id => ready.some(j => j.id === id));
@@ -67,9 +68,18 @@ export function BulkReplacementPanel({ jobs }: { jobs: Job[] }) {
     if (!sourceConfirmed || !gameClosed || reviewed.length !== selected.length || reviewed.some(r => r.plan.blocked)) return;
     setBusy(true); setMessage(null); setOutcomes([]);
     try {
-      setOutcomes(await invoke<Outcome[]>("install_bulk_replacements", { requests: reviewed.map(r => ({
+      setRescanState(null);
+      const results = await invoke<Outcome[]>("install_bulk_replacements", { requests: reviewed.map(r => ({
         plan: r.request, reviewToken: r.plan.reviewToken, confirmedSourceAndDependencies: true, confirmedGameClosed: true
-      })) }));
+      })) });
+      setOutcomes(results);
+      if (results.some(result => result.state === "installed")) {
+        setRescanState("running");
+        try {
+          const scan = await invoke<{ status: string }>("rescan_updated_installation", { installationId: reviewed[0].request.installationId });
+          setRescanState(scan.status === "completed" ? "completed" : "failed");
+        } catch { setRescanState("failed"); }
+      }
     } catch { setMessage("Bulk installation stopped — review plans and recovery"); }
     finally {
       setReviewed([]); setSuggestions([]); setSelected([]); setComplete([]); setPicked([]);
@@ -125,6 +135,7 @@ export function BulkReplacementPanel({ jobs }: { jobs: Job[] }) {
         <Button variant="primary" disabled={busy || !canInstall} onClick={() => void install()}>{t("Install reviewed replacements")} ({reviewed.length})</Button>
       </>}
       {outcomes.length > 0 && <div role="status">
+        {rescanState && <p>{t(rescanState === "completed" ? "Inventory refreshed" : rescanState === "running" ? "Refreshing inventory" : "Files installed — inventory refresh failed, rescan manually")}</p>}
         <p>{outcomes.filter(o => o.state === "installed").length} / {outcomes.length} {t("Files installed — rescan before the next update")}</p>
         <ul className="file-list">{outcomes.map(o => <li key={o.manifestId}><code>{o.manifestId}</code>
           <span>{t(o.state === "installed" ? "Installed" : o.state === "not_attempted" ? "Not attempted" : "Installation not completed — review again")}</span>

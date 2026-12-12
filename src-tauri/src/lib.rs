@@ -841,6 +841,48 @@ async fn enqueue_recommended_downloads(
     registry_downloads::enqueue(&state.database_path, request).await
 }
 
+#[tauri::command]
+async fn rescan_updated_installation(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    installation_id: i64,
+) -> Result<ScanSummary, String> {
+    let database = state.database_path.clone();
+    let scanner = Arc::clone(&state.scanner);
+    tauri::async_runtime::spawn_blocking(move || {
+        let c = storage::open(&database).map_err(|error| error.to_string())?;
+        let pending: bool = c.query_row(
+            "SELECT EXISTS(SELECT 1 FROM mod_install_journal
+             WHERE installation_id=?1 AND state IN ('prepared','applying','rolling_back','recovery_required'))",
+            [installation_id],
+            |row| row.get(0),
+        ).map_err(|error| error.to_string())?;
+        if pending {
+            return Err("rescan_pending_recovery".into());
+        }
+        let (root, mods): (String, String) = c.query_row(
+            "SELECT game_root, mods_root FROM installations WHERE id=?1",
+            [installation_id],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        ).map_err(|error| error.to_string())?;
+        drop(c);
+        let path = PathBuf::from(root);
+        match game::inspect_manual_path(&path) {
+            ManualInspection::Available { installation }
+                if installation.mods_available
+                    && std::fs::canonicalize(&installation.mods_root).ok().is_some_and(|resolved| {
+                        std::fs::canonicalize(&mods).ok().as_ref() == Some(&resolved)
+                    }) => (),
+            _ => return Err("rescan_installation_changed".into()),
+        }
+        scanner::scan_path(&database, &path, ScanMode::Incremental, scanner.as_ref(), |progress| {
+            let _ = app.emit("scanner://progress", progress);
+        }).map_err(|error| error.to_string())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
 fn installed_id(
     connection: &rusqlite::Connection,
     installation: &InstallationCandidate,
@@ -966,6 +1008,7 @@ pub fn run() {
             suggest_bulk_replacements,
             preview_bulk_replacements,
             install_bulk_replacements,
+            rescan_updated_installation,
             recover_reviewed_mod,
             check_game_process,
             list_pending_mod_install_transactions,

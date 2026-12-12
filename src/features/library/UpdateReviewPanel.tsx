@@ -48,6 +48,7 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
   const [sourceConfirmed, setSourceConfirmed] = useState(false);
   const [closedConfirmed, setClosedConfirmed] = useState(false);
   const [installed, setInstalled] = useState<InstallResult | null>(null);
+  const [rescanState, setRescanState] = useState<"running" | "completed" | "failed" | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<TranslationKey | null>(null);
   const [failed, setFailed] = useState(false);
@@ -144,6 +145,11 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
         reviewToken: plan.reviewToken, confirmedSourceAndDependencies: sourceConfirmed, confirmedGameClosed: closedConfirmed
       } });
       setInstalled(result); invalidate(); setInventory(null); setManifests([]); setJobs([]);
+      setRescanState("running");
+      try {
+        const scan = await invoke<{ status: string }>("rescan_updated_installation", { installationId });
+        setRescanState(scan.status === "completed" ? "completed" : "failed");
+      } catch { setRescanState("failed"); }
     } catch (error) {
       invalidate();
       const code = String(error);
@@ -160,7 +166,7 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
       <p>{t("Choose the installed files belonging to this mod, then associate a prepared archive. Preview only — no Mods files are changed.")}</p>
       <Button disabled={busy} onClick={() => void load()}>{t("Load local update review")}</Button>
       {message && <p role={failed ? "alert" : "status"}>{t(message)}</p>}
-      {installed && <div role="status"><p>{t("Files installed — rescan before the next update")}</p><code>{installed.transactionId}</code></div>}
+      {installed && <div role="status"><p>{t("Files installed — rescan before the next update")}</p><code>{installed.transactionId}</code>{rescanState && <p>{t(rescanState === "completed" ? "Inventory refreshed" : rescanState === "running" ? "Refreshing inventory" : "Files installed — inventory refresh failed, rescan manually")}</p>}</div>}
       {inventory && (
         <>
           <label>{t("Saved file ownership")}
