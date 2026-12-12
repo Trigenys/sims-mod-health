@@ -15,9 +15,8 @@ use crate::{
     dbpf::{self, ResourceKey},
     fingerprint,
     registry::{
-        configured_registry_url,
-        ArtifactResolution, RegistryArtifactProbe, RegistryClient, RegistryFingerprintProbe,
-        RegistryIdentityHints,
+        configured_registry_url, ArtifactResolution, RegistryArtifactProbe, RegistryClient,
+        RegistryFingerprintProbe, RegistryIdentityHints,
     },
     storage::{self, StorageError},
     ts4script,
@@ -407,7 +406,6 @@ fn latest_installation(
         )
         .optional()
 }
-
 
 fn discover_reports(root: &Path) -> Result<Vec<ReportFile>, DiagnosticError> {
     let mut files = Vec::new();
