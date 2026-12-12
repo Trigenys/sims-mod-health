@@ -117,7 +117,7 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
         installationId, manifestId: current.id, expectedRevision: current.revision,
         inboxId: job.inboxId, inspectionId: job.inspectionId, targetPrefix: prefix.trim(), completeReplacement: complete
       } }));
-    } catch { report("Plan could not be created — refresh the inventory and archive"); }
+    } catch (error) { report(String(error).includes("target_patch_not_installed") ? "Target patch not installed — update the game and rescan first" : "Plan could not be created — refresh the inventory and archive"); }
     finally { setBusy(false); }
   }
 

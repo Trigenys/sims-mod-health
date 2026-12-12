@@ -250,4 +250,13 @@ mod tests {
         assert!(!eligible(&offer, "mod", "latest", "2"));
         assert!(!eligible(&offer, "mod", "new", "3"));
     }
+
+    #[test]
+    fn target_patch_must_be_an_exact_four_component_version() {
+        assert_eq!(normalize_target("01.128.090.1030").unwrap(), "1.128.90.1030");
+        for invalid in ["latest", "1.128", "1.128.x.1030", "1.2.3.4.5", "1.2.3.-1", "1.2.3.4294967296"] {
+            assert!(normalize_target(invalid).is_err());
+        }
+    }
+
 }

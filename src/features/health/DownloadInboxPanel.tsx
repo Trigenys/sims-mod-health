@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AssistedSourcesPanel } from "./AssistedSourcesPanel";
 import { RecommendedDownloadPanel } from "./RecommendedDownloadPanel";
 import { BulkReplacementPanel } from "./BulkReplacementPanel";
 import { invoke } from "@tauri-apps/api/core";
@@ -194,6 +195,7 @@ export function DownloadInboxPanel() {
 
     </Panel>
     <RecommendedDownloadPanel onQueued={readQueue} />
+    <AssistedSourcesPanel />
     <BulkReplacementPanel jobs={jobs} />
     </>
   );

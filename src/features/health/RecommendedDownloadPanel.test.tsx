@@ -26,7 +26,7 @@ describe("RecommendedDownloadPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: /Queue recommended files/ }));
     await waitFor(() => expect(onQueued).toHaveBeenCalledOnce());
     expect(invoke).toHaveBeenCalledWith("enqueue_recommended_downloads", { request: {
-      installationId: 1, patchVersion: "1.119.0.0",
+      installationId: 1, patchVersion: "1.119.0.0", targetPatch: null,
       selections: [{ artifactId: "asset", releaseId: "release", sha256 }]
     } });
   });

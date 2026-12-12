@@ -366,8 +366,8 @@ pub(crate) fn list(db: &Path) -> Result<Vec<JobView>, String> {
 }
 
 // A scoped download may be prepared before the target game version exists,
-/// but must not be used by the installer until a fresh scan and local
-/// version-file observation agree with that target.
+// but must not be used by the installer until a fresh scan and local
+// version-file observation agree with that target.
 pub(crate) fn validate_install_scope(c: &Connection, installation_id: i64, inbox_id: &str) -> Result<(), String> {
     let mut statement = c.prepare(
         "SELECT target_installation_id,target_patch FROM bulk_prepare_jobs WHERE inbox_id=?1
@@ -387,7 +387,7 @@ pub(crate) fn validate_install_scope(c: &Connection, installation_id: i64, inbox
     }
     match crate::game::inspect_manual_path(Path::new(&root)) {
         crate::game::ManualInspection::Available { installation } => match installation.version {
-            crate::game::VersionState::Available { version } if Some(version.normalized) == stored => Ok(()),
+            crate::game::VersionState::Available { version } if Some(version.normalized.as_str()) == stored.as_deref() => Ok(()),
             _ => Err("target_patch_not_installed_or_scan_required".into()),
         },
         _ => Err("target_patch_not_installed_or_scan_required".into()),
@@ -487,4 +487,24 @@ mod tests {
         .unwrap();
         assert_eq!(list(&db).unwrap().len(), 1);
     }
+
+    #[test]
+    fn scoped_download_rejects_wrong_patch_or_installation() {
+        let temp = tempfile::TempDir::new().unwrap();
+        let db = temp.path().join("db.sqlite");
+        let c = connection(&db).unwrap();
+        c.execute_batch(
+            "INSERT INTO installations(id,game_root,mods_root,platform,game_version,discovered_at,last_seen_at)
+                VALUES(1,'game','mods','windows','1.119.0.0','now','now'),
+                      (2,'game2','mods2','windows','1.128.0.0','now','now');"
+        ).unwrap();
+        enqueue_github_scoped(&db, "mod.zip".into(),
+            "https://github.com/o/r/releases/download/v/mod.zip".into(),
+            "a".repeat(64), Some((1,"1.128.0.0"))).unwrap();
+        c.execute("UPDATE bulk_prepare_jobs SET inbox_id='1-2-3'", []).unwrap();
+        assert!(validate_install_scope(&c,1,"1-2-3").is_err());
+        assert!(validate_install_scope(&c,2,"1-2-3").is_err());
+        assert!(validate_install_scope(&c,1,"unscoped").is_ok());
+    }
+
 }
