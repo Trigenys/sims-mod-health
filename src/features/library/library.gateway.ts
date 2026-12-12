@@ -3,7 +3,8 @@ import type { LibraryRegistryState } from "./LibraryStateNotice";
 import {
   findLibraryItem,
   libraryFixture,
-  type LibraryItem
+  type LibraryItem,
+  type LibraryHealth
 } from "./library.fixture";
 
 export type LibrarySnapshot = {
@@ -29,6 +30,7 @@ export type LocalLibraryItem = {
   embeddedVersion: string | null;
   creatorHint: string | null;
   identityStatus?: string;
+  health?: LibraryHealth | null;
   sha256?: string | null;
   sourceUrl?: string | null;
   identity?: { artifact_id: string; mod_id: string; release_id: string; deterministic: boolean; confidence: string; mod_name?: string | null; creator_name?: string | null; release_version?: string | null } | null;
@@ -88,6 +90,9 @@ function toLibraryItem(
 
   return {
     id: "local-" + item.id,
+    liveInventory: true,
+    health: null,
+    recommendedVersion: null,
     canonicalName: filename,
     filenameAliases: [item.relativePath, filename],
     creator: item.creatorHint?.trim() || "Unknown creator",
@@ -121,6 +126,35 @@ function toLibraryItem(
     libraryCount: snapshot.indexedCount,
     modsRoot: snapshot.modsRoot
   };
+}
+
+function applyHealth(item: LibraryItem, file: LocalLibraryItem) {
+  const match = file.identity;
+  const health = file.health;
+  if (!match || !health || health.release_id !== match.release_id || health.mod_id !== match.mod_id) return;
+  item.health = health;
+  item.latestVersion = health.update.latest_version ?? null;
+  const state = health.disputed ? "unknown" : health.compatibility_state;
+  const recommendation = health.update;
+  if (recommendation.recommended_release_id && recommendation.recommended_version &&
+      recommendation.recommended_release_id !== match.release_id &&
+      ["upgrade", "downgrade", "review"].includes(recommendation.recommended_action ?? "")) {
+    item.recommendedVersion = recommendation.recommended_version;
+  }
+  if (state === "broken" || state === "abandoned") {
+    item.status = "Broken";
+    item.tone = "danger";
+  } else if (state === "potential_conflict") {
+    item.status = "Potential conflict";
+    item.tone = "warning";
+  } else if (state === "compatible") {
+    item.status = item.recommendedVersion && recommendation.recommended_action === "upgrade"
+      ? "Update available" : "Compatible";
+    item.tone = item.status === "Update available" ? "update" : "healthy";
+  } else {
+    item.status = "Unknown";
+    item.tone = "muted";
+  }
 }
 
 // Group exact selected artifact identities with the same release and
@@ -158,8 +192,10 @@ export function groupLibraryItems(snapshot: LocalLibrarySnapshot): LibraryItem[]
       item.installedVersion = match.release_version ?? null;
       item.identified = true;
       item.confidence = "exact";
-      item.whatItDoes = "Installed files match a registry release. Compatibility and complete file ownership are not yet established.";
+      item.whatItDoes = "Installed files match a registry release. Complete file ownership is not yet established.";
       item.evidence = [{ type: "fact", title: "Exact artifact identity", detail: "The registry matched the installed file fingerprint to a canonical release." }];
+      applyHealth(item, file);
+      if (file.parseStatus === "malformed" || file.parseStatus === "error") item.tone = "warning";
       groups.set(key, item);
     } else {
       if (match && file.identityStatus === "probable") {
@@ -169,6 +205,19 @@ export function groupLibraryItems(snapshot: LocalLibrarySnapshot): LibraryItem[]
         item.evidence.push({ type: "inference", title: "Ambiguous", detail: "Multiple registry candidates remain plausible." });
       }
       groups.set(item.id, item);
+    }
+  }
+  const releasesByMod = new Map<string, Set<string>>();
+  for (const file of snapshot.items) {
+    if (file.identityStatus !== "exact" || !file.identity?.deterministic || file.identity.confidence !== "exact") continue;
+    const releases = releasesByMod.get(file.identity.mod_id) ?? new Set<string>();
+    releases.add(file.identity.release_id);
+    releasesByMod.set(file.identity.mod_id, releases);
+  }
+  for (const item of groups.values()) {
+    if (item.health && (releasesByMod.get(item.health.mod_id)?.size ?? 0) > 1) {
+      item.mixedReleases = true;
+      item.tone = "warning";
     }
   }
   return [...groups.values()];
