@@ -173,7 +173,11 @@ pub(crate) fn preview(
         }
     }
     let connection = storage::open(database).map_err(|e| e.to_string())?;
-    crate::bulk_prepare::validate_install_scope(&connection, request.installation_id, &request.inbox_id)?;
+    crate::bulk_prepare::validate_install_scope(
+        &connection,
+        request.installation_id,
+        &request.inbox_id,
+    )?;
     let mut statement = connection
         .prepare("SELECT relative_path FROM local_files WHERE installation_id = ?1")
         .map_err(|e| e.to_string())?;

@@ -148,12 +148,20 @@ pub(crate) fn enqueue_github_scoped(
         Some((id, patch)) => (Some(id), Some(patch)),
         None => (None, None),
     };
-    let source_key = key(&["github_releases", parsed.as_str(), &hash, &filename,
-        &installation_id.map(|id| id.to_string()).unwrap_or_default(), target_patch.unwrap_or("")]);
+    let source_key = key(&[
+        "github_releases",
+        parsed.as_str(),
+        &hash,
+        &filename,
+        &installation_id.map(|id| id.to_string()).unwrap_or_default(),
+        target_patch.unwrap_or(""),
+    ]);
     // Preserve deduplication for legacy unscoped jobs.
     let source_key = if scope.is_none() {
         key(&["github_releases", parsed.as_str(), &hash, &filename])
-    } else { source_key };
+    } else {
+        source_key
+    };
     connection(db)?.execute(
         "INSERT INTO bulk_prepare_jobs (source_key, source_kind, filename, source_url, expected_sha256, target_installation_id, target_patch, state, updated_at)
          VALUES (?1,'github_releases',?2,?3,?4,?5,?6,'queued',strftime('%Y-%m-%dT%H:%M:%fZ','now'))
@@ -368,18 +376,34 @@ pub(crate) fn list(db: &Path) -> Result<Vec<JobView>, String> {
 // A scoped download may be prepared before the target game version exists,
 // but must not be used by the installer until a fresh scan and local
 // version-file observation agree with that target.
-pub(crate) fn validate_install_scope(c: &Connection, installation_id: i64, inbox_id: &str) -> Result<(), String> {
-    let mut statement = c.prepare(
-        "SELECT target_installation_id,target_patch FROM bulk_prepare_jobs WHERE inbox_id=?1
-         AND (target_installation_id IS NOT NULL OR target_patch IS NOT NULL)"
-    ).map_err(err)?;
-    let scopes = statement.query_map([inbox_id], |r| Ok((r.get::<_, Option<i64>>(0)?, r.get::<_, Option<String>>(1)?)))
-        .map_err(err)?.collect::<Result<Vec<_>, _>>().map_err(err)?;
-    if scopes.is_empty() { return Ok(()); }
-    let (root, stored): (String, Option<String>) = c.query_row(
-        "SELECT game_root,game_version FROM installations WHERE id=?1", [installation_id],
-        |r| Ok((r.get(0)?,r.get(1)?)),
-    ).map_err(err)?;
+pub(crate) fn validate_install_scope(
+    c: &Connection,
+    installation_id: i64,
+    inbox_id: &str,
+) -> Result<(), String> {
+    let mut statement = c
+        .prepare(
+            "SELECT target_installation_id,target_patch FROM bulk_prepare_jobs WHERE inbox_id=?1
+         AND (target_installation_id IS NOT NULL OR target_patch IS NOT NULL)",
+        )
+        .map_err(err)?;
+    let scopes = statement
+        .query_map([inbox_id], |r| {
+            Ok((r.get::<_, Option<i64>>(0)?, r.get::<_, Option<String>>(1)?))
+        })
+        .map_err(err)?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(err)?;
+    if scopes.is_empty() {
+        return Ok(());
+    }
+    let (root, stored): (String, Option<String>) = c
+        .query_row(
+            "SELECT game_root,game_version FROM installations WHERE id=?1",
+            [installation_id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .map_err(err)?;
     for (id, patch) in scopes {
         if id != Some(installation_id) || patch.is_none() || patch != stored {
             return Err("target_patch_not_installed_or_scan_required".into());
@@ -387,7 +411,11 @@ pub(crate) fn validate_install_scope(c: &Connection, installation_id: i64, inbox
     }
     match crate::game::inspect_manual_path(Path::new(&root)) {
         crate::game::ManualInspection::Available { installation } => match installation.version {
-            crate::game::VersionState::Available { version } if Some(version.normalized.as_str()) == stored.as_deref() => Ok(()),
+            crate::game::VersionState::Available { version }
+                if Some(version.normalized.as_str()) == stored.as_deref() =>
+            {
+                Ok(())
+            }
             _ => Err("target_patch_not_installed_or_scan_required".into()),
         },
         _ => Err("target_patch_not_installed_or_scan_required".into()),
@@ -498,13 +526,18 @@ mod tests {
                 VALUES(1,'game','mods','windows','1.119.0.0','now','now'),
                       (2,'game2','mods2','windows','1.128.0.0','now','now');"
         ).unwrap();
-        enqueue_github_scoped(&db, "mod.zip".into(),
+        enqueue_github_scoped(
+            &db,
+            "mod.zip".into(),
             "https://github.com/o/r/releases/download/v/mod.zip".into(),
-            "a".repeat(64), Some((1,"1.128.0.0"))).unwrap();
-        c.execute("UPDATE bulk_prepare_jobs SET inbox_id='1-2-3'", []).unwrap();
-        assert!(validate_install_scope(&c,1,"1-2-3").is_err());
-        assert!(validate_install_scope(&c,2,"1-2-3").is_err());
-        assert!(validate_install_scope(&c,1,"unscoped").is_ok());
+            "a".repeat(64),
+            Some((1, "1.128.0.0")),
+        )
+        .unwrap();
+        c.execute("UPDATE bulk_prepare_jobs SET inbox_id='1-2-3'", [])
+            .unwrap();
+        assert!(validate_install_scope(&c, 1, "1-2-3").is_err());
+        assert!(validate_install_scope(&c, 2, "1-2-3").is_err());
+        assert!(validate_install_scope(&c, 1, "unscoped").is_ok());
     }
-
 }

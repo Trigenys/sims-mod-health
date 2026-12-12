@@ -79,11 +79,21 @@ fn eligible(offer: &DownloadOffer, mod_id: &str, recommended: &str, version: &st
 
 fn normalize_target(value: &str) -> Result<String, String> {
     let value = value.trim();
-    if value.len() > 48 || value.split('.').count() != 4
-        || !value.split('.').all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit()) && part.parse::<u32>().is_ok()) {
+    if value.len() > 48
+        || value.split('.').count() != 4
+        || !value.split('.').all(|part| {
+            !part.is_empty()
+                && part.bytes().all(|b| b.is_ascii_digit())
+                && part.parse::<u32>().is_ok()
+        })
+    {
         return Err("registry_download_invalid_target_patch".into());
     }
-    Ok(value.split('.').map(|part| part.parse::<u32>().unwrap().to_string()).collect::<Vec<_>>().join("."))
+    Ok(value
+        .split('.')
+        .map(|part| part.parse::<u32>().unwrap().to_string())
+        .collect::<Vec<_>>()
+        .join("."))
 }
 
 pub(crate) async fn list(db: &Path, target_patch: Option<&str>) -> Result<OfferSnapshot, String> {
@@ -106,7 +116,9 @@ pub(crate) async fn list(db: &Path, target_patch: Option<&str>) -> Result<OfferS
         .installation_id
         .ok_or("registry_download_no_installation")?;
     let installed_patch = snapshot.game_version.clone();
-    let patch = target_patch.or(snapshot.game_version).ok_or("registry_download_no_patch")?;
+    let patch = target_patch
+        .or(snapshot.game_version)
+        .ok_or("registry_download_no_patch")?;
     let mut releases_by_mod: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for item in &snapshot.items {
         if item.identity_status == "exact" {
@@ -253,8 +265,18 @@ mod tests {
 
     #[test]
     fn target_patch_must_be_an_exact_four_component_version() {
-        assert_eq!(normalize_target("01.128.090.1030").unwrap(), "1.128.90.1030");
-        for invalid in ["latest", "1.128", "1.128.x.1030", "1.2.3.4.5", "1.2.3.-1", "1.2.3.4294967296"] {
+        assert_eq!(
+            normalize_target("01.128.090.1030").unwrap(),
+            "1.128.90.1030"
+        );
+        for invalid in [
+            "latest",
+            "1.128",
+            "1.128.x.1030",
+            "1.2.3.4.5",
+            "1.2.3.-1",
+            "1.2.3.4294967296",
+        ] {
             assert!(normalize_target(invalid).is_err());
         }
     }

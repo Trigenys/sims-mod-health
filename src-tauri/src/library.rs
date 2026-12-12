@@ -157,7 +157,10 @@ pub(crate) async fn enrich(snapshot: LibrarySnapshot) -> LibrarySnapshot {
     enrich_for_patch(snapshot, None).await
 }
 
-pub(crate) async fn enrich_for_patch(mut snapshot: LibrarySnapshot, target_patch: Option<&str>) -> LibrarySnapshot {
+pub(crate) async fn enrich_for_patch(
+    mut snapshot: LibrarySnapshot,
+    target_patch: Option<&str>,
+) -> LibrarySnapshot {
     if snapshot.probes.is_empty() {
         return snapshot;
     }
@@ -186,7 +189,8 @@ pub(crate) async fn enrich_for_patch(mut snapshot: LibrarySnapshot, target_patch
     }
 
     snapshot.registry_state = "partial".into();
-    let Some(patch) = target_patch.or(snapshot.game_version.as_deref())
+    let Some(patch) = target_patch
+        .or(snapshot.game_version.as_deref())
         .filter(|value| !value.trim().is_empty())
     else {
         return snapshot;
