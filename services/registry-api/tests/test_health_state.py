@@ -6,6 +6,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.domain import (
+    Artifact,
+    Fingerprint,
     CompatibilityReport,
     Creator,
     GamePatch,
@@ -479,3 +481,45 @@ def test_keeps_compatible_installed_release_when_only_older_release_is_compatibl
     update = evaluate(installed, patch.normalized_version)["update"]
     assert update["available"] is False
     assert update["recommended_release_id"] is None
+
+
+def test_download_offers_require_compatible_release_public_repo_and_unique_hash(
+    db_session: Session,
+) -> None:
+    source = seed_source(db_session, "github-test", kind="github_releases")
+    source.metadata_json = {"repository_full_name": "creator/example", "private": False}
+    installed, recommended = seed_mod_with_releases(db_session, source)
+    patch = seed_patch(db_session, source, "1.119.0.0")
+    add_exact_report(db_session, release=recommended, patch=patch, source=source, status="compatible")
+    good_hash = "a" * 64
+    for name, url, hashes in [
+        ("mod.zip", "https://github.com/creator/example/releases/download/v2/mod.zip", [good_hash]),
+        ("missing.zip", "https://github.com/creator/example/releases/download/v2/missing.zip", []),
+        ("ambiguous.zip", "https://github.com/creator/example/releases/download/v2/ambiguous.zip", ["b" * 64, "c" * 64]),
+        ("token.zip", "https://github.com/creator/example/releases/download/v2/token.zip?token=hidden", [good_hash]),
+        ("other.zip", "https://github.com/other/example/releases/download/v2/other.zip", [good_hash]),
+        ("unsupported.rar", "https://github.com/creator/example/releases/download/v2/unsupported.rar", [good_hash]),
+    ]:
+        artifact = Artifact(
+            release_id=recommended.id, source_id=source.id, source_record_id=name,
+            artifact_kind="archive", filename=name, source_url=url, size_bytes=123,
+            retrieved_at=NOW,
+        )
+        db_session.add(artifact)
+        db_session.flush()
+        for digest in hashes:
+            db_session.add(Fingerprint(artifact_id=artifact.id, kind="sha256",
+                                       value=digest, algorithm_version="sha256-v1"))
+    db_session.commit()
+    request = {"patch_version": "1.119.0.0", "installed_release_ids": [str(installed.id)]}
+    response = client.post("/v1/health/downloads", json=request)
+    assert response.status_code == 200
+    offers = response.json()["offers"]
+    assert len(offers) == 1
+    assert offers[0]["filename"] == "mod.zip"
+    assert offers[0]["sha256"] == good_hash
+    assert offers[0]["release_id"] == str(recommended.id)
+    assert client.post("/v1/health/downloads", json={**request, "patch_version": "1.120.0.0"}).json()["offers"] == []
+    source.metadata_json = {"repository_full_name": "creator/example", "private": True}
+    db_session.commit()
+    assert client.post("/v1/health/downloads", json=request).json()["offers"] == []
