@@ -60,6 +60,12 @@ class UpdateAssessment(StrictHealthContract):
     target_version: str | None = None
     target_compatibility_state: CompatibilityState | None = None
     target_disputed: bool = False
+    latest_release_id: uuid.UUID | None = None
+    latest_version: str | None = None
+    recommended_release_id: uuid.UUID | None = None
+    recommended_version: str | None = None
+    recommended_action: Literal["upgrade", "downgrade", "review"] | None = None
+    recommended_evidence: list[CompatibilityEvidence] = Field(default_factory=list)
 
 
 class HealthAssessment(StrictHealthContract):
