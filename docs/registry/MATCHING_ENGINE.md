@@ -61,3 +61,14 @@ The current fuzzy candidate pool is intentionally bounded to 1,000 registry arti
 ## Safety
 
 Matching is identity inference only. It does not create compatibility reports, download files, or mutate local installations.
+
+
+## Local library grouping (#124)
+
+Registry responses expose optional canonical mod name, creator name and release
+version. Native artifact probes use the API's snake_case wire contract.
+The library groups only selected deterministic exact matches sharing mod ID,
+release ID and enabled state, retains every local path, and leaves uncertain
+matches and different releases separate. A group is not an authoritative
+complete ownership manifest and cannot authorize deletion or installation.
+Registry transport or API failures leave the local inventory available.
