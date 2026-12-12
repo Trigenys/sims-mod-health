@@ -25,10 +25,10 @@ pub(crate) struct DownloadCandidate {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct InboxEntry {
-    id: String,
-    filename: String,
-    size_bytes: u64,
-    sha256: String,
+    pub(crate) id: String,
+    pub(crate) filename: String,
+    pub(crate) size_bytes: u64,
+    pub(crate) sha256: String,
     source_kind: String,
     integrity: String,
 }
@@ -67,7 +67,7 @@ fn valid_name(name: &str) -> bool {
     )
 }
 
-fn safe_metadata(path: &Path) -> Result<fs::Metadata, String> {
+pub(crate) fn safe_metadata(path: &Path) -> Result<fs::Metadata, String> {
     let metadata = fs::symlink_metadata(path).map_err(io_error)?;
     if metadata.file_type().is_symlink() {
         return Err("inbox_link_rejected".into());
@@ -142,7 +142,7 @@ fn scan_candidates(root: &Path) -> Result<(Vec<DownloadCandidate>, bool), String
     Ok((candidates, truncated))
 }
 
-fn allocate(root: &Path) -> Result<(String, PathBuf), String> {
+pub(crate) fn allocate(root: &Path) -> Result<(String, PathBuf), String> {
     for _ in 0..16 {
         let now = SystemTime::now().duration_since(UNIX_EPOCH)
             .map_err(|_| "inbox_invalid_timestamp".to_string())?.as_nanos();
@@ -161,6 +161,68 @@ fn observed(path: &Path) -> Result<String, String> {
     fingerprint::sha256_file(path, || false)
         .map_err(io_error)?
         .ok_or_else(|| "inbox_hash_cancelled".into())
+}
+
+pub(crate) fn checked_child(parent: &Path, id: &str) -> Result<PathBuf, String> {
+    if id.is_empty() || id.len() > 100 || !id.bytes().all(|b| b.is_ascii_digit() || b == b'-') {
+        return Err("inbox_invalid_id".into());
+    }
+    let parent = directory(parent)?;
+    let child = directory(&parent.join(id))?;
+    if child.parent() != Some(parent.as_path()) {
+        return Err("inbox_path_rejected".into());
+    }
+    Ok(child)
+}
+
+pub(crate) fn verified_entry(app_data: &Path, id: &str) -> Result<(InboxEntry, PathBuf, PathBuf), String> {
+    let job = checked_child(&inbox_root(app_data)?, id)?;
+    let marker = job.join("entry.json");
+    let metadata = safe_metadata(&marker)?;
+    if !metadata.is_file() || metadata.len() > 8192 {
+        return Err("inbox_invalid_entry".into());
+    }
+    let entry: InboxEntry = serde_json::from_reader(File::open(marker).map_err(io_error)?)
+        .map_err(|_| "inbox_invalid_entry".to_string())?;
+    let payload = job.join("payload");
+    let metadata = safe_metadata(&payload)?;
+    if entry.id != id || !valid_name(&entry.filename) || !metadata.is_file()
+        || metadata.len() != entry.size_bytes || metadata.len() == 0 || metadata.len() > MAX_BYTES
+        || observed(&payload)? != entry.sha256
+    {
+        return Err("inbox_payload_changed".into());
+    }
+    Ok((entry, job, payload))
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ImportRequest {
+    filename: String,
+    size_bytes: u64,
+    modified_ms: u64,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ImportOutcome {
+    filename: String,
+    entry: Option<InboxEntry>,
+    error: Option<String>,
+}
+
+pub(crate) fn import_batch(app_data: &Path, requests: Vec<ImportRequest>) -> Result<Vec<ImportOutcome>, String> {
+    if requests.len() > 500 {
+        return Err("inbox_batch_limit".into());
+    }
+    Ok(crate::work_pool::map(&requests, |request| {
+        let result = import(app_data, request.filename.clone(), request.size_bytes, request.modified_ms);
+        let (entry, error) = match result {
+            Ok(entry) => (Some(entry), None),
+            Err(error) => (None, Some(error)),
+        };
+        ImportOutcome { filename: request.filename.clone(), entry, error }
+    }))
 }
 
 fn publish(

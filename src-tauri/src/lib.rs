@@ -1,3 +1,4 @@
+mod archive_engine;
 mod conflicts;
 mod dbpf;
 mod delta;
@@ -6,6 +7,7 @@ mod discovery;
 mod download_inbox;
 mod fingerprint;
 mod game;
+mod installation_plan;
 mod library;
 mod mutation;
 mod overview;
@@ -16,6 +18,7 @@ mod scanner;
 mod source_bindings;
 mod storage;
 mod ts4script;
+mod work_pool;
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -543,7 +546,7 @@ async fn import_download_inbox(
 ) -> Result<download_inbox::InboxEntry, String> {
     let root = state.app_data_dir.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        download_inbox::import(&root, filename, size_bytes, modified_ms)
+        work_pool::local(|| download_inbox::import(&root, filename, size_bytes, modified_ms))
     })
     .await
     .map_err(|error| error.to_string())?
@@ -558,6 +561,61 @@ async fn fetch_download_inbox(
 ) -> Result<download_inbox::InboxEntry, String> {
     let root = state.app_data_dir.clone();
     download_inbox::download(&root, filename, url, expected_sha256).await
+}
+
+#[tauri::command]
+async fn import_download_batch(
+    state: State<'_, AppState>,
+    requests: Vec<download_inbox::ImportRequest>,
+) -> Result<Vec<download_inbox::ImportOutcome>, String> {
+    let root = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || download_inbox::import_batch(&root, requests))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct InspectionOutcome {
+    inbox_id: String,
+    inspection: Option<archive_engine::Inspection>,
+    error: Option<String>,
+}
+
+#[tauri::command]
+async fn inspect_download_batch(
+    state: State<'_, AppState>,
+    inbox_ids: Vec<String>,
+) -> Result<Vec<InspectionOutcome>, String> {
+    if inbox_ids.len() > 500 {
+        return Err("archive_batch_limit".into());
+    }
+    let root = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        work_pool::map(&inbox_ids, |id| {
+            let (inspection, error) = match archive_engine::inspect(&root, id) {
+                Ok(value) => (Some(value), None),
+                Err(error) => (None, Some(error)),
+            };
+            InspectionOutcome { inbox_id: id.clone(), inspection, error }
+        })
+    })
+    .await
+    .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+async fn preview_installation_plan(
+    state: State<'_, AppState>,
+    request: installation_plan::PlanRequest,
+) -> Result<installation_plan::Plan, String> {
+    let root = state.app_data_dir.clone();
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        work_pool::local(|| installation_plan::preview(&database, &root, request))
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 fn installed_id(
@@ -674,6 +732,9 @@ pub fn run() {
             list_download_inbox,
             import_download_inbox,
             fetch_download_inbox,
+            import_download_batch,
+            inspect_download_batch,
+            preview_installation_plan,
             list_exact_duplicates,
             analyze_local_conflicts
         ])

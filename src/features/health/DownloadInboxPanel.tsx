@@ -35,19 +35,14 @@ export function DownloadInboxPanel() {
     setError(null);
     setOutcomes([]);
     const results: { filename: string; success: boolean }[] = [];
-    for (const candidate of snapshot.candidates.filter(file => selected.includes(file.filename))) {
-      try {
-        await invoke<Entry>("import_download_inbox", {
-          filename: candidate.filename,
-          sizeBytes: candidate.sizeBytes,
-          modifiedMs: candidate.modifiedMs
-        });
-        results.push({ filename: candidate.filename, success: true });
-      } catch {
-        results.push({ filename: candidate.filename, success: false });
-      }
-      setOutcomes([...results]);
+    const requests = snapshot.candidates.filter(file => selected.includes(file.filename));
+    try {
+      const completed = await invoke<{ filename: string; entry: Entry | null; error: string | null }[]>("import_download_batch", { requests });
+      for (const result of completed) results.push({ filename: result.filename, success: result.entry !== null });
+    } catch {
+      for (const file of requests) results.push({ filename: file.filename, success: false });
     }
+    setOutcomes(results);
     try {
       setSnapshot(await invoke<Snapshot>("list_download_inbox"));
       setSelected([]);

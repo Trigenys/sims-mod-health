@@ -30,7 +30,7 @@ describe("SourceBindingPanel", () => {
   });
 
   it("does not report success when the scan identity has changed", async () => {
-    vi.mocked(invoke).mockRejectedValue("source_binding_stale");
+    vi.mocked(invoke).mockImplementation(async () => { throw new Error("source_binding_stale"); });
     render(<SourceBindingPanel files={[file]} />);
     fireEvent.change(screen.getByLabelText("Source link"), { target: { value: "https://example.com/mod" } });
     fireEvent.click(screen.getByRole("button", { name: "Save source" }));

@@ -47,20 +47,20 @@ pub(crate) struct SaveManifestRequest {
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ManifestMember {
-    relative_path: String,
-    sha256: String,
-    role: String,
-    index_matches: bool,
+    pub(crate) relative_path: String,
+    pub(crate) sha256: String,
+    pub(crate) role: String,
+    pub(crate) index_matches: bool,
 }
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct OwnershipManifest {
-    id: i64,
-    installation_id: i64,
-    name: String,
-    revision: i64,
-    members: Vec<ManifestMember>,
+    pub(crate) id: i64,
+    pub(crate) installation_id: i64,
+    pub(crate) name: String,
+    pub(crate) revision: i64,
+    pub(crate) members: Vec<ManifestMember>,
 }
 
 fn valid_hash(value: &str) -> bool {
