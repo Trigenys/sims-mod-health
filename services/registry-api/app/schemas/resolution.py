@@ -124,6 +124,9 @@ class ArtifactMatch(StrictContract):
     release_id: uuid.UUID
     mod_id: uuid.UUID
     creator_id: uuid.UUID
+    mod_name: str | None = None
+    creator_name: str | None = None
+    release_version: str | None = None
     stage: MatchStage
     confidence: MatchConfidence
     score: float = Field(ge=0.0, le=1.0)
