@@ -62,15 +62,20 @@ struct ResolveResponse {
     artifacts: Vec<ArtifactResolution>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub(crate) struct UpdateAssessment {
     pub(crate) available: bool,
     pub(crate) target_version: Option<String>,
     pub(crate) target_compatibility_state: Option<String>,
     pub(crate) target_disputed: bool,
+    pub(crate) latest_release_id: Option<String>,
+    pub(crate) latest_version: Option<String>,
+    pub(crate) recommended_release_id: Option<String>,
+    pub(crate) recommended_version: Option<String>,
+    pub(crate) recommended_action: Option<String>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub(crate) struct HealthAssessment {
     pub(crate) release_id: String,
     pub(crate) mod_id: String,
@@ -83,6 +88,8 @@ pub(crate) struct HealthAssessment {
 
 #[derive(Debug, Deserialize)]
 struct HealthResponse {
+    patch_version: String,
+    platform: String,
     items: Vec<HealthAssessment>,
 }
 
@@ -184,6 +191,7 @@ pub(crate) struct RegistryGameContentManifest {
 pub(crate) enum RegistryError {
     Transport(reqwest::Error),
     InvalidConfiguration,
+    InvalidResponse,
     Unavailable,
     Status { status: u16, body: String },
     UnsafeRelationshipBatch { count: usize, maximum: usize },
@@ -201,6 +209,7 @@ impl Display for RegistryError {
         match self {
             Self::Transport(_) => write!(formatter, "registry request failed"),
             Self::InvalidConfiguration => write!(formatter, "registry_not_configured_or_invalid"),
+            Self::InvalidResponse => write!(formatter, "registry_response_scope_mismatch"),
             Self::Unavailable => write!(formatter, "registry_not_ready"),
             Self::Status { status, .. } => {
                 write!(formatter, "registry returned HTTP {status}")
@@ -220,6 +229,7 @@ impl Error for RegistryError {
             Self::Status { .. }
             | Self::UnsafeRelationshipBatch { .. }
             | Self::InvalidConfiguration
+            | Self::InvalidResponse
             | Self::Unavailable => None,
         }
     }
@@ -318,6 +328,9 @@ impl RegistryClient {
                     },
                 )
                 .await?;
+            if response.patch_version != patch_version || response.platform != "windows" {
+                return Err(RegistryError::InvalidResponse);
+            }
             items.extend(response.items);
         }
 
