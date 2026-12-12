@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { LibraryPage } from "./LibraryPage";
-import { libraryVisualGateway } from "./library.gateway";
+import { groupLibraryItems, libraryVisualGateway, type LocalLibraryItem } from "./library.gateway";
 
 describe("LibraryPage", () => {
   it("searches canonical names and filename aliases, including unresolved files", async () => {
@@ -60,5 +60,46 @@ describe("LibraryPage", () => {
     row.focus();
 
     expect(row).toHaveFocus();
+  });
+});
+
+
+describe("canonical library grouping", () => {
+  const match = {
+    artifact_id: "artifact-a", mod_id: "mod-1", release_id: "release-1",
+    deterministic: true, confidence: "exact", mod_name: "Example Mod",
+    creator_name: "Creator", release_version: "1.0"
+  };
+  const file = (id: number, overrides: Partial<LocalLibraryItem> = {}): LocalLibraryItem => ({
+    id, relativePath: "file-" + id + ".package", fileKind: "package",
+    enabled: true, parseStatus: "ok", sizeBytes: 12, embeddedVersion: null,
+    creatorHint: null, identityStatus: "exact", identity: match, ...overrides
+  });
+  const group = (items: LocalLibraryItem[]) => groupLibraryItems({
+    hasInstallation: true, gameVersion: "1.119.0", modsRoot: "Mods",
+    indexedCount: items.length, items
+  });
+
+  it("groups exact files of one release without losing paths", () => {
+    const result = group([file(1), file(2, {
+      relativePath: "core.ts4script", fileKind: "ts4script",
+      identity: { ...match, artifact_id: "artifact-b" }
+    })]);
+    expect(result).toHaveLength(1);
+    expect(result[0].canonicalName).toBe("Example Mod");
+    expect(result[0].kind).toBe("Script mod");
+    expect(result[0].localFiles).toEqual(["file-1.package", "core.ts4script"]);
+  });
+
+  it("keeps mixed releases, disabled files and inferred or ambiguous matches separate", () => {
+    const result = group([
+      file(1), file(2, { identity: { ...match, release_id: "release-2" } }),
+      file(3, { enabled: false }),
+      file(4, { identityStatus: "probable", identity: { ...match, deterministic: false, confidence: "high" } }),
+      file(5, { identityStatus: "ambiguous", identity: null })
+    ]);
+    expect(result).toHaveLength(5);
+    expect(result.filter(item => item.identified)).toHaveLength(3);
+    expect(result.flatMap(item => item.localFiles)).toHaveLength(5);
   });
 });
