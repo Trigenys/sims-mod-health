@@ -112,34 +112,59 @@ mod tests {
         let db = temp.path().join("test.sqlite");
         let hash = "a".repeat(64);
         let connection = storage::open(&db).unwrap();
-        connection.execute_batch(
-            "INSERT INTO installations (id, game_root, mods_root, platform, discovered_at, last_seen_at)
-             VALUES (1, 'game', 'mods', 'windows', 'now', 'now');
-             INSERT INTO local_files (id, installation_id, relative_path, file_kind)
-             VALUES (1, 1, 'old.package', 'package');"
-        ).unwrap();
-        connection.execute(
-            "INSERT INTO fingerprints (local_file_id, kind, value, algorithm_version, computed_at)
-             VALUES (1, 'sha256', ?1, 'sha256-v1', 'now')",
-            [&hash],
-        ).unwrap();
+        connection
+            .execute_batch(
+                "INSERT INTO installations (id, game_root, mods_root, platform, discovered_at, last_seen_at)
+                 VALUES (1, 'game', 'mods', 'windows', 'now', 'now');
+                 INSERT INTO local_files (id, installation_id, relative_path, file_kind)
+                 VALUES (1, 1, 'old.package', 'package');"
+            )
+            .unwrap();
+        connection
+            .execute(
+                "INSERT INTO fingerprints (local_file_id, kind, value, algorithm_version, computed_at)
+                 VALUES (1, 'sha256', ?1, 'sha256-v1', 'now')",
+                [&hash],
+            )
+            .unwrap();
         drop(connection);
         set(&db, request(&hash, Some("https://example.com/mod"))).unwrap();
 
         let connection = storage::open(&db).unwrap();
-        connection.execute("UPDATE local_files SET relative_path = 'renamed.package' WHERE id = 1", []).unwrap();
+        connection
+            .execute(
+                "UPDATE local_files SET relative_path = 'renamed.package' WHERE id = 1",
+                [],
+            )
+            .unwrap();
         drop(connection);
         let snapshot = crate::library::load(&db).unwrap();
-        assert_eq!(snapshot.items[0].source_url.as_deref(), Some("https://example.com/mod"));
+        assert_eq!(
+            snapshot.items[0].source_url.as_deref(),
+            Some("https://example.com/mod")
+        );
 
         let connection = storage::open(&db).unwrap();
-        connection.execute("UPDATE fingerprints SET value = ?1 WHERE local_file_id = 1", ["b".repeat(64)]).unwrap();
+        connection
+            .execute(
+                "UPDATE fingerprints SET value = ?1 WHERE local_file_id = 1",
+                ["b".repeat(64)],
+            )
+            .unwrap();
         drop(connection);
         assert!(crate::library::load(&db).unwrap().items[0].source_url.is_none());
-        assert_eq!(set(&db, request(&hash, None)).unwrap_err(), "source_binding_stale");
+        assert_eq!(
+            set(&db, request(&hash, None)).unwrap_err(),
+            "source_binding_stale"
+        );
 
         let connection = storage::open(&db).unwrap();
-        connection.execute("UPDATE fingerprints SET value = ?1 WHERE local_file_id = 1", [&hash]).unwrap();
+        connection
+            .execute(
+                "UPDATE fingerprints SET value = ?1 WHERE local_file_id = 1",
+                [&hash],
+            )
+            .unwrap();
         drop(connection);
         set(&db, request(&hash, None)).unwrap();
         assert!(crate::library::load(&db).unwrap().items[0].source_url.is_none());
@@ -156,6 +181,9 @@ mod tests {
         ] {
             assert!(clean_url(url).is_err());
         }
-        assert_eq!(clean_url(" https://example.com/mod ").unwrap(), "https://example.com/mod");
+        assert_eq!(
+            clean_url(" https://example.com/mod ").unwrap(),
+            "https://example.com/mod"
+        );
     }
 }
