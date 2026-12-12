@@ -3,6 +3,7 @@ import { Button } from "../../components/ui/Button";
 import { Panel } from "../../components/ui/Panel";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import type { LibraryItem } from "./library.fixture";
+import { SourceBindingPanel } from "./SourceBindingPanel";
 import { useI18n } from "../../i18n/i18n";
 import { localizeLibraryGeneratedCopy } from "./library.i18n";
 
@@ -107,6 +108,8 @@ export function ModDetailPage({ item, onBack }: ModDetailPageProps) {
               ))}
             </div>
           </Panel>
+
+          {item.sourceBindingFiles !== undefined && <SourceBindingPanel key={item.id} files={item.sourceBindingFiles} />}
 
           <Panel className="detail-section">
             <span className="section-kicker">{t("Files on this computer")}</span>

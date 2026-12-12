@@ -16,6 +16,7 @@ use crate::{
 #[serde(rename_all = "camelCase")]
 pub(crate) struct LibrarySnapshot {
     pub(crate) has_installation: bool,
+    pub(crate) installation_id: Option<i64>,
     pub(crate) game_version: Option<String>,
     pub(crate) mods_root: Option<String>,
     pub(crate) indexed_count: u64,
@@ -40,6 +41,8 @@ pub(crate) struct LocalLibraryItem {
     pub(crate) creator_hint: Option<String>,
     pub(crate) identity: Option<ArtifactMatch>,
     pub(crate) identity_status: String,
+    pub(crate) sha256: Option<String>,
+    pub(crate) source_url: Option<String>,
 }
 
 pub(crate) fn load(database_path: &Path) -> Result<LibrarySnapshot, String> {
@@ -66,6 +69,7 @@ pub(crate) fn load(database_path: &Path) -> Result<LibrarySnapshot, String> {
     let Some((installation_id, game_version, mods_root)) = installation else {
         return Ok(LibrarySnapshot {
             has_installation: false,
+            installation_id: None,
             game_version: None,
             mods_root: None,
             indexed_count: 0,
@@ -80,6 +84,7 @@ pub(crate) fn load(database_path: &Path) -> Result<LibrarySnapshot, String> {
 
     Ok(LibrarySnapshot {
         has_installation: true,
+        installation_id: Some(installation_id),
         game_version,
         mods_root: Some(mods_root),
         indexed_count: items.len() as u64,
@@ -107,9 +112,18 @@ fn load_items(
             lf.parse_status,
             lf.size_bytes,
             la.embedded_version,
-            la.creator_hint
+            la.creator_hint,
+            hashes.sha256,
+            sb.source_url
          FROM local_files lf
          LEFT JOIN local_artifacts la ON la.local_file_id = lf.id
+         LEFT JOIN (
+             SELECT local_file_id, MIN(value) AS sha256 FROM fingerprints
+             WHERE kind = 'sha256' AND algorithm_version = 'sha256-v1'
+             GROUP BY local_file_id HAVING COUNT(DISTINCT value) = 1
+         ) hashes ON hashes.local_file_id = lf.id
+         LEFT JOIN source_bindings sb ON sb.installation_id = lf.installation_id
+             AND sb.sha256 = hashes.sha256
          WHERE lf.installation_id = ?1
          ORDER BY lower(lf.relative_path), lf.id",
     )?;
@@ -126,6 +140,8 @@ fn load_items(
             creator_hint: row.get(7)?,
             identity: None,
             identity_status: "unresolved".into(),
+            sha256: row.get(8)?,
+            source_url: row.get(9)?,
         })
     })?;
 

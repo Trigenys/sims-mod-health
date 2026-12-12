@@ -29,11 +29,14 @@ export type LocalLibraryItem = {
   embeddedVersion: string | null;
   creatorHint: string | null;
   identityStatus?: string;
+  sha256?: string | null;
+  sourceUrl?: string | null;
   identity?: { artifact_id: string; mod_id: string; release_id: string; deterministic: boolean; confidence: string; mod_name?: string | null; creator_name?: string | null; release_version?: string | null } | null;
 };
 
 export type LocalLibrarySnapshot = {
   hasInstallation: boolean;
+  installationId?: number | null;
   gameVersion: string | null;
   modsRoot: string | null;
   indexedCount: number;
@@ -127,12 +130,23 @@ export function groupLibraryItems(snapshot: LocalLibrarySnapshot): LibraryItem[]
   const groups = new Map<string, LibraryItem>();
   for (const file of snapshot.items) {
     const item = toLibraryItem(file, snapshot);
+    if (snapshot.installationId != null) item.sourceBindingFiles = [];
+    if (snapshot.installationId != null && file.sha256 && /^[a-f0-9]{64}$/.test(file.sha256)) {
+      item.sourceBindingFiles = [{
+        installationId: snapshot.installationId,
+        fileId: file.id,
+        relativePath: file.relativePath,
+        sha256: file.sha256,
+        sourceUrl: file.sourceUrl ?? null
+      }];
+    }
     const match = file.identity;
     if (match && file.identityStatus === "exact" && match.deterministic && match.confidence === "exact" && match.mod_id && match.release_id) {
       const key = "registry-" + match.mod_id + "-" + match.release_id + "-" + file.enabled;
       const previous = groups.get(key);
       if (previous) {
         previous.localFiles.push(file.relativePath);
+        previous.sourceBindingFiles = [...(previous.sourceBindingFiles ?? []), ...(item.sourceBindingFiles ?? [])];
         previous.filenameAliases.push(...item.filenameAliases);
         if (file.fileKind === "ts4script") previous.kind = "Script mod";
         if (item.tone === "warning") previous.tone = "warning";
