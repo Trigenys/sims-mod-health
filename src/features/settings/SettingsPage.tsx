@@ -14,6 +14,7 @@ import type {
   ProviderUpdateCapability
 } from "../game-content/gameContent.types";
 import { useI18n } from "../../i18n/i18n";
+import { RegistrySettings } from "./RegistrySettings";
 
 type SettingsSection =
   | "paths"
@@ -177,7 +178,7 @@ export function SettingsPage() {
             />
           )}
 
-          {section === "scan" && <ScanSettings />}
+          {section === "scan" && <><ScanSettings /><RegistrySettings /></>}
           {section === "recovery" && <RecoverySettings />}
           {section === "appearance" && <AppearanceSettings />}
         </section>
