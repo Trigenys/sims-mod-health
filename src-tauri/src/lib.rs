@@ -433,9 +433,10 @@ async fn get_overview_snapshot(state: State<'_, AppState>) -> Result<OverviewSna
 async fn get_library_snapshot(state: State<'_, AppState>) -> Result<LibrarySnapshot, String> {
     let database_path = state.database_path.clone();
 
-    tauri::async_runtime::spawn_blocking(move || library::load(&database_path))
+    let snapshot = tauri::async_runtime::spawn_blocking(move || library::load(&database_path))
         .await
-        .map_err(|error| format!("library worker failed: {error}"))?
+        .map_err(|error| format!("library worker failed: {error}"))??;
+    Ok(library::enrich(snapshot).await)
 }
 
 fn installed_id(
