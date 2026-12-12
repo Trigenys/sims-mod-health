@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BulkReplacementPanel } from "./BulkReplacementPanel";
 import { invoke } from "@tauri-apps/api/core";
 import { Button } from "../../components/ui/Button";
 import { Panel } from "../../components/ui/Panel";
@@ -117,6 +118,7 @@ export function DownloadInboxPanel() {
   }
 
   return (
+    <>
     <Panel className="detail-section">
       <h2>{t("Download inbox")}</h2>
       <p>{t("Find completed mod downloads and prepare copies. Nothing is installed or deleted yet.")}</p>
@@ -189,5 +191,7 @@ export function DownloadInboxPanel() {
       </ul>
 
     </Panel>
+    <BulkReplacementPanel jobs={jobs} />
+    </>
   );
 }

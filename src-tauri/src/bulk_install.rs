@@ -231,4 +231,38 @@ mod tests {
         let ambiguous = vec![manifest(1, "A/core.package"), manifest(2, "B/core.package")];
         assert!(match_manifest(&ambiguous, &["core.package".into()]).is_none());
     }
+
+    #[test]
+    fn batch_rejects_duplicate_manifests_and_mixed_installations() {
+        let request = PlanRequest {
+            installation_id: 1, manifest_id: 1, expected_revision: 1,
+            inbox_id: "one".into(), inspection_id: "inspection".into(),
+            target_prefix: String::new(), complete_replacement: false,
+        };
+        let mut other = request.clone();
+        other.inbox_id = "two".into();
+        assert!(validate_batch(&[request.clone(), other.clone()]).is_err());
+        other.manifest_id = 2;
+        assert!(validate_batch(&[request.clone(), other.clone()]).is_ok());
+        other.installation_id = 2;
+        assert!(validate_batch(&[request, other]).is_err());
+    }
+
+    #[test]
+    fn conflicts_include_case_and_file_directory_aliases() {
+        let plan = |id, path: &str| Plan {
+            installation_id: 1, manifest_id: id, revision: 1,
+            inbox_id: id.to_string(), inspection_id: "inspection".into(),
+            items: vec![installation_plan::PlanItem {
+                relative_path: path.into(), action: installation_plan::Action::Add,
+                old_sha256: None, new_sha256: Some("b".repeat(64)), reason: "fixture",
+            }],
+            ignored_archive_entries: vec![], blocked: false,
+            review_token: "token".into(), requires_live_validation: true,
+        };
+        assert!(disjoint(&[plan(1, "Core.package"), plan(2, "core.package")]).is_err());
+        assert!(disjoint(&[plan(1, "core.package"), plan(2, "Core.package/other.package")]).is_err());
+        assert!(disjoint(&[plan(1, "A/core.package"), plan(2, "B/core.package")]).is_ok());
+    }
+
 }
