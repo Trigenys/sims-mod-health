@@ -13,7 +13,8 @@ type Manifest = { id: number; installationId: number; revision: number; name: st
 type ReadyJob = { id: number; filename: string; state: string; inboxId: string | null; inspectionId: string | null };
 type Rehearsal = { changedFiles: number; preservedFiles: number; copiedBytes: number; transactionId: string; sandboxRemoved: boolean };
 type Action = "add" | "replace" | "remove" | "keep" | "blocked";
-type Plan = { items: { relativePath: string; action: Action; reason: string }[]; ignoredArchiveEntries: string[]; blocked: boolean; requiresLiveValidation: boolean };
+type InstallResult = { transactionId: string; changedFiles: number; rescanRequired: boolean };
+type Plan = { reviewToken: string; items: { relativePath: string; action: Action; reason: string }[]; ignoredArchiveEntries: string[]; blocked: boolean; requiresLiveValidation: boolean };
 const roleLabels: Record<Role, TranslationKey> = {
   exclusive: "Exclusive mod file", shared: "Shared dependency", preserve: "Preserve file"
 };
@@ -44,6 +45,9 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
   const [confirmed, setConfirmed] = useState(false);
   const [plan, setPlan] = useState<Plan | null>(null);
   const [rehearsal, setRehearsal] = useState<Rehearsal | null>(null);
+  const [sourceConfirmed, setSourceConfirmed] = useState(false);
+  const [closedConfirmed, setClosedConfirmed] = useState(false);
+  const [installed, setInstalled] = useState<InstallResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<TranslationKey | null>(null);
   const [failed, setFailed] = useState(false);
@@ -55,7 +59,7 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
   const staleMembers = current?.members.filter(m => !eligible.some(f => f.relativePath === m.relativePath && f.sha256 === m.sha256)) ?? [];
   const visible = [...chosen, ...eligible.filter(f => !chosenIds.has(f.id) && query.trim() !== "" && f.relativePath.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 300)];
 
-  function invalidate() { setPlan(null); setRehearsal(null); setConfirmed(false); }
+  function invalidate() { setPlan(null); setRehearsal(null); setConfirmed(false); setSourceConfirmed(false); setClosedConfirmed(false); }
   function report(error: TranslationKey) { setFailed(true); setMessage(error); }
 
   async function load() {
@@ -106,7 +110,7 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
   async function preview() {
     const job = jobs.find(j => String(j.id) === jobId);
     if (!current || !job?.inboxId || !job.inspectionId || installationId == null) return;
-    setBusy(true); setMessage(null); setFailed(false); setPlan(null); setRehearsal(null);
+    setBusy(true); setMessage(null); setFailed(false); setPlan(null); setRehearsal(null); setSourceConfirmed(false); setClosedConfirmed(false);
     try {
       setPlan(await invoke<Plan>("preview_installation_plan", { request: {
         installationId, manifestId: current.id, expectedRevision: current.revision,
@@ -129,6 +133,24 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
     finally { setBusy(false); }
   }
 
+  async function installReviewed() {
+    const job = jobs.find(j => String(j.id) === jobId);
+    if (!current || !job?.inboxId || !job.inspectionId || installationId == null || !plan?.reviewToken || plan.blocked || !rehearsal || !sourceConfirmed || !closedConfirmed) return;
+    setBusy(true); setMessage(null); setFailed(false);
+    try {
+      const result = await invoke<InstallResult>("install_reviewed_mod", { request: {
+        plan: { installationId, manifestId: current.id, expectedRevision: current.revision,
+          inboxId: job.inboxId, inspectionId: job.inspectionId, targetPrefix: prefix.trim(), completeReplacement: complete },
+        reviewToken: plan.reviewToken, confirmedSourceAndDependencies: sourceConfirmed, confirmedGameClosed: closedConfirmed
+      } });
+      setInstalled(result); invalidate(); setInventory(null); setManifests([]); setJobs([]);
+    } catch (error) {
+      invalidate();
+      const code = String(error);
+      report(code.includes("game_running") ? "Game is running — close it before installation" : code.includes("game_status_unknown") ? "Game process status unknown" : code.includes("recovery_required") || code.includes("pending_recovery") ? "Installation stopped — check recovery" : "Installation not completed — review again");
+    } finally { setBusy(false); }
+  }
+
   const savedMatches = !!current && current.name === name.trim() && current.members.length === chosen.length &&
     current.members.every(m => chosen.some(f => f.relativePath === m.relativePath && f.sha256 === m.sha256 && selected[f.id] === m.role));
 
@@ -138,6 +160,7 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
       <p>{t("Choose the installed files belonging to this mod, then associate a prepared archive. Preview only — no Mods files are changed.")}</p>
       <Button disabled={busy} onClick={() => void load()}>{t("Load local update review")}</Button>
       {message && <p role={failed ? "alert" : "status"}>{t(message)}</p>}
+      {installed && <div role="status"><p>{t("Files installed — rescan before the next update")}</p><code>{installed.transactionId}</code></div>}
       {inventory && (
         <>
           <label>{t("Saved file ownership")}
@@ -169,12 +192,12 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
           <label><input type="checkbox" checked={confirmed} disabled={busy} onChange={e => setConfirmed(e.target.checked)} />{t("I reviewed these ownership assignments")}</label>
           <Button disabled={busy || !confirmed || !name.trim() || chosen.length === 0 || staleMembers.length > 0} onClick={() => void save()}>{t("Save file ownership")}</Button>
           <h3>{t("Prepared replacement archive")}</h3>
-          <select aria-label={t("Prepared replacement archive")} value={jobId} disabled={busy} onChange={e => { setJobId(e.target.value); setPlan(null); setRehearsal(null); }}>
+          <select aria-label={t("Prepared replacement archive")} value={jobId} disabled={busy} onChange={e => { setJobId(e.target.value); setPlan(null); setRehearsal(null); setSourceConfirmed(false); setClosedConfirmed(false); }}>
             <option value="">{t("Choose a prepared archive")}</option>
             {jobs.map(j => <option key={j.id} value={j.id}>{j.filename}</option>)}
           </select>
-          <label>{t("Destination subfolder (optional)")}<input value={prefix} disabled={busy} onChange={e => { setPrefix(e.target.value); setPlan(null); setRehearsal(null); }} /></label>
-          <label><input type="checkbox" checked={complete} disabled={busy} onChange={e => { setComplete(e.target.checked); setPlan(null); setRehearsal(null); }} />{t("I verified this archive is a complete replacement for the selected mod")}</label>
+          <label>{t("Destination subfolder (optional)")}<input value={prefix} disabled={busy} onChange={e => { setPrefix(e.target.value); setPlan(null); setRehearsal(null); setSourceConfirmed(false); setClosedConfirmed(false); }} /></label>
+          <label><input type="checkbox" checked={complete} disabled={busy} onChange={e => { setComplete(e.target.checked); setPlan(null); setRehearsal(null); setSourceConfirmed(false); setClosedConfirmed(false); }} />{t("I verified this archive is a complete replacement for the selected mod")}</label>
           <Button variant="primary" disabled={busy || !savedMatches || !jobId} onClick={() => void preview()}>{t("Preview file operations")}</Button>
           {plan && <>
             <h3>{t("Proposed file operations")}</h3>
@@ -188,7 +211,15 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
             {plan.ignoredArchiveEntries.length > 0 && <p>{t("Ignored archive entries")}: {plan.ignoredArchiveEntries.join(", ")}</p>}
             <Button disabled={busy || plan.blocked || !savedMatches} onClick={() => void rehearse()}>{t("Test installation on isolated copies")}</Button>
             {rehearsal && <div role="status"><p>{t("Rehearsal passed — active Mods unchanged")}</p><p>{t("{{count}} files changed in the test copy", { count: rehearsal.changedFiles })}</p>{!rehearsal.sandboxRemoved && <p>{t("Test copies could not be cleaned up")}</p>}</div>}
-            <p>{t("Installation is not enabled in this build.")}</p>
+            {rehearsal && !plan.blocked && (
+              <>
+                <p>{t("Manual installation: compatibility and dependencies are your responsibility. Do not start the game during the operation.")}</p>
+                <label><input type="checkbox" checked={sourceConfirmed} disabled={busy} onChange={e => setSourceConfirmed(e.target.checked)} />{t("I verified the source, version and required dependencies")}</label>
+                <label><input type="checkbox" checked={closedConfirmed} disabled={busy} onChange={e => setClosedConfirmed(e.target.checked)} />{t("The game is closed and will remain closed")}</label>
+                <Button variant="primary" disabled={busy || !savedMatches || !sourceConfirmed || !closedConfirmed || !plan.reviewToken} onClick={() => void installReviewed()}>{t("Install reviewed replacement")}</Button>
+              </>
+            )}
+            {!rehearsal && <p>{t("Test the plan before installing")}</p>}
           </>}
         </>
       )}

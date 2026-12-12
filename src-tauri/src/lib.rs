@@ -12,6 +12,7 @@ mod game_process;
 mod installation_plan;
 mod installation_rehearsal;
 mod library;
+mod live_installation;
 mod mod_install_transaction;
 mod mods_gate;
 mod mutation;
@@ -755,6 +756,33 @@ async fn check_game_process() -> Result<String, String> {
         .map_err(|error| error.to_string())
 }
 
+#[tauri::command]
+async fn install_reviewed_mod(
+    state: State<'_, AppState>,
+    request: live_installation::InstallRequest,
+) -> Result<live_installation::InstallResult, String> {
+    let database = state.database_path.clone();
+    let app = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || live_installation::install(&database, &app, request))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn recover_reviewed_mod(
+    state: State<'_, AppState>,
+    transaction_id: String,
+    confirmed_game_closed: bool,
+) -> Result<(), String> {
+    let database = state.database_path.clone();
+    let app = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        live_installation::recover(&database, &app, &transaction_id, confirmed_game_closed)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
 fn installed_id(
     connection: &rusqlite::Connection,
     installation: &InstallationCandidate,
@@ -876,6 +904,8 @@ pub fn run() {
             inspect_download_batch,
             preview_installation_plan,
             rehearse_installation_plan,
+            install_reviewed_mod,
+            recover_reviewed_mod,
             check_game_process,
             list_pending_mod_install_transactions,
             enqueue_bulk_manual,

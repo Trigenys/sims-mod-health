@@ -710,6 +710,17 @@ function RecoveryPanel() {
   const [gameState, setGameState] = useState<string | null>(null);
   const [recoveryError, setRecoveryError] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [recoveryConfirmed, setRecoveryConfirmed] = useState(false);
+  async function restorePending(id: string) {
+    if (!recoveryConfirmed || gameState !== "not_detected") return;
+    setChecking(true); setRecoveryError(false);
+    try {
+      await invoke("recover_reviewed_mod", { transactionId: id, confirmedGameClosed: true });
+      setRecoveryConfirmed(false);
+      await refreshRecovery();
+    } catch { setRecoveryError(true); }
+    finally { setChecking(false); }
+  }
   async function refreshRecovery() {
     setChecking(true); setRecoveryError(false); setPending(null); setGameState(null);
     try {
@@ -730,9 +741,9 @@ function RecoveryPanel() {
         {gameState && <p>{t(gameState === "running" ? "Game is running — close it before installation" : gameState === "not_detected" ? "Game process not detected — not an exclusive lock" : "Game process status unknown")}</p>}
         {pending?.length === 0 && <p>{t("No pending multifile transactions")}</p>}
         {pending && pending.length > 0 && <ul className="file-list">{pending.map(row => (
-          <li key={row.id}><code>{row.id}</code><span>{t(row.state === "prepared" ? "Prepared transaction" : row.state === "rolling_back" ? "Rolling back" : row.state === "applying" ? "Applying transaction" : "Recovery required")}</span></li>
+          <li key={row.id}><code>{row.id}</code><span>{t(row.state === "prepared" ? "Prepared transaction" : row.state === "rolling_back" ? "Rolling back" : row.state === "applying" ? "Applying transaction" : "Recovery required")}</span><Button disabled={checking || !recoveryConfirmed || gameState !== "not_detected"} onClick={() => void restorePending(row.id)}>{t("Restore original files")}</Button></li>
         ))}</ul>}
-        <p>{t("Recovery execution remains disabled until Windows qualification.")}</p>
+        {pending && pending.length > 0 && <label><input type="checkbox" checked={recoveryConfirmed} disabled={checking} onChange={e => setRecoveryConfirmed(e.target.checked)} />{t("The game is closed and will remain closed")}</label>}
       </Panel>
       <Panel className="recovery-card recovery-card--primary">
         <span className="section-kicker">{t("Recovery").toUpperCase()}</span>
