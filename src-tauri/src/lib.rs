@@ -722,6 +722,16 @@ async fn get_bulk_preparation_inspection(
     .map_err(|error| error.to_string())?
 }
 
+#[tauri::command]
+async fn get_local_library_snapshot(
+    state: State<'_, AppState>,
+) -> Result<library::LibrarySnapshot, String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || library::load(&database))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
 fn installed_id(
     connection: &rusqlite::Connection,
     installation: &InstallationCandidate,
@@ -828,6 +838,7 @@ pub fn run() {
             get_mod_update_transaction,
             get_overview_snapshot,
             get_library_snapshot,
+            get_local_library_snapshot,
             set_library_source_binding,
             save_ownership_manifest,
             list_ownership_manifests,
