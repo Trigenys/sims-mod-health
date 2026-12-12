@@ -5,11 +5,12 @@ import { Panel } from "../../components/ui/Panel";
 import { useI18n, type TranslationKey } from "../../i18n/i18n";
 
 type Offer = { artifactId: string; releaseId: string; modName: string; version: string; filename: string; sourceUrl: string; sha256: string };
-type Snapshot = { installationId: number; patchVersion: string; recommendedMods: number; offers: Offer[] };
+type Snapshot = { installationId: number; patchVersion: string; installedPatch?: string | null; recommendedMods: number; offers: Offer[] };
 type Outcome = { artifactId: string; queued: boolean; error: string | null };
 
 export function RecommendedDownloadPanel({ onQueued }: { onQueued: () => Promise<void> }) {
   const { t } = useI18n();
+  const [targetPatch, setTargetPatch] = useState("");
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
@@ -18,7 +19,7 @@ export function RecommendedDownloadPanel({ onQueued }: { onQueued: () => Promise
 
   async function load() {
     setBusy(true); setError(null); setSnapshot(null); setSelected([]); setOutcomes([]);
-    try { setSnapshot(await invoke<Snapshot>("list_recommended_downloads")); }
+    try { setSnapshot(await invoke<Snapshot>("list_recommended_downloads", { targetPatch: targetPatch.trim() || null })); }
     catch { setError("Recommended downloads unavailable — check registry connection"); }
     finally { setBusy(false); }
   }
@@ -29,6 +30,7 @@ export function RecommendedDownloadPanel({ onQueued }: { onQueued: () => Promise
     try {
       const results = await invoke<Outcome[]>("enqueue_recommended_downloads", { request: {
         installationId: snapshot.installationId, patchVersion: snapshot.patchVersion,
+        targetPatch: targetPatch.trim() || null,
         selections: snapshot.offers.filter(o => selected.includes(o.artifactId)).map(o => ({
           artifactId: o.artifactId, releaseId: o.releaseId, sha256: o.sha256
         }))
@@ -44,10 +46,13 @@ export function RecommendedDownloadPanel({ onQueued }: { onQueued: () => Promise
   return <Panel className="detail-section">
     <h2>{t("Recommended downloads")}</h2>
     <p>{t("Available public release files are not proof of complete replacement. Review the archive contents before installing.")}</p>
+    <label>{t("Target game patch (optional)")}<input value={targetPatch} maxLength={48} placeholder="1.128.90.1030" disabled={busy} onChange={event => { setTargetPatch(event.target.value); setSnapshot(null); setSelected([]); setOutcomes([]); }} /></label>
+    <p>{t("Leave empty to use the installed patch. Future-patch downloads can be prepared but not installed until the game is updated and rescanned.")}</p>
     <Button disabled={busy} onClick={() => void load()}>{t("Find recommended downloads")}</Button>
     {error && <p role="alert">{t(error)}</p>}
     {snapshot && <>
-      <p>{t("Patch {{version}}", { version: snapshot.patchVersion })}</p>
+      <p>{t("Target patch")}: {snapshot.patchVersion}</p>
+      <p>{t("Installed patch")}: {snapshot.installedPatch ?? t("Unknown")}</p>
       <p>{snapshot.recommendedMods} {t("Compatible recommendations")} · {snapshot.offers.length} {t("Download offers")}</p>
       {snapshot.offers.length === 0 && <p>{t("No verified download assets for the detected patch")}</p>}
       <Button disabled={busy || snapshot.offers.length === 0} onClick={() => setSelected(snapshot.offers.slice(0, 500).map(o => o.artifactId))}>{t("Select all offered files")}</Button>

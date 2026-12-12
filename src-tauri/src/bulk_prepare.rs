@@ -31,6 +31,7 @@ pub(crate) struct JobView {
     inbox_id: Option<String>,
     inspection_id: Option<String>,
     error: Option<String>,
+    target_patch: Option<String>,
 }
 
 struct Job {
@@ -342,7 +343,7 @@ pub(crate) fn list(db: &Path) -> Result<Vec<JobView>, String> {
     let c = connection(db)?;
     let mut statement = c
         .prepare(
-            "SELECT id,filename,source_kind,state,attempts,inbox_id,inspection_id,error
+            "SELECT id,filename,source_kind,state,attempts,inbox_id,inspection_id,error,target_patch
          FROM bulk_prepare_jobs ORDER BY id DESC LIMIT 5000",
         )
         .map_err(err)?;
@@ -357,10 +358,40 @@ pub(crate) fn list(db: &Path) -> Result<Vec<JobView>, String> {
                 inbox_id: r.get(5)?,
                 inspection_id: r.get(6)?,
                 error: r.get(7)?,
+                target_patch: r.get(8)?,
             })
         })
         .map_err(err)?;
     rows.collect::<Result<Vec<_>, _>>().map_err(err)
+}
+
+// A scoped download may be prepared before the target game version exists,
+/// but must not be used by the installer until a fresh scan and local
+/// version-file observation agree with that target.
+pub(crate) fn validate_install_scope(c: &Connection, installation_id: i64, inbox_id: &str) -> Result<(), String> {
+    let mut statement = c.prepare(
+        "SELECT target_installation_id,target_patch FROM bulk_prepare_jobs WHERE inbox_id=?1
+         AND (target_installation_id IS NOT NULL OR target_patch IS NOT NULL)"
+    ).map_err(err)?;
+    let scopes = statement.query_map([inbox_id], |r| Ok((r.get::<_, Option<i64>>(0)?, r.get::<_, Option<String>>(1)?)))
+        .map_err(err)?.collect::<Result<Vec<_>, _>>().map_err(err)?;
+    if scopes.is_empty() { return Ok(()); }
+    let (root, stored): (String, Option<String>) = c.query_row(
+        "SELECT game_root,game_version FROM installations WHERE id=?1", [installation_id],
+        |r| Ok((r.get(0)?,r.get(1)?)),
+    ).map_err(err)?;
+    for (id, patch) in scopes {
+        if id != Some(installation_id) || patch.is_none() || patch != stored {
+            return Err("target_patch_not_installed_or_scan_required".into());
+        }
+    }
+    match crate::game::inspect_manual_path(Path::new(&root)) {
+        crate::game::ManualInspection::Available { installation } => match installation.version {
+            crate::game::VersionState::Available { version } if Some(version.normalized) == stored => Ok(()),
+            _ => Err("target_patch_not_installed_or_scan_required".into()),
+        },
+        _ => Err("target_patch_not_installed_or_scan_required".into()),
+    }
 }
 
 pub(crate) fn inspection(

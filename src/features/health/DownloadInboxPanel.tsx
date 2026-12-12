@@ -9,7 +9,7 @@ import { useI18n, type TranslationKey } from "../../i18n/i18n";
 type Candidate = { filename: string; sizeBytes: number; modifiedMs: number };
 type Entry = { id: string; filename: string; sizeBytes: number; sha256: string; integrity: string };
 type PreparedInspection = { members: { relativePath: string }[]; ignored: string[] };
-type QueueJob = { id: number; filename: string; sourceKind: string; state: string; attempts: number; inboxId: string | null; inspectionId: string | null; error: string | null };
+type QueueJob = { id: number; filename: string; sourceKind: string; state: string; attempts: number; inboxId: string | null; inspectionId: string | null; error: string | null; targetPatch?: string | null };
 const stateLabels: Record<string, TranslationKey> = {
   queued: "Queued", running: "Preparing", ready_for_review: "Ready for review — not installed",
   failed: "Preparation failed", paused: "Paused"
@@ -174,6 +174,7 @@ export function DownloadInboxPanel() {
         {jobs.map(job => (
           <li key={job.id}>
             <span>{job.filename}</span>
+            {job.targetPatch && <small>{t("Target patch")}: {job.targetPatch}</small>}
             <span>{t(stateLabels[job.state] ?? "Unknown")}</span>
             {job.error && <code>{job.error}</code>}
             {job.state === "queued" && <Button onClick={() => void changeJob(job.id, "pause")}>{t("Pause")}</Button>}
