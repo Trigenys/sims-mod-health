@@ -51,7 +51,7 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
   const chosen = eligible.filter(f => selected[f.id]);
   const chosenIds = new Set(chosen.map(f => f.id));
   const staleMembers = current?.members.filter(m => !eligible.some(f => f.relativePath === m.relativePath && f.sha256 === m.sha256)) ?? [];
-  const visible = eligible.filter(f => chosenIds.has(f.id) || (query.trim() !== "" && f.relativePath.toLowerCase().includes(query.trim().toLowerCase()))).slice(0, 300);
+  const visible = [...chosen, ...eligible.filter(f => !chosenIds.has(f.id) && query.trim() !== "" && f.relativePath.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 300)];
 
   function invalidate() { setPlan(null); setConfirmed(false); }
   function report(error: TranslationKey) { setFailed(true); setMessage(error); }
@@ -72,7 +72,7 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
       setManifestId(null); setSelected({}); setName(item.canonicalName); setJobId(""); setComplete(false);
       // Suggest matching paths, but never silently claim ownership.
       setQuery("");
-    } catch { report("Could not load update review — scan the library again"); }
+    } catch { setInventory(null); setManifests([]); setJobs([]); report("Could not load update review — scan the library again"); }
     finally { setBusy(false); }
   }
 
@@ -81,7 +81,7 @@ export function UpdateReviewPanel({ item }: { item: LibraryItem }) {
     const m = manifests.find(entry => String(entry.id) === value);
     setManifestId(m?.id ?? null);
     setName(m?.name ?? item.canonicalName);
-    setSelected(Object.fromEntries(eligible.flatMap(f => {
+    setSelected(Object.fromEntries(eligible.flatMap((f): [number, Role][] => {
       const member = m?.members.find(entry => entry.relativePath === f.relativePath && entry.sha256 === f.sha256);
       return member ? [[f.id, member.role]] : [];
     })));

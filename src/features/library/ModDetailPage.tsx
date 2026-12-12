@@ -5,6 +5,7 @@ import { Panel } from "../../components/ui/Panel";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import type { LibraryItem } from "./library.fixture";
 import { SourceBindingPanel } from "./SourceBindingPanel";
+import { UpdateReviewPanel } from "./UpdateReviewPanel";
 import { useI18n } from "../../i18n/i18n";
 import { localizeLibraryGeneratedCopy } from "./library.i18n";
 
@@ -68,7 +69,7 @@ export function ModDetailPage({ item, onBack }: ModDetailPageProps) {
       </section>
 
       <div className="detail-actions">
-        {(item.recommendedVersion || (!item.liveInventory && item.latestVersion && item.latestVersion !== item.installedVersion)) && (
+        {((item.liveInventory && item.sourceBindingFiles?.length) || item.recommendedVersion || (!item.liveInventory && item.latestVersion && item.latestVersion !== item.installedVersion)) && (
           <Button variant="primary" onClick={() => setReviewOpen(value => !value)}>{t("Review update")}</Button>
         )}
         {!item.liveInventory && item.source !== "Local only" && <Button>{item.enabled ? t("Disable") : t("Enable")}</Button>}
@@ -86,6 +87,7 @@ export function ModDetailPage({ item, onBack }: ModDetailPageProps) {
           {reviewOpen && <p role="status">{t("Installation requires verified files and dependencies. No files have been changed.")}</p>}
         </Panel>
       )}
+      {item.liveInventory && reviewOpen && <UpdateReviewPanel key={item.id} item={item} />}
       <section className="detail-layout">
         <div className="detail-main">
           <Panel className="detail-section">
