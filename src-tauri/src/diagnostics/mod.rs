@@ -15,6 +15,7 @@ use crate::{
     dbpf::{self, ResourceKey},
     fingerprint,
     registry::{
+        configured_registry_url,
         ArtifactResolution, RegistryArtifactProbe, RegistryClient, RegistryFingerprintProbe,
         RegistryIdentityHints,
     },
@@ -26,6 +27,7 @@ const MAX_REPORT_BYTES: u64 = 4 * 1024 * 1024;
 const MAX_REPORTS: usize = 20;
 const MAX_OBSERVATIONS: usize = 128;
 const MAX_CONTEXT_BYTES: usize = 260;
+#[cfg(test)]
 const DEFAULT_REGISTRY_URL: &str = "http://127.0.0.1:8000";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -406,28 +408,6 @@ fn latest_installation(
         .optional()
 }
 
-fn configured_registry_url(connection: &Connection) -> String {
-    if let Ok(value) = std::env::var("SIMS_MOD_HEALTH_REGISTRY_URL") {
-        if !value.trim().is_empty() {
-            return value;
-        }
-    }
-
-    let preference = connection
-        .query_row(
-            "SELECT value_json FROM preferences WHERE key = 'registry.base_url'",
-            [],
-            |row| row.get::<_, String>(0),
-        )
-        .optional()
-        .ok()
-        .flatten();
-
-    preference
-        .and_then(|value| serde_json::from_str::<String>(&value).ok())
-        .filter(|value| !value.trim().is_empty())
-        .unwrap_or_else(|| DEFAULT_REGISTRY_URL.to_string())
-}
 
 fn discover_reports(root: &Path) -> Result<Vec<ReportFile>, DiagnosticError> {
     let mut files = Vec::new();

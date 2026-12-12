@@ -489,6 +489,40 @@ async fn remove_ownership_manifest(
     .map_err(|error| error.to_string())?
 }
 
+#[tauri::command]
+async fn get_registry_configuration(
+    state: State<'_, AppState>,
+) -> Result<registry::RegistryConfiguration, String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let connection = storage::open(&database).map_err(|error| error.to_string())?;
+        Ok(registry::configuration(&connection))
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn set_registry_configuration(
+    state: State<'_, AppState>,
+    base_url: String,
+) -> Result<registry::RegistryConfiguration, String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let connection = storage::open(&database).map_err(|error| error.to_string())?;
+        registry::save_configuration(&connection, &base_url)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn check_registry_connection(state: State<'_, AppState>) -> Result<(), String> {
+    let config = get_registry_configuration(state).await?;
+    let client = registry::RegistryClient::new(config.base_url).map_err(|error| error.to_string())?;
+    client.check_ready().await.map_err(|error| error.to_string())
+}
+
 fn installed_id(
     connection: &rusqlite::Connection,
     installation: &InstallationCandidate,
@@ -597,6 +631,9 @@ pub fn run() {
             save_ownership_manifest,
             list_ownership_manifests,
             remove_ownership_manifest,
+            get_registry_configuration,
+            set_registry_configuration,
+            check_registry_connection,
             list_exact_duplicates,
             analyze_local_conflicts
         ])
