@@ -3,6 +3,7 @@ mod dbpf;
 mod delta;
 mod diagnostics;
 mod discovery;
+mod download_inbox;
 mod fingerprint;
 mod game;
 mod library;
@@ -523,6 +524,42 @@ async fn check_registry_connection(state: State<'_, AppState>) -> Result<(), Str
     client.check_ready().await.map_err(|error| error.to_string())
 }
 
+#[tauri::command]
+async fn list_download_inbox(
+    state: State<'_, AppState>,
+) -> Result<download_inbox::InboxSnapshot, String> {
+    let root = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || download_inbox::list(&root))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn import_download_inbox(
+    state: State<'_, AppState>,
+    filename: String,
+    size_bytes: u64,
+    modified_ms: u64,
+) -> Result<download_inbox::InboxEntry, String> {
+    let root = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        download_inbox::import(&root, filename, size_bytes, modified_ms)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn fetch_download_inbox(
+    state: State<'_, AppState>,
+    filename: String,
+    url: String,
+    expected_sha256: Option<String>,
+) -> Result<download_inbox::InboxEntry, String> {
+    let root = state.app_data_dir.clone();
+    download_inbox::download(&root, filename, url, expected_sha256).await
+}
+
 fn installed_id(
     connection: &rusqlite::Connection,
     installation: &InstallationCandidate,
@@ -634,6 +671,9 @@ pub fn run() {
             get_registry_configuration,
             set_registry_configuration,
             check_registry_connection,
+            list_download_inbox,
+            import_download_inbox,
+            fetch_download_inbox,
             list_exact_duplicates,
             analyze_local_conflicts
         ])

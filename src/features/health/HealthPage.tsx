@@ -35,6 +35,7 @@ import {
   localizeOverviewDetail
 } from "../overview/overview.i18n";
 import { useI18n } from "../../i18n/i18n";
+import { DownloadInboxPanel } from "./DownloadInboxPanel";
 
 export type HealthTab =
   | "all"
@@ -295,6 +296,7 @@ export function HealthPage({
         <RecoveryPanel />
       ) : (
         <>
+          {tab === "updates" && updateScope !== "game" && <DownloadInboxPanel />}
           {tab === "updates" && (
             <div className="health-update-toolbar">
               <div className="health-update-scopes" aria-label={t("Update types")}>
