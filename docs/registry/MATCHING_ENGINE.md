@@ -72,3 +72,20 @@ release ID and enabled state, retains every local path, and leaves uncertain
 matches and different releases separate. A group is not an authoritative
 complete ownership manifest and cannot authorize deletion or installation.
 Registry transport or API failures leave the local inventory available.
+
+
+## User-confirmed source links (#124)
+
+Local schema v10 stores a user-confirmed HTTPS creator-page URL keyed by
+installation and scanned SHA-256, independent of file name and registry.
+Only an indexed package/script with a unique matching SHA-256 can be bound.
+The write transaction checks the file ID, installation and expected fingerprint
+again; a stale selection is rejected. Identical bytes share the association.
+The link survives rename, rescan, and restart if the same bytes are observed.
+A changed hash does not inherit the link automatically. The link is editable
+and removable in the detail view. No request is sent to the creator site and
+no file is modified. Queries, fragments, credentials and non-HTTPS URLs are
+rejected; the URL itself is not proof of authenticity or download permission.
+Future transactional installer must propagate the confirmed association to
+verified replacement members after successful installation, not merely by name.
+Existing local source links do not grant compatibility or ownership authority.
