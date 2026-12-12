@@ -1,4 +1,5 @@
 mod archive_engine;
+mod bulk_prepare;
 mod conflicts;
 mod dbpf;
 mod delta;
@@ -630,6 +631,47 @@ async fn list_pending_mod_install_transactions(
         .map_err(|error| error.to_string())?
 }
 
+#[tauri::command]
+async fn enqueue_bulk_manual(state: State<'_, AppState>, requests: Vec<bulk_prepare::ManualRequest>) -> Result<(), String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || bulk_prepare::enqueue_manual(&database, requests))
+        .await.map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn enqueue_bulk_github(state: State<'_, AppState>, filename: String, url: String, sha256: String) -> Result<(), String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || bulk_prepare::enqueue_github(&database, filename, url, sha256))
+        .await.map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn enqueue_bulk_staged(state: State<'_, AppState>, inbox_ids: Vec<String>) -> Result<(), String> {
+    let database = state.database_path.clone();
+    let app = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || work_pool::local(|| bulk_prepare::enqueue_staged(&database, &app, inbox_ids)))
+        .await.map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn run_bulk_preparation(state: State<'_, AppState>) -> Result<(), String> {
+    bulk_prepare::run(state.database_path.clone(), state.app_data_dir.clone()).await
+}
+
+#[tauri::command]
+async fn list_bulk_preparation(state: State<'_, AppState>) -> Result<Vec<bulk_prepare::JobView>, String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || bulk_prepare::list(&database))
+        .await.map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn change_bulk_preparation(state: State<'_, AppState>, job_id: i64, action: String) -> Result<(), String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || bulk_prepare::change_state(&database, job_id, &action))
+        .await.map_err(|error| error.to_string())?
+}
+
 fn installed_id(
     connection: &rusqlite::Connection,
     installation: &InstallationCandidate,
@@ -702,6 +744,7 @@ pub fn run() {
             storage::initialize(&database_path)?;
             mutation::recover_interrupted_transactions(&database_path)?;
             mod_install_transaction::mark_interrupted(&database_path)?;
+            bulk_prepare::recover(&database_path)?;
 
             app.manage(AppState {
                 app_data_dir,
@@ -749,6 +792,12 @@ pub fn run() {
             inspect_download_batch,
             preview_installation_plan,
             list_pending_mod_install_transactions,
+            enqueue_bulk_manual,
+            enqueue_bulk_github,
+            enqueue_bulk_staged,
+            run_bulk_preparation,
+            list_bulk_preparation,
+            change_bulk_preparation,
             list_exact_duplicates,
             analyze_local_conflicts
         ])

@@ -7,7 +7,7 @@ use std::{
 
 use rusqlite::Connection;
 
-pub(crate) const LATEST_SCHEMA_VERSION: u32 = 12;
+pub(crate) const LATEST_SCHEMA_VERSION: u32 = 13;
 
 struct Migration {
     version: u32,
@@ -62,6 +62,10 @@ const MIGRATIONS: &[Migration] = &[
     Migration {
         version: 12,
         sql: include_str!("../../migrations/0012_mod_install_journal.sql"),
+    },
+    Migration {
+        version: 13,
+        sql: include_str!("../../migrations/0013_bulk_prepare_jobs.sql"),
     },
 ];
 
@@ -238,6 +242,7 @@ mod tests {
         );
 
         let expected = BTreeSet::from([
+            "bulk_prepare_jobs".to_string(),
             "conflict_observations".to_string(),
             "diagnostics".to_string(),
             "fingerprints".to_string(),

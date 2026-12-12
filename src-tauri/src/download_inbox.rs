@@ -46,7 +46,7 @@ fn io_error(error: std::io::Error) -> String {
     format!("inbox_io: {error}")
 }
 
-fn valid_name(name: &str) -> bool {
+pub(crate) fn valid_name(name: &str) -> bool {
     if name.is_empty()
         || name.len() > 240
         || name.ends_with(['.', ' '])

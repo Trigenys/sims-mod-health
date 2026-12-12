@@ -68,7 +68,7 @@ pub(crate) fn enqueue_manual(db: &Path, requests: Vec<ManualRequest>) -> Result<
     let mut c = connection(db)?;
     let tx = c.transaction_with_behavior(TransactionBehavior::Immediate).map_err(err)?;
     for r in requests {
-        if !download_inbox::valid_name(&r.filename) || r.size_bytes == 0 || r.size_bytes > 256 * 1024 * 1024 {
+        if !download_inbox::valid_name(&r.filename) || r.size_bytes == 0 || r.size_bytes > 256 * 1024 * 1024 || r.modified_ms > i64::MAX as u64 {
             return Err("bulk_invalid_candidate".into());
         }
         let source_key = key(&["manual", &r.filename, &r.size_bytes.to_string(), &r.modified_ms.to_string()]);
@@ -76,7 +76,7 @@ pub(crate) fn enqueue_manual(db: &Path, requests: Vec<ManualRequest>) -> Result<
             "INSERT INTO bulk_prepare_jobs (source_key, source_kind, filename, size_bytes, modified_ms, state, updated_at)
              VALUES (?1,'manual',?2,?3,?4,'queued',strftime('%Y-%m-%dT%H:%M:%fZ','now'))
              ON CONFLICT(source_key) DO NOTHING",
-            params![source_key, r.filename, r.size_bytes, r.modified_ms],
+            params![source_key, r.filename, r.size_bytes as i64, r.modified_ms as i64],
         ).map_err(err)?;
     }
     tx.commit().map_err(err)
@@ -118,6 +118,7 @@ pub(crate) fn enqueue_staged(db: &Path, app: &Path, ids: Vec<String>) -> Result<
     let mut c = connection(db)?;
     let tx = c.transaction_with_behavior(TransactionBehavior::Immediate).map_err(err)?;
     for entry in entries {
+        if tx.query_row("SELECT EXISTS(SELECT 1 FROM bulk_prepare_jobs WHERE inbox_id=?1)", [&entry.id], |r| r.get::<_,bool>(0)).map_err(err)? { continue; }
         tx.execute(
             "INSERT INTO bulk_prepare_jobs (source_key,source_kind,filename,inbox_id,state,updated_at)
              VALUES (?1,'staged',?2,?3,'queued',strftime('%Y-%m-%dT%H:%M:%fZ','now'))
@@ -134,8 +135,8 @@ fn claim(db: &Path) -> Result<Option<Job>, String> {
     let job = tx.query_row(
         "SELECT id,filename,source_kind,size_bytes,modified_ms,source_url,expected_sha256,inbox_id
          FROM bulk_prepare_jobs WHERE state='queued' ORDER BY id LIMIT 1", [],
-        |r| Ok(Job { id:r.get(0)?, filename:r.get(1)?, source_kind:r.get(2)?, size_bytes:r.get(3)?,
-            modified_ms:r.get(4)?, source_url:r.get(5)?, expected_sha256:r.get(6)?, inbox_id:r.get(7)? }),
+        |r| Ok(Job { id:r.get(0)?, filename:r.get(1)?, source_kind:r.get(2)?, size_bytes:r.get::<_,Option<i64>>(3)?.map(|n| n as u64),
+            modified_ms:r.get::<_,Option<i64>>(4)?.map(|n| n as u64), source_url:r.get(5)?, expected_sha256:r.get(6)?, inbox_id:r.get(7)? }),
     ).optional().map_err(err)?;
     if let Some(job) = &job {
         tx.execute("UPDATE bulk_prepare_jobs SET state='running',attempts=attempts+1,error=NULL,
