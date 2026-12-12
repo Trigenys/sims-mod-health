@@ -452,3 +452,34 @@ mod tests {
         ));
     }
 }
+
+
+#[cfg(test)]
+mod probe_contract_tests {
+    use super::*;
+
+    #[test]
+    fn registry_probe_serializes_strict_snake_case_contract() {
+        let probe = RegistryArtifactProbe {
+            client_ref: "1".into(),
+            artifact_kind: Some("package".into()),
+            filename: Some("mod.package".into()),
+            size_bytes: Some(12),
+            identity_hints: Some(RegistryIdentityHints {
+                creator: Some("Creator".into()),
+                mod_name: None,
+                version: None,
+            }),
+            fingerprints: vec![RegistryFingerprintProbe {
+                kind: "sha256".into(),
+                value: "abc".into(),
+                algorithm_version: "sha256-v1".into(),
+            }],
+        };
+        let json = serde_json::to_value(probe).unwrap();
+        assert_eq!(json["client_ref"], "1");
+        assert_eq!(json["identity_hints"]["creator"], "Creator");
+        assert_eq!(json["fingerprints"][0]["algorithm_version"], "sha256-v1");
+        assert!(json.get("clientRef").is_none());
+    }
+}
