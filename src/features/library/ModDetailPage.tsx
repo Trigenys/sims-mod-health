@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Topbar } from "../../components/layout/Topbar";
 import { Button } from "../../components/ui/Button";
 import { Panel } from "../../components/ui/Panel";
@@ -20,6 +21,8 @@ const evidenceLabel = {
 
 export function ModDetailPage({ item, onBack }: ModDetailPageProps) {
   const { t, tx } = useI18n();
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const health = item.health;
   const identityLabel =
     item.confidence === "exact"
       ? t("Exact fingerprint")
@@ -65,13 +68,24 @@ export function ModDetailPage({ item, onBack }: ModDetailPageProps) {
       </section>
 
       <div className="detail-actions">
-        {item.latestVersion && item.latestVersion !== item.installedVersion && (
-          <Button variant="primary">{t("Review update")}</Button>
+        {(item.recommendedVersion || (!item.liveInventory && item.latestVersion && item.latestVersion !== item.installedVersion)) && (
+          <Button variant="primary" onClick={() => setReviewOpen(value => !value)}>{t("Review update")}</Button>
         )}
-        {item.source !== "Local only" && <Button>{item.enabled ? t("Disable") : t("Enable")}</Button>}
-        {item.source !== "Local only" && <Button>{t("Creator page")}</Button>}
+        {!item.liveInventory && item.source !== "Local only" && <Button>{item.enabled ? t("Disable") : t("Enable")}</Button>}
+        {!item.liveInventory && item.source !== "Local only" && <Button>{t("Creator page")}</Button>}
       </div>
 
+      {item.liveInventory && (
+        <Panel className="detail-section">
+          <h2>{t("Installed patch compatibility")}</h2>
+          <p>{health ? tx(health.disputed ? "Unknown" : health.compatibility_state === "compatible" ? "Compatible" : health.compatibility_state === "broken" || health.compatibility_state === "abandoned" ? "Broken" : health.compatibility_state === "potential_conflict" ? "Potential conflict" : "Unknown") : t("Unknown")}</p>
+          <Fact label={t("Recommended version")} value={item.recommendedVersion ?? t("Unknown")} />
+          {health?.disputed && <p>{t("Compatibility evidence is disputed")}</p>}
+          {item.mixedReleases && <p role="status">{t("Multiple installed releases require review")}</p>}
+          {health?.update.available && !item.recommendedVersion && <p>{t("No confirmed compatible replacement")}</p>}
+          {reviewOpen && <p role="status">{t("Installation requires verified files and dependencies. No files have been changed.")}</p>}
+        </Panel>
+      )}
       <section className="detail-layout">
         <div className="detail-main">
           <Panel className="detail-section">
@@ -131,7 +145,7 @@ export function ModDetailPage({ item, onBack }: ModDetailPageProps) {
             <span className="section-kicker">{t("Required mods")}</span>
             <h2>
               {item.dependencies.length === 0
-                ? t("No extra mods required")
+                ? item.liveInventory ? t("Dependencies not checked") : t("No extra mods required")
                 : t("{{count}} required mods", { count: item.dependencies.length })}
             </h2>
             {item.dependencies.length > 0 && (

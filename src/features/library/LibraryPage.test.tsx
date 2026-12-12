@@ -103,3 +103,57 @@ describe("canonical library grouping", () => {
     expect(result.flatMap(item => item.localFiles)).toHaveLength(5);
   });
 });
+
+
+describe("live library health", () => {
+  const identity = {
+    artifact_id: "artifact-a", mod_id: "mod-a", release_id: "release-a",
+    confidence: "exact", deterministic: true, release_version: "1.0"
+  };
+  const health = {
+    release_id: "release-a", mod_id: "mod-a", state: "update_available",
+    compatibility_state: "compatible", disputed: false, reason: "exact_patch_evidence",
+    update: {
+      available: true, target_version: "2.0", target_compatibility_state: "compatible",
+      target_disputed: false, latest_version: "3.0", recommended_release_id: "release-b",
+      recommended_version: "2.0", recommended_action: "upgrade"
+    }
+  };
+  const file: LocalLibraryItem = {
+    id: 1, relativePath: "a.package", fileKind: "package", enabled: true,
+    parseStatus: "parsed", sizeBytes: 12, embeddedVersion: null, creatorHint: null,
+    identityStatus: "exact", identity, health
+  };
+  const group = (items: LocalLibraryItem[]) => groupLibraryItems({
+    hasInstallation: true, gameVersion: "1.119.0", modsRoot: "Mods",
+    indexedCount: items.length, items
+  });
+
+  it("distinguishes newest published and recommended compatible versions", () => {
+    const [item] = group([file]);
+    expect(item.installedVersion).toBe("1.0");
+    expect(item.latestVersion).toBe("3.0");
+    expect(item.recommendedVersion).toBe("2.0");
+    expect(item.status).toBe("Update available");
+  });
+
+  it("does not promote a probable identity or mismatched health", () => {
+    expect(group([{ ...file, identityStatus: "probable" }])[0].health).toBeNull();
+    expect(group([{ ...file, health: { ...health, mod_id: "other" } }])[0].status).toBe("Unknown");
+  });
+
+  it("does not advertise unverified newer releases as compatible updates", () => {
+    const [item] = group([{ ...file, health: {
+      ...health, update: { ...health.update, recommended_release_id: null,
+        recommended_version: null, recommended_action: null }
+    }}]);
+    expect(item.status).toBe("Compatible");
+    expect(item.recommendedVersion).toBeNull();
+  });
+
+  it("preserves confirmed incompatibility even with a replacement recommendation", () => {
+    const [item] = group([{ ...file, health: { ...health, compatibility_state: "broken" } }]);
+    expect(item.status).toBe("Broken");
+    expect(item.recommendedVersion).toBe("2.0");
+  });
+});
