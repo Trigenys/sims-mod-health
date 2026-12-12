@@ -9,6 +9,7 @@ mod fingerprint;
 mod game;
 mod installation_plan;
 mod library;
+mod mod_install_transaction;
 mod mutation;
 mod overview;
 mod ownership;
@@ -618,6 +619,16 @@ async fn preview_installation_plan(
     .map_err(|error| error.to_string())?
 }
 
+#[tauri::command]
+async fn list_pending_mod_install_transactions(
+    state: State<'_, AppState>,
+) -> Result<Vec<mod_install_transaction::PendingTransaction>, String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || mod_install_transaction::pending(&database))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
 fn installed_id(
     connection: &rusqlite::Connection,
     installation: &InstallationCandidate,
@@ -689,6 +700,7 @@ pub fn run() {
             let database_path = app_data_dir.join("sims-mod-health.sqlite3");
             storage::initialize(&database_path)?;
             mutation::recover_interrupted_transactions(&database_path)?;
+            mod_install_transaction::mark_interrupted(&database_path)?;
 
             app.manage(AppState {
                 app_data_dir,
@@ -735,6 +747,7 @@ pub fn run() {
             import_download_batch,
             inspect_download_batch,
             preview_installation_plan,
+            list_pending_mod_install_transactions,
             list_exact_duplicates,
             analyze_local_conflicts
         ])

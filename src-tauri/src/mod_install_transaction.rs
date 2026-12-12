@@ -114,7 +114,7 @@ fn copy_verified(source: &Path, destination: &Path, expected: &str) -> Result<()
     let mut input = File::open(source).map_err(err)?;
     let mut output = OpenOptions::new().write(true).create_new(true)
         .open(destination).map_err(err)?;
-    let copied = std::io::copy(&mut input.by_ref().take(MAX_FILE_BYTES + 1), &mut output).map_err(err)?;
+    let copied = std::io::copy(&mut Read::by_ref(&mut input).take(MAX_FILE_BYTES + 1), &mut output).map_err(err)?;
     if copied > MAX_FILE_BYTES {
         return Err("transaction_size_limit".into());
     }
@@ -411,4 +411,135 @@ pub(crate) fn pending(db: &Path) -> Result<Vec<PendingTransaction>, String> {
         id: r.get(0)?, installation_id: r.get(1)?, state: r.get(2)?,
     })).map_err(err)?;
     rows.collect::<Result<Vec<_>, _>>().map_err(err)
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tempfile::TempDir;
+
+    struct Fixture {
+        _temp: TempDir,
+        app: PathBuf,
+        db: PathBuf,
+        mods: PathBuf,
+        id: String,
+    }
+
+    fn digest(bytes: &[u8]) -> String {
+        use sha2::{Digest, Sha256};
+        format!("{:x}", Sha256::digest(bytes))
+    }
+
+    fn fixture() -> Fixture {
+        let temp = TempDir::new().unwrap();
+        let app = temp.path().join("app");
+        let mods = temp.path().join("Mods");
+        fs::create_dir(&app).unwrap();
+        fs::create_dir(&mods).unwrap();
+        let db = app.join("db.sqlite");
+        let connection = journal(&db).unwrap();
+        connection.execute(
+            "INSERT INTO installations (id, game_root, mods_root, platform, discovered_at, last_seen_at)
+             VALUES (1, 'game', ?1, 'windows', 'now', 'now')",
+            [mods.to_str().unwrap()],
+        ).unwrap();
+        drop(connection);
+        fs::write(mods.join("core.package"), b"old core").unwrap();
+        fs::write(mods.join("obsolete.package"), b"old module").unwrap();
+        fs::write(mods.join("unrelated.package"), b"do not touch").unwrap();
+        let core = app.join("core.incoming");
+        let extra = app.join("extra.incoming");
+        fs::write(&core, b"new core").unwrap();
+        fs::write(&extra, b"new extra").unwrap();
+        let id = prepare(&db, &app, 1, &[
+            Change { relative_path: "core.package".into(), old_sha256: Some(digest(b"old core")),
+                new_sha256: Some(digest(b"new core")), staged: Some(core) },
+            Change { relative_path: "obsolete.package".into(), old_sha256: Some(digest(b"old module")),
+                new_sha256: None, staged: None },
+            Change { relative_path: "extra.package".into(), old_sha256: None,
+                new_sha256: Some(digest(b"new extra")), staged: Some(extra) },
+        ]).unwrap();
+        Fixture { _temp: temp, app, db, mods, id }
+    }
+
+    fn original(f: &Fixture) {
+        assert_eq!(fs::read(f.mods.join("core.package")).unwrap(), b"old core");
+        assert_eq!(fs::read(f.mods.join("obsolete.package")).unwrap(), b"old module");
+        assert!(!f.mods.join("extra.package").exists());
+        assert_eq!(fs::read(f.mods.join("unrelated.package")).unwrap(), b"do not touch");
+    }
+
+    #[test]
+    fn commits_multifile_change_and_preserves_unrelated_content() {
+        let f = fixture();
+        original(&f);
+        apply(&f.db, &f.app, &f.id, |_, _| Ok(())).unwrap();
+        assert_eq!(fs::read(f.mods.join("core.package")).unwrap(), b"new core");
+        assert!(!f.mods.join("obsolete.package").exists());
+        assert_eq!(fs::read(f.mods.join("extra.package")).unwrap(), b"new extra");
+        assert_eq!(fs::read(f.mods.join("unrelated.package")).unwrap(), b"do not touch");
+        assert!(pending(&f.db).unwrap().is_empty());
+    }
+
+    #[test]
+    fn injected_failure_at_every_durable_boundary_restores_originals() {
+        for phase in ["intent", "disk_changed", "applied"] {
+            for ordinal in 0..3 {
+                let f = fixture();
+                let error = apply(&f.db, &f.app, &f.id, |point, index| {
+                    if point == phase && index == ordinal { Err("injected".into()) } else { Ok(()) }
+                }).unwrap_err();
+                assert!(error.starts_with("transaction_rolled_back"));
+                original(&f);
+                rollback(&f.db, &f.app, &f.id).unwrap();
+                assert!(pending(&f.db).unwrap().is_empty());
+            }
+        }
+    }
+
+    #[test]
+    fn restart_reconciles_intent_without_applied_marker() {
+        let f = fixture();
+        let connection = journal(&f.db).unwrap();
+        let (root, backup, _) = load_roots(&connection, &f.app, &f.id).unwrap();
+        let steps = steps(&connection, &f.id).unwrap();
+        state(&connection, &f.id, "applying").unwrap();
+        step_state(&connection, &f.id, 0, "intent").unwrap();
+        install_one(&root, &backup, &f.id, &steps[0]).unwrap();
+        drop(connection);
+        mark_interrupted(&f.db).unwrap();
+        assert_eq!(pending(&f.db).unwrap()[0].state, "recovery_required");
+        rollback(&f.db, &f.app, &f.id).unwrap();
+        original(&f);
+    }
+
+    #[test]
+    fn recovery_refuses_external_edits_and_preserves_backup() {
+        let f = fixture();
+        let connection = journal(&f.db).unwrap();
+        let (root, backup, _) = load_roots(&connection, &f.app, &f.id).unwrap();
+        let steps = steps(&connection, &f.id).unwrap();
+        state(&connection, &f.id, "applying").unwrap();
+        step_state(&connection, &f.id, 0, "intent").unwrap();
+        install_one(&root, &backup, &f.id, &steps[0]).unwrap();
+        drop(connection);
+        fs::write(f.mods.join("core.package"), b"user modification").unwrap();
+        assert!(rollback(&f.db, &f.app, &f.id).is_err());
+        assert_eq!(pending(&f.db).unwrap()[0].state, "recovery_required");
+        assert_eq!(fs::read(f.mods.join("core.package")).unwrap(), b"user modification");
+        assert_eq!(fs::read(backup_path(&backup, 0)).unwrap(), b"old core");
+        assert_eq!(fs::read(f.mods.join("obsolete.package")).unwrap(), b"old module");
+    }
+
+    #[test]
+    fn preflight_refuses_changed_target_before_any_mutation() {
+        let f = fixture();
+        fs::write(f.mods.join("obsolete.package"), b"external edit").unwrap();
+        assert!(apply(&f.db, &f.app, &f.id, |_, _| Ok(())).is_err());
+        assert_eq!(fs::read(f.mods.join("core.package")).unwrap(), b"old core");
+        assert!(!f.mods.join("extra.package").exists());
+        assert_eq!(fs::read(f.mods.join("obsolete.package")).unwrap(), b"external edit");
+    }
 }
