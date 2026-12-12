@@ -213,6 +213,7 @@ pub(crate) async fn apply_update(
     app_data_dir: &Path,
     request: ApplyUpdateRequest,
 ) -> Result<UpdateTransactionView, MutationError> {
+    let _gate = crate::mods_gate::acquire(database_path).map_err(MutationError::InvalidTarget)?;
     let prepared = prepare_transaction(database_path, app_data_dir, &request)?;
 
     if let Err(error) = download_and_stage(database_path, &prepared, &request).await {
@@ -246,6 +247,7 @@ pub(crate) fn rollback_update(
     app_data_dir: &Path,
     transaction_id: i64,
 ) -> Result<UpdateTransactionView, MutationError> {
+    let _gate = crate::mods_gate::acquire(database_path).map_err(MutationError::InvalidTarget)?;
     let stored = load_stored_transaction(database_path, transaction_id)?;
     let restore_root = app_data_dir.join("restore-points");
     ensure_existing_directory_within(&restore_root, &stored.backup_root)?;

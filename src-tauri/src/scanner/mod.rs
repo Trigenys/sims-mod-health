@@ -194,6 +194,7 @@ pub(crate) fn scan_path<F>(
 where
     F: FnMut(&ScanProgress),
 {
+    let _gate = crate::mods_gate::acquire(database_path).map_err(|_| ScanError::AlreadyRunning)?;
     let _running = control.begin()?;
 
     let installation = match game::inspect_manual_path(selected_path) {

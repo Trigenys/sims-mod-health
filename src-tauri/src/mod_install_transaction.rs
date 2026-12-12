@@ -194,6 +194,7 @@ pub(crate) fn prepare(
     if changes.is_empty() || changes.len() > MAX_STEPS {
         return Err("transaction_step_limit".into());
     }
+    let _gate = crate::mods_gate::acquire(db)?;
     let mut connection = journal(db)?;
     let stored: String = connection.query_row(
         "SELECT mods_root FROM installations WHERE id = ?1", [installation_id], |r| r.get(0),
@@ -288,6 +289,7 @@ pub(crate) fn apply(
     id: &str,
     mut checkpoint: impl FnMut(&str, i64) -> Result<(), String>,
 ) -> Result<(), String> {
+    let _gate = crate::mods_gate::acquire(db)?;
     let connection = journal(db)?;
     let (root, backup, status) = load_roots(&connection, app_data, id)?;
     if status != "prepared" { return Err("transaction_not_prepared".into()); }
@@ -314,7 +316,7 @@ pub(crate) fn apply(
     if let Err(cause) = result {
         // If a real process crash prevents this handler, startup marks it
         // recovery_required; the same reconciliation logic can be retried.
-        if rollback(db, app_data, id).is_err() {
+        if rollback_inner(db, app_data, id).is_err() {
             let _ = state(&connection, id, "recovery_required");
             return Err(format!("transaction_recovery_required: {cause}"));
         }
@@ -324,6 +326,11 @@ pub(crate) fn apply(
 }
 
 pub(crate) fn rollback(db: &Path, app_data: &Path, id: &str) -> Result<(), String> {
+    let _gate = crate::mods_gate::acquire(db)?;
+    rollback_inner(db, app_data, id)
+}
+
+fn rollback_inner(db: &Path, app_data: &Path, id: &str) -> Result<(), String> {
     let connection = journal(db)?;
     let (root, backup, status) = load_roots(&connection, app_data, id)?;
     if status == "rolled_back" { return Ok(()); }

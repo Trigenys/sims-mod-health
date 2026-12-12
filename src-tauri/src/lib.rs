@@ -10,6 +10,7 @@ mod game;
 mod installation_plan;
 mod library;
 mod mod_install_transaction;
+mod mods_gate;
 mod mutation;
 mod overview;
 mod ownership;
