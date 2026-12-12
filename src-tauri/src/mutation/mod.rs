@@ -16,9 +16,8 @@ use serde::{Deserialize, Serialize};
 use crate::{
     fingerprint,
     registry::{
-        configured_registry_url,
-        ArtifactResolution, RegistryArtifactProbe, RegistryClient, RegistryFingerprintProbe,
-        RelationshipResponse,
+        configured_registry_url, ArtifactResolution, RegistryArtifactProbe, RegistryClient,
+        RegistryFingerprintProbe, RelationshipResponse,
     },
     storage::{self, StorageError},
 };
@@ -1306,7 +1305,6 @@ fn operation_key() -> String {
         .as_nanos();
     format!("{}-{nanos}", process::id())
 }
-
 
 fn observed_sha(
     database_path: &Path,
