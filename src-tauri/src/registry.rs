@@ -86,6 +86,24 @@ pub(crate) struct HealthAssessment {
     pub(crate) update: UpdateAssessment,
 }
 
+#[derive(Debug, Clone, Deserialize)]
+pub(crate) struct DownloadOffer {
+    pub(crate) installed_release_id: String,
+    pub(crate) release_id: String,
+    pub(crate) mod_id: String,
+    pub(crate) artifact_id: String,
+    pub(crate) filename: String,
+    pub(crate) source_url: String,
+    pub(crate) sha256: String,
+    pub(crate) version: String,
+}
+
+#[derive(Debug, Deserialize)]
+struct DownloadOffers {
+    patch_version: String,
+    offers: Vec<DownloadOffer>,
+}
+
 #[derive(Debug, Deserialize)]
 struct HealthResponse {
     patch_version: String,
@@ -332,6 +350,40 @@ impl RegistryClient {
         }
 
         Ok(items)
+    }
+
+    pub(crate) async fn recommended_downloads(
+        &self,
+        patch_version: &str,
+        release_ids: &[String],
+    ) -> Result<Vec<DownloadOffer>, RegistryError> {
+        let mut offers = Vec::new();
+        for chunk in release_ids.chunks(HEALTH_BATCH) {
+            #[derive(Serialize)]
+            struct Request<'a> {
+                patch_version: &'a str,
+                platform: &'static str,
+                installed_release_ids: &'a [String],
+            }
+            let response: DownloadOffers = self
+                .post_json(
+                    "/v1/health/downloads",
+                    &Request {
+                        patch_version,
+                        platform: "windows",
+                        installed_release_ids: chunk,
+                    },
+                )
+                .await?;
+            if response.patch_version != patch_version
+                || response.offers.len() > 500
+                || response.offers.iter().any(|offer| !chunk.contains(&offer.installed_release_id))
+            {
+                return Err(RegistryError::InvalidResponse);
+            }
+            offers.extend(response.offers);
+        }
+        Ok(offers)
     }
 
     pub(crate) async fn recommend_discovery(

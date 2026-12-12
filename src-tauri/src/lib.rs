@@ -21,6 +21,7 @@ mod overview;
 mod ownership;
 mod privacy;
 mod registry;
+mod registry_downloads;
 mod scanner;
 mod source_bindings;
 mod storage;
@@ -825,6 +826,21 @@ async fn install_bulk_replacements(
         .map_err(|error| error.to_string())?
 }
 
+#[tauri::command]
+async fn list_recommended_downloads(
+    state: State<'_, AppState>,
+) -> Result<registry_downloads::OfferSnapshot, String> {
+    registry_downloads::list(&state.database_path).await
+}
+
+#[tauri::command]
+async fn enqueue_recommended_downloads(
+    state: State<'_, AppState>,
+    request: registry_downloads::QueueRequest,
+) -> Result<Vec<registry_downloads::QueueOutcome>, String> {
+    registry_downloads::enqueue(&state.database_path, request).await
+}
+
 fn installed_id(
     connection: &rusqlite::Connection,
     installation: &InstallationCandidate,
@@ -955,6 +971,8 @@ pub fn run() {
             list_pending_mod_install_transactions,
             enqueue_bulk_manual,
             enqueue_bulk_github,
+            list_recommended_downloads,
+            enqueue_recommended_downloads,
             enqueue_bulk_staged,
             run_bulk_preparation,
             list_bulk_preparation,
