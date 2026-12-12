@@ -4,14 +4,14 @@ use std::{
     time::Duration,
 };
 
-use reqwest::Client;
+use reqwest::{redirect::Policy, Client, Url};
 use rusqlite::{Connection, OptionalExtension};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 
 const ARTIFACT_BATCH: usize = 100;
 const HEALTH_BATCH: usize = 100;
 const RELATIONSHIP_MAX: usize = 500;
-const DEFAULT_REGISTRY_URL: &str = "http://127.0.0.1:8000";
+const DEFAULT_REGISTRY_URL: &str = "";
 
 #[derive(Debug, Clone, Serialize)]
 pub(crate) struct RegistryFingerprintProbe {
@@ -183,22 +183,27 @@ pub(crate) struct RegistryGameContentManifest {
 #[derive(Debug)]
 pub(crate) enum RegistryError {
     Transport(reqwest::Error),
+    InvalidConfiguration,
+    Unavailable,
     Status { status: u16, body: String },
     UnsafeRelationshipBatch { count: usize, maximum: usize },
 }
 
 impl RegistryError {
     pub(crate) fn is_transport(&self) -> bool {
-        matches!(self, Self::Transport(_))
+        matches!(self, Self::Transport(error) if error.is_connect() || error.is_timeout())
+            || matches!(self, Self::Unavailable | Self::Status { status: 503, .. })
     }
 }
 
 impl Display for RegistryError {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Transport(error) => write!(formatter, "registry transport error: {error}"),
-            Self::Status { status, body } => {
-                write!(formatter, "registry returned HTTP {status}: {body}")
+            Self::Transport(_) => write!(formatter, "registry request failed"),
+            Self::InvalidConfiguration => write!(formatter, "registry_not_configured_or_invalid"),
+            Self::Unavailable => write!(formatter, "registry_not_ready"),
+            Self::Status { status, .. } => {
+                write!(formatter, "registry returned HTTP {status}")
             }
             Self::UnsafeRelationshipBatch { count, maximum } => write!(
                 formatter,
@@ -212,7 +217,10 @@ impl Error for RegistryError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
             Self::Transport(error) => Some(error),
-            Self::Status { .. } | Self::UnsafeRelationshipBatch { .. } => None,
+            Self::Status { .. }
+            | Self::UnsafeRelationshipBatch { .. }
+            | Self::InvalidConfiguration
+            | Self::Unavailable => None,
         }
     }
 }
@@ -231,12 +239,28 @@ pub(crate) struct RegistryClient {
 
 impl RegistryClient {
     pub(crate) fn new(base_url: String) -> Result<Self, RegistryError> {
-        let client = Client::builder().timeout(Duration::from_secs(7)).build()?;
+        let base_url = validate_registry_url(&base_url)?;
+        let client = Client::builder()
+            .timeout(Duration::from_secs(7))
+            .redirect(Policy::none())
+            .build()?;
 
         Ok(Self {
-            base_url: base_url.trim_end_matches('/').to_string(),
+            base_url,
             client,
         })
+    }
+
+    pub(crate) async fn check_ready(&self) -> Result<(), RegistryError> {
+        #[derive(Deserialize)]
+        struct Readiness {
+            status: String,
+        }
+        let response: Readiness = self.get_json("/ready").await?;
+        if response.status != "ready" {
+            return Err(RegistryError::Unavailable);
+        }
+        Ok(())
     }
 
     pub(crate) async fn fetch_game_content_manifest(
@@ -361,7 +385,7 @@ impl RegistryClient {
 
         let status = response.status();
         if !status.is_success() {
-            let body = response.text().await.unwrap_or_default();
+            let body = String::new();
             return Err(RegistryError::Status {
                 status: status.as_u16(),
                 body,
@@ -389,7 +413,7 @@ impl RegistryClient {
 
         let status = response.status();
         if !status.is_success() {
-            let body = response.text().await.unwrap_or_default();
+            let body = String::new();
             return Err(RegistryError::Status {
                 status: status.as_u16(),
                 body,
@@ -398,6 +422,21 @@ impl RegistryClient {
 
         Ok(response.json::<Response>().await?)
     }
+}
+
+fn validate_registry_url(value: &str) -> Result<String, RegistryError> {
+    let url = Url::parse(value.trim()).map_err(|_| RegistryError::InvalidConfiguration)?;
+    let explicit_loopback = matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "[::1]"));
+    if !(url.scheme() == "https" || (url.scheme() == "http" && explicit_loopback))
+        || url.host_str().is_none()
+        || !url.username().is_empty()
+        || url.password().is_some()
+        || url.query().is_some()
+        || url.fragment().is_some()
+    {
+        return Err(RegistryError::InvalidConfiguration);
+    }
+    Ok(url.as_str().trim_end_matches('/').to_string())
 }
 
 pub(crate) fn configured_registry_url(connection: &Connection) -> String {
