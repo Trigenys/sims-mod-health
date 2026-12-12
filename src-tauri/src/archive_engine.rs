@@ -173,10 +173,15 @@ pub(crate) fn load(app_data: &Path, inbox_id: &str, inspection_id: &str) -> Resu
         return Err("archive_invalid_manifest".into());
     }
     let mut names = BTreeSet::new();
+    let mut staged_names = BTreeSet::new();
+    let mut total = 0u64;
     for member in &result.members {
         let name = normalized_path(&member.relative_path)?;
         let staged = normalized_path(&member.staged_name)?;
-        if staged.contains('/') || !names.insert(name.to_lowercase()) || kind(&name) != kind(&staged)
+        total = total.checked_add(member.size_bytes).ok_or("archive_expanded_limit")?;
+        if member.size_bytes == 0 || member.size_bytes > ts4script::MAX_ENTRY_EXPANDED_BYTES
+            || total > ts4script::MAX_TOTAL_EXPANDED_BYTES
+            || staged.contains('/') || !staged_names.insert(staged.to_lowercase()) || !names.insert(name.to_lowercase()) || kind(&name) != kind(&staged)
             || kind(&name).is_none() {
             return Err("archive_invalid_manifest".into());
         }

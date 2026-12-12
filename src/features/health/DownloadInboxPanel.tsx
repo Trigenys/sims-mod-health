@@ -6,6 +6,7 @@ import { useI18n, type TranslationKey } from "../../i18n/i18n";
 
 type Candidate = { filename: string; sizeBytes: number; modifiedMs: number };
 type Entry = { id: string; filename: string; sizeBytes: number; sha256: string; integrity: string };
+type InspectionOutcome = { inboxId: string; inspection: { members: { relativePath: string; sha256: string; sizeBytes: number }[]; ignored: string[] } | null; error: string | null };
 type Snapshot = { downloadsRoot: string | null; candidates: Candidate[]; staged: Entry[]; truncated: boolean };
 
 export function DownloadInboxPanel() {
@@ -13,6 +14,7 @@ export function DownloadInboxPanel() {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
+  const [inspections, setInspections] = useState<InspectionOutcome[]>([]);
   const [error, setError] = useState<TranslationKey | null>(null);
   const [outcomes, setOutcomes] = useState<{ filename: string; success: boolean }[]>([]);
 
@@ -48,6 +50,21 @@ export function DownloadInboxPanel() {
       setSelected([]);
     } catch {
       setError("Could not read the download inbox");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function inspectPrepared() {
+    if (!snapshot) return;
+    setBusy(true);
+    setError(null);
+    try {
+      setInspections(await invoke<InspectionOutcome[]>("inspect_download_batch", {
+        inboxIds: snapshot.staged.map(entry => entry.id)
+      }));
+    } catch {
+      setError("Archive inspection failed");
     } finally {
       setBusy(false);
     }
@@ -89,14 +106,22 @@ export function DownloadInboxPanel() {
             </>
           )}
           <h3>{t("Prepared downloads")}</h3>
+          <Button disabled={busy || snapshot.staged.length === 0 || snapshot.staged.length > 500} onClick={() => void inspectPrepared()}>{t("Inspect prepared downloads")}</Button>
           <ul className="file-list">
             {snapshot.staged.map(entry => (
               <li key={entry.id}>
                 <span>{entry.filename}</span>
-                <span>{t("Awaiting archive inspection")}</span>
+                <span>{t(inspections.some(result => result.inboxId === entry.id && result.inspection) ? "Archive inspected" : inspections.some(result => result.inboxId === entry.id && result.error) ? "Archive inspection failed" : "Awaiting archive inspection")}</span>
               </li>
             ))}
           </ul>
+          {inspections.map(result => result.inspection && (
+            <details key={result.inboxId}>
+              <summary>{snapshot.staged.find(entry => entry.id === result.inboxId)?.filename} — {result.inspection.members.length} {t("Mod files")}</summary>
+              <ul>{result.inspection.members.map(member => <li key={member.relativePath}>{member.relativePath}</li>)}</ul>
+              {result.inspection.ignored.length > 0 && <p>{t("Ignored archive entries")}: {result.inspection.ignored.join(", ")}</p>}
+            </details>
+          ))}
         </>
       )}
       <div role="status" aria-live="polite">

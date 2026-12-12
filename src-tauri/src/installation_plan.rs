@@ -76,7 +76,11 @@ fn make_items(
     let mut result = Vec::new();
     for (path_key, (path, member)) in &incoming {
         let old = old_by_path.get(path_key).copied();
+        let nested_script = path.to_ascii_lowercase().ends_with(".ts4script") && path.split('/').count() > 2;
+        let prefix_collision = inventory.iter().chain(incoming.keys()).any(|other| other != path_key && (other.starts_with(&format!("{path_key}/")) || path_key.starts_with(&format!("{other}/"))));
         let (action, reason) = match old {
+            _ if nested_script => (Action::Blocked, "script_path_too_deep"),
+            _ if prefix_collision => (Action::Blocked, "file_directory_collision"),
             Some(old) if !old.index_matches => (Action::Blocked, "stale_old_member"),
             Some(old) if old.sha256 == member.sha256 && old.relative_path == *path => (Action::Keep, "same_content"),
             Some(old) if old.role != "exclusive" || other_claims.contains(path_key) => (Action::Blocked, "protected_member"),
