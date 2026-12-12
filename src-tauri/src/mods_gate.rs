@@ -1,35 +1,23 @@
-use std::{
-    collections::HashSet,
-    path::{Path, PathBuf},
-    sync::{Mutex, OnceLock},
-};
+use std::path::Path;
+use rusqlite::Connection;
 
-static ACTIVE: OnceLock<Mutex<HashSet<PathBuf>>> = OnceLock::new();
-
-pub(crate) struct Guard(PathBuf);
-
-fn active() -> &'static Mutex<HashSet<PathBuf>> {
-    ACTIVE.get_or_init(|| Mutex::new(HashSet::new()))
+// SQLite owns the OS-level lock. A separate lock database avoids blocking
+// the real journal/inventory writes; a process crash releases the lock.
+pub(crate) struct Guard {
+    _connection: Connection,
 }
 
-impl Drop for Guard {
-    fn drop(&mut self) {
-        active()
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .remove(&self.0);
-    }
-}
-
-// One process, one application database: serialize actual scans and
-// mutations conservatively. Independent staging workers remain concurrent.
 pub(crate) fn acquire(database: &Path) -> Result<Guard, String> {
-    let path = std::fs::canonicalize(database).unwrap_or_else(|_| database.to_path_buf());
-    let mut keys = active().lock().unwrap_or_else(|e| e.into_inner());
-    if !keys.insert(path.clone()) {
-        return Err("mods_operation_busy".into());
-    }
-    Ok(Guard(path))
+    let parent = database.parent().ok_or("mods_lock_invalid_database")?;
+    std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    let parent = std::fs::canonicalize(parent).map_err(|e| e.to_string())?;
+    let name = database.file_name().ok_or("mods_lock_invalid_database")?;
+    let mut lock_name = name.to_os_string();
+    lock_name.push(".mods-operation-lock");
+    let connection = Connection::open(parent.join(lock_name)).map_err(|e| e.to_string())?;
+    connection.busy_timeout(std::time::Duration::ZERO).map_err(|e| e.to_string())?;
+    connection.execute_batch("BEGIN IMMEDIATE;").map_err(|_| "mods_operation_busy".to_string())?;
+    Ok(Guard { _connection: connection })
 }
 
 #[cfg(test)]

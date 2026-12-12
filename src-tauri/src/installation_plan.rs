@@ -10,20 +10,20 @@ use crate::{
     ownership, storage,
 };
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct PlanRequest {
-    installation_id: i64,
-    manifest_id: i64,
-    expected_revision: i64,
-    inbox_id: String,
-    inspection_id: String,
+    pub(crate) installation_id: i64,
+    pub(crate) manifest_id: i64,
+    pub(crate) expected_revision: i64,
+    pub(crate) inbox_id: String,
+    pub(crate) inspection_id: String,
     // Empty = Mods root. No guessed removal of archive wrapper folders.
-    target_prefix: String,
-    complete_replacement: bool,
+    pub(crate) target_prefix: String,
+    pub(crate) complete_replacement: bool,
 }
 
-#[derive(Debug, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum Action {
     Add,
@@ -36,26 +36,26 @@ pub(crate) enum Action {
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct PlanItem {
-    relative_path: String,
-    action: Action,
-    old_sha256: Option<String>,
-    new_sha256: Option<String>,
-    reason: &'static str,
+    pub(crate) relative_path: String,
+    pub(crate) action: Action,
+    pub(crate) old_sha256: Option<String>,
+    pub(crate) new_sha256: Option<String>,
+    pub(crate) reason: &'static str,
 }
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Plan {
-    installation_id: i64,
-    manifest_id: i64,
-    revision: i64,
-    inbox_id: String,
-    inspection_id: String,
-    items: Vec<PlanItem>,
-    ignored_archive_entries: Vec<String>,
-    blocked: bool,
+    pub(crate) installation_id: i64,
+    pub(crate) manifest_id: i64,
+    pub(crate) revision: i64,
+    pub(crate) inbox_id: String,
+    pub(crate) inspection_id: String,
+    pub(crate) items: Vec<PlanItem>,
+    pub(crate) ignored_archive_entries: Vec<String>,
+    pub(crate) blocked: bool,
     // This preview is never a mutation authorization.
-    requires_live_validation: bool,
+    pub(crate) requires_live_validation: bool,
 }
 
 fn key(path: &str) -> Result<String, String> {

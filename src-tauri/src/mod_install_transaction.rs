@@ -53,7 +53,7 @@ fn journal(db: &Path) -> Result<Connection, String> {
     Ok(connection)
 }
 
-fn canonical_dir(path: &Path) -> Result<PathBuf, String> {
+pub(crate) fn canonical_dir(path: &Path) -> Result<PathBuf, String> {
     if !download_inbox::safe_metadata(path)?.is_dir() {
         return Err("transaction_not_directory".into());
     }
@@ -63,7 +63,7 @@ fn canonical_dir(path: &Path) -> Result<PathBuf, String> {
 // Existing directories only. No implicit folder creation, alias resolution or
 // crossing a reparse point. Revalidate each use. External races are not locked
 // by this helper; live caller must provide exclusive access.
-fn target(root: &Path, relative: &str) -> Result<PathBuf, String> {
+pub(crate) fn target(root: &Path, relative: &str) -> Result<PathBuf, String> {
     let path = archive_engine::normalized_path(relative)?;
     let extension = Path::new(&path)
         .extension()
@@ -103,7 +103,7 @@ fn hash_state(path: &Path) -> Result<Option<String>, String> {
     }
 }
 
-fn verify(path: &Path, expected: Option<&str>) -> Result<(), String> {
+pub(crate) fn verify(path: &Path, expected: Option<&str>) -> Result<(), String> {
     if hash_state(path)?.as_deref() != expected {
         return Err("transaction_hash_mismatch".into());
     }
@@ -117,7 +117,7 @@ fn valid_hash(value: &str) -> bool {
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
-fn copy_verified(source: &Path, destination: &Path, expected: &str) -> Result<(), String> {
+pub(crate) fn copy_verified(source: &Path, destination: &Path, expected: &str) -> Result<(), String> {
     verify(source, Some(expected))?;
     let mut input = File::open(source).map_err(err)?;
     let mut output = OpenOptions::new()
@@ -477,6 +477,7 @@ fn rollback_inner(db: &Path, app_data: &Path, id: &str) -> Result<(), String> {
 // Startup is deliberately metadata-only until the game/process exclusion
 // contract is implemented. No unsafe automatic recovery while Sims is open.
 pub(crate) fn mark_interrupted(db: &Path) -> Result<(), String> {
+    let _gate = crate::mods_gate::acquire(db)?;
     let connection = journal(db)?;
     connection.execute(
         "UPDATE mod_install_journal SET state = 'recovery_required', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')

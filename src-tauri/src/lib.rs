@@ -9,6 +9,7 @@ mod download_inbox;
 mod fingerprint;
 mod game;
 mod installation_plan;
+mod installation_rehearsal;
 mod library;
 mod mod_install_transaction;
 mod mods_gate;
@@ -732,6 +733,20 @@ async fn get_local_library_snapshot(
         .map_err(|error| error.to_string())?
 }
 
+#[tauri::command]
+async fn rehearse_installation_plan(
+    state: State<'_, AppState>,
+    request: installation_plan::PlanRequest,
+) -> Result<installation_rehearsal::RehearsalResult, String> {
+    let database = state.database_path.clone();
+    let app = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        work_pool::local(|| installation_rehearsal::run(&database, &app, request))
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
 fn installed_id(
     connection: &rusqlite::Connection,
     installation: &InstallationCandidate,
@@ -852,6 +867,7 @@ pub fn run() {
             import_download_batch,
             inspect_download_batch,
             preview_installation_plan,
+            rehearse_installation_plan,
             list_pending_mod_install_transactions,
             enqueue_bulk_manual,
             enqueue_bulk_github,
