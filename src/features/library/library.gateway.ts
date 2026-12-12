@@ -130,6 +130,7 @@ export function groupLibraryItems(snapshot: LocalLibrarySnapshot): LibraryItem[]
   const groups = new Map<string, LibraryItem>();
   for (const file of snapshot.items) {
     const item = toLibraryItem(file, snapshot);
+    if (snapshot.installationId != null) item.sourceBindingFiles = [];
     if (snapshot.installationId != null && file.sha256 && /^[a-f0-9]{64}$/.test(file.sha256)) {
       item.sourceBindingFiles = [{
         installationId: snapshot.installationId,
