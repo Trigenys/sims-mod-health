@@ -117,7 +117,11 @@ fn valid_hash(value: &str) -> bool {
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
-pub(crate) fn copy_verified(source: &Path, destination: &Path, expected: &str) -> Result<(), String> {
+pub(crate) fn copy_verified(
+    source: &Path,
+    destination: &Path,
+    expected: &str,
+) -> Result<(), String> {
     verify(source, Some(expected))?;
     let mut input = File::open(source).map_err(err)?;
     let mut output = OpenOptions::new()

@@ -1,5 +1,5 @@
-use std::path::Path;
 use rusqlite::Connection;
+use std::path::Path;
 
 // SQLite owns the OS-level lock. A separate lock database avoids blocking
 // the real journal/inventory writes; a process crash releases the lock.
@@ -15,9 +15,15 @@ pub(crate) fn acquire(database: &Path) -> Result<Guard, String> {
     let mut lock_name = name.to_os_string();
     lock_name.push(".mods-operation-lock");
     let connection = Connection::open(parent.join(lock_name)).map_err(|e| e.to_string())?;
-    connection.busy_timeout(std::time::Duration::ZERO).map_err(|e| e.to_string())?;
-    connection.execute_batch("BEGIN IMMEDIATE;").map_err(|_| "mods_operation_busy".to_string())?;
-    Ok(Guard { _connection: connection })
+    connection
+        .busy_timeout(std::time::Duration::ZERO)
+        .map_err(|e| e.to_string())?;
+    connection
+        .execute_batch("BEGIN IMMEDIATE;")
+        .map_err(|_| "mods_operation_busy".to_string())?;
+    Ok(Guard {
+        _connection: connection,
+    })
 }
 
 #[cfg(test)]

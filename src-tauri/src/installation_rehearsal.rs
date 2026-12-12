@@ -1,5 +1,9 @@
 //! Rehearsal uses an isolated copied subset of Mods, never the active root.
-use std::{collections::BTreeMap, fs, path::{Path, PathBuf}};
+use std::{
+    collections::BTreeMap,
+    fs,
+    path::{Path, PathBuf},
+};
 
 use rusqlite::params;
 use serde::Serialize;
@@ -40,7 +44,9 @@ fn reserve_bytes(total: &mut u64, path: &Path) -> Result<(), String> {
     if !metadata.is_file() {
         return Err("rehearsal_invalid_file".into());
     }
-    *total = total.checked_add(metadata.len()).ok_or("rehearsal_size_limit")?;
+    *total = total
+        .checked_add(metadata.len())
+        .ok_or("rehearsal_size_limit")?;
     if *total > MAX_COPY_BYTES {
         return Err("rehearsal_size_limit".into());
     }
@@ -59,8 +65,13 @@ pub(crate) fn run(db: &Path, app: &Path, request: PlanRequest) -> Result<Rehears
     let (_, inbox, _) = download_inbox::verified_entry(app, &request.inbox_id)?;
     let stage = download_inbox::checked_child(&inbox, &request.inspection_id)?;
     let c = storage::open(db).map_err(error)?;
-    let stored: String = c.query_row("SELECT mods_root FROM installations WHERE id=?1",
-        [request.installation_id], |r| r.get(0)).map_err(error)?;
+    let stored: String = c
+        .query_row(
+            "SELECT mods_root FROM installations WHERE id=?1",
+            [request.installation_id],
+            |r| r.get(0),
+        )
+        .map_err(error)?;
     let live = transaction::canonical_dir(Path::new(&stored))?;
     let app = transaction::canonical_dir(app)?;
     if app.starts_with(&live) || live.starts_with(&app) {
@@ -84,7 +95,9 @@ pub(crate) fn run(db: &Path, app: &Path, request: PlanRequest) -> Result<Rehears
             continue;
         }
         if let Some(new) = &item.new_sha256 {
-            let (path, hash) = incoming.get(&item.relative_path).ok_or("rehearsal_missing_member")?;
+            let (path, hash) = incoming
+                .get(&item.relative_path)
+                .ok_or("rehearsal_missing_member")?;
             if hash != new {
                 return Err("rehearsal_member_mismatch".into());
             }
@@ -104,7 +117,14 @@ pub(crate) fn run(db: &Path, app: &Path, request: PlanRequest) -> Result<Rehears
         return Err("rehearsal_root_overlap".into());
     }
     let (_, sandbox) = download_inbox::allocate(&base)?;
-    let result = execute_copy(&sandbox, &live, &plan, &incoming, copied_bytes, preserved_files);
+    let result = execute_copy(
+        &sandbox,
+        &live,
+        &plan,
+        &incoming,
+        copied_bytes,
+        preserved_files,
+    );
     // The sandbox is created by this invocation, and only its contents are
     // owned by rehearsal. Do not follow an externally replaced root.
     let removed = transaction::canonical_dir(&sandbox).ok().as_deref() == Some(sandbox.as_path())
@@ -149,7 +169,13 @@ fn execute_copy(
             continue;
         }
         let staged = if item.new_sha256.is_some() {
-            Some(incoming.get(&item.relative_path).ok_or("rehearsal_missing_member")?.0.clone())
+            Some(
+                incoming
+                    .get(&item.relative_path)
+                    .ok_or("rehearsal_missing_member")?
+                    .0
+                    .clone(),
+            )
         } else {
             None
         };
@@ -167,9 +193,16 @@ fn execute_copy(
     transaction::apply(&db, &app, &id, |_, _| Ok(()))?;
     for item in &plan.items {
         let path = transaction::target(&mods, &item.relative_path)?;
-        let expected = if item.action == Action::Keep { &item.old_sha256 } else { &item.new_sha256 };
+        let expected = if item.action == Action::Keep {
+            &item.old_sha256
+        } else {
+            &item.new_sha256
+        };
         transaction::verify(&path, expected.as_deref())?;
-        transaction::verify(&transaction::target(live, &item.relative_path)?, item.old_sha256.as_deref())?;
+        transaction::verify(
+            &transaction::target(live, &item.relative_path)?,
+            item.old_sha256.as_deref(),
+        )?;
     }
     Ok(RehearsalResult {
         changed_files: changes.len(),
@@ -185,7 +218,9 @@ mod tests {
     use super::*;
     use installation_plan::{Plan, PlanItem};
     use sha2::{Digest, Sha256};
-    fn digest(bytes: &[u8]) -> String { format!("{:x}", Sha256::digest(bytes)) }
+    fn digest(bytes: &[u8]) -> String {
+        format!("{:x}", Sha256::digest(bytes))
+    }
 
     #[test]
     fn copied_plan_runs_transaction_and_keeps_real_mods_unchanged() {
@@ -202,30 +237,45 @@ mod tests {
         let staged = temp.path().join("incoming");
         fs::write(&staged, b"new").unwrap();
         let make = |path: &str, action, old: Option<&[u8]>, new: Option<&[u8]>| PlanItem {
-            relative_path: path.into(), action, old_sha256: old.map(digest), new_sha256: new.map(digest), reason: "fixture",
+            relative_path: path.into(),
+            action,
+            old_sha256: old.map(digest),
+            new_sha256: new.map(digest),
+            reason: "fixture",
         };
         let plan = Plan {
-            installation_id: 1, manifest_id: 1, revision: 1,
-            inbox_id: "1".into(), inspection_id: "2".into(),
+            installation_id: 1,
+            manifest_id: 1,
+            revision: 1,
+            inbox_id: "1".into(),
+            inspection_id: "2".into(),
             items: vec![
-                make("core.package",Action::Replace,Some(b"old"),Some(b"new")),
-                make("extra.package",Action::Add,None,Some(b"new")),
-                make("obsolete.package",Action::Remove,Some(b"obsolete"),None),
-                make("shared.package",Action::Keep,Some(b"shared"),None),
+                make("core.package", Action::Replace, Some(b"old"), Some(b"new")),
+                make("extra.package", Action::Add, None, Some(b"new")),
+                make("obsolete.package", Action::Remove, Some(b"obsolete"), None),
+                make("shared.package", Action::Keep, Some(b"shared"), None),
             ],
-            ignored_archive_entries: vec![], blocked: false, requires_live_validation: true,
+            ignored_archive_entries: vec![],
+            blocked: false,
+            requires_live_validation: true,
         };
         let incoming = BTreeMap::from([
-            ("core.package".into(),(staged.clone(),digest(b"new"))),
-            ("extra.package".into(),(staged,digest(b"new"))),
+            ("core.package".into(), (staged.clone(), digest(b"new"))),
+            ("extra.package".into(), (staged, digest(b"new"))),
         ]);
-        let result = execute_copy(&sandbox,&live,&plan,&incoming,0,1).unwrap();
-        assert_eq!(result.changed_files,3);
-        assert_eq!(fs::read(sandbox.join("Mods/core.package")).unwrap(),b"new");
+        let result = execute_copy(&sandbox, &live, &plan, &incoming, 0, 1).unwrap();
+        assert_eq!(result.changed_files, 3);
+        assert_eq!(fs::read(sandbox.join("Mods/core.package")).unwrap(), b"new");
         assert!(!sandbox.join("Mods/obsolete.package").exists());
-        assert_eq!(fs::read(live.join("core.package")).unwrap(),b"old");
-        assert_eq!(fs::read(live.join("obsolete.package")).unwrap(),b"obsolete");
-        assert_eq!(fs::read(live.join("unrelated.package")).unwrap(),b"unrelated");
+        assert_eq!(fs::read(live.join("core.package")).unwrap(), b"old");
+        assert_eq!(
+            fs::read(live.join("obsolete.package")).unwrap(),
+            b"obsolete"
+        );
+        assert_eq!(
+            fs::read(live.join("unrelated.package")).unwrap(),
+            b"unrelated"
+        );
         assert!(!live.join("extra.package").exists());
     }
 }
