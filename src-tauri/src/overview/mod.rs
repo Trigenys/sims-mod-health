@@ -1203,6 +1203,7 @@ mod tests {
                     target_version: Some("2.0".to_string()),
                     target_compatibility_state: Some("compatible".to_string()),
                     target_disputed: false,
+                    ..Default::default()
                 },
             },
             HealthAssessment {
@@ -1217,6 +1218,7 @@ mod tests {
                     target_version: None,
                     target_compatibility_state: None,
                     target_disputed: false,
+                    ..Default::default()
                 },
             },
         ];
