@@ -17,3 +17,14 @@ Required acceptance still includes actual source downloads and authorization,
 a copied user's real library, game launch with a copied save, upgrade from
 previous beta, larger real-volume workloads, disk/power-failure qualification,
 and exact candidate MSI. Do not equate synthetic gate with real-game proof.
+
+## Baseline evidence
+
+Desktop baseline `7575dea9bc4d6f0b2b046564ddb074dbbc78a73b`:
+[Impact CI #113](https://github.com/Trigenys/sims-mod-health/actions/runs/49039900095)
+passed all 12 applicable jobs; 168 Rust tests passed (4 ignored), 61
+frontend tests passed, and 65 registry tests passed. The MSI smoke
+and all three scanner benchmarks passed. This evidence does not
+include the new 100-mod or container-startup gates. PR #137 is
+retargeted to main to qualify these gates together; do not merge
+prior stacked PRs independently.
