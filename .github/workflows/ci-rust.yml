@@ -45,3 +45,21 @@ jobs:
       - name: Run xdelta R&D benchmark
         if: ${{ inputs.run_xdelta_benchmark }}
         run: cargo test --manifest-path src-tauri/Cargo.toml delta::tests::eight_megabyte_fixture_benchmark -- --ignored --exact --nocapture
+
+  bulk-acceptance:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache Rust dependencies and build output
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            src-tauri/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('src-tauri/Cargo.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+      - name: Run 100-mod isolated end-to-end acceptance
+        run: cargo test --manifest-path src-tauri/Cargo.toml bulk_install::acceptance::hundred_distinct_mods_scan_prepare_review_install_rescan -- --ignored --exact --nocapture
