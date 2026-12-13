@@ -121,9 +121,8 @@ impl From<rusqlite::Error> for StorageError {
 }
 
 pub(crate) fn initialize(path: &Path) -> Result<(), StorageError> {
-    let _gate = crate::mods_gate::acquire(path).map_err(|error| {
-        StorageError::Io(std::io::Error::other(error))
-    })?;
+    let _gate = crate::mods_gate::acquire(path)
+        .map_err(|error| StorageError::Io(std::io::Error::other(error)))?;
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
@@ -142,18 +141,25 @@ fn backup_before_upgrade(
     path: &Path,
     version: u32,
 ) -> Result<(), StorageError> {
-    let parent = path.parent().ok_or_else(|| std::io::Error::other("missing database parent"))?;
+    let parent = path
+        .parent()
+        .ok_or_else(|| std::io::Error::other("missing database parent"))?;
     let backup_root = parent.join("database-upgrade-backups");
     fs::create_dir_all(&backup_root)?;
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_err(std::io::Error::other)?
         .as_nanos();
-    let backup = backup_root.join(format!("schema-{version}-{now}-{}.sqlite3", std::process::id()));
+    let backup = backup_root.join(format!(
+        "schema-{version}-{now}-{}.sqlite3",
+        std::process::id()
+    ));
     // SQLite builds a consistent snapshot including committed WAL content.
     // VACUUM INTO will refuse a nonempty destination. No migration starts if
     // backup creation, integrity checking, or durability checks fail.
-    let name = backup.to_str().ok_or_else(|| std::io::Error::other("backup path is not UTF-8"))?;
+    let name = backup
+        .to_str()
+        .ok_or_else(|| std::io::Error::other("backup path is not UTF-8"))?;
     connection.execute("VACUUM INTO ?1", [name])?;
     let check = Connection::open_with_flags(&backup, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     let integrity: String = check.query_row("PRAGMA quick_check", [], |row| row.get(0))?;
@@ -161,7 +167,11 @@ fn backup_before_upgrade(
         return Err(std::io::Error::other("pre-upgrade backup integrity check failed").into());
     }
     drop(check);
-    fs::OpenOptions::new().read(true).write(true).open(&backup)?.sync_all()?;
+    fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(&backup)?
+        .sync_all()?;
     Ok(())
 }
 
@@ -531,14 +541,36 @@ mod tests {
         initialize(&db).unwrap();
         let current = open(&db).unwrap();
         assert_eq!(schema_version(&current).unwrap(), LATEST_SCHEMA_VERSION);
-        assert_eq!(current.query_row("SELECT value FROM fingerprints", [], |row| row.get::<_, String>(0)).unwrap(), "old-hash");
-        let backups = fs::read_dir(temp.path().join("database-upgrade-backups")).unwrap().collect::<Result<Vec<_>, _>>().unwrap();
+        assert_eq!(
+            current
+                .query_row("SELECT value FROM fingerprints", [], |row| row
+                    .get::<_, String>(0))
+                .unwrap(),
+            "old-hash"
+        );
+        let backups = fs::read_dir(temp.path().join("database-upgrade-backups"))
+            .unwrap()
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap();
         assert_eq!(backups.len(), 1);
         let original = Connection::open(backups[0].path()).unwrap();
         assert_eq!(schema_version(&original).unwrap(), 9);
-        assert_eq!(original.query_row("SELECT value_json FROM preferences WHERE key='migration-fixture'", [], |row| row.get::<_, String>(0)).unwrap(), "true");
+        assert_eq!(
+            original
+                .query_row(
+                    "SELECT value_json FROM preferences WHERE key='migration-fixture'",
+                    [],
+                    |row| row.get::<_, String>(0)
+                )
+                .unwrap(),
+            "true"
+        );
         initialize(&db).unwrap();
-        assert_eq!(fs::read_dir(temp.path().join("database-upgrade-backups")).unwrap().count(), 1);
+        assert_eq!(
+            fs::read_dir(temp.path().join("database-upgrade-backups"))
+                .unwrap()
+                .count(),
+            1
+        );
     }
-
 }
