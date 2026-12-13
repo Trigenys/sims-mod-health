@@ -54,10 +54,36 @@ jobs:
           "path=$($msi.FullName)" >> $env:GITHUB_OUTPUT
           Write-Host "Installer: $($msi.FullName)"
 
+      - name: Record MSI Authenticode evidence
+        shell: pwsh
+        env:
+          MSI_PATH: ${{ steps.installer.outputs.path }}
+        run: |
+          $signature = Get-AuthenticodeSignature -LiteralPath $env:MSI_PATH
+          $hash = (Get-FileHash -LiteralPath $env:MSI_PATH -Algorithm SHA256).Hash.ToLowerInvariant()
+          $record = [ordered]@{ sha256 = $hash; status = [string]$signature.Status; signer = $signature.SignerCertificate.Subject }
+          $record | ConvertTo-Json | Set-Content -LiteralPath "$env:RUNNER_TEMP/msi-authenticode.json"
+          $record | ConvertTo-Json
+          if ($signature.Status -notin @('Valid', 'NotSigned')) { throw 'MSI signature is invalid or untrusted' }
+          if ($signature.Status -eq 'NotSigned') { Write-Warning 'Unsigned development candidate; not eligible for signed production release' }
+
       - name: Verify clean Windows install and uninstall
         shell: pwsh
         run: |
           ./scripts/release/validate-windows-installer.ps1 -MsiPath "${{ steps.installer.outputs.path }}"
+
+      - name: Upload MSI signature evidence
+        uses: actions/upload-artifact@v6
+        with:
+          name: sims-mod-health-authenticode
+          path: ${{ runner.temp }}/msi-authenticode.json
+          if-no-files-found: error
+
+      - name: Qualify migration from published beta.6
+        shell: pwsh
+        env:
+          MSI_PATH: ${{ steps.installer.outputs.path }}
+        run: ./scripts/release/validate-beta-upgrade.ps1 -CandidateMsi $env:MSI_PATH
 
       - name: Upload validated installer evidence
         uses: actions/upload-artifact@v6
