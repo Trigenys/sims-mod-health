@@ -417,7 +417,11 @@ mod acceptance {
     use crate::scanner::{self, ScanMode, ScanStatus, ScannerControl};
     use rusqlite::params;
     use sha2::{Digest, Sha256};
-    use std::{fs, io::{Cursor, Write}, time::Instant};
+    use std::{
+        fs,
+        io::{Cursor, Write},
+        time::Instant,
+    };
     use zip::{write::SimpleFileOptions, CompressionMethod, ZipWriter};
 
     fn sha(bytes: &[u8]) -> String {
@@ -504,21 +508,27 @@ mod acceptance {
         assert_eq!(first.status, ScanStatus::Completed);
         assert_eq!(first.files_seen, 201);
         let c = storage::open(&db).unwrap();
-        let installation_id: i64 = c.query_row("SELECT id FROM installations", [], |r| r.get(0)).unwrap();
+        let installation_id: i64 = c
+            .query_row("SELECT id FROM installations", [], |r| r.get(0))
+            .unwrap();
         for (n, (core, old, obsolete, script)) in originals.iter().enumerate() {
             let mut members = Vec::new();
             for (path, hash) in [(core, old), (obsolete, script)] {
-                let file_id: i64 = c.query_row(
-                    "SELECT id FROM local_files WHERE installation_id=?1 AND relative_path=?2",
-                    params![installation_id, path], |r| r.get(0),
-                ).unwrap();
+                let file_id: i64 = c
+                    .query_row(
+                        "SELECT id FROM local_files WHERE installation_id=?1 AND relative_path=?2",
+                        params![installation_id, path],
+                        |r| r.get(0),
+                    )
+                    .unwrap();
                 members.push(serde_json::json!({"fileId": file_id, "relativePath": path,
                     "sha256": hash, "role": "exclusive"}));
             }
             let request = serde_json::from_value(serde_json::json!({
                 "installationId": installation_id, "manifestId": null,
                 "expectedRevision": null, "name": format!("Mod{:03}", n+1), "members": members
-            })).unwrap();
+            }))
+            .unwrap();
             ownership::save(&db, request).unwrap();
         }
         drop(c);
@@ -527,32 +537,43 @@ mod acceptance {
         bulk_prepare::enqueue_staged(&db, &app, ids).unwrap();
         tauri::async_runtime::block_on(bulk_prepare::run(db.clone(), app.clone())).unwrap();
         let c = storage::open(&db).unwrap();
-        let jobs = {
-            let mut statement = c.prepare(
+        let jobs =
+            {
+                let mut statement = c.prepare(
                 "SELECT id FROM bulk_prepare_jobs WHERE state='ready_for_review' ORDER BY id"
             ).unwrap();
-            let rows = statement.query_map([], |row| row.get::<_, i64>(0)).unwrap();
-            rows.collect::<Result<Vec<_>, _>>().unwrap()
-        };
+                let rows = statement.query_map([], |row| row.get::<_, i64>(0)).unwrap();
+                rows.collect::<Result<Vec<_>, _>>().unwrap()
+            };
         drop(c);
         assert_eq!(jobs.len(), 100);
         let prepared_at = Instant::now();
 
         let suggestions = suggestions(&db, &app, installation_id, jobs).unwrap();
-        let plans = suggestions.into_iter().map(|suggestion| {
-            let mut request = suggestion.request.expect("unique ownership match");
-            request.complete_replacement = true;
-            request
-        }).collect::<Vec<_>>();
+        let plans = suggestions
+            .into_iter()
+            .map(|suggestion| {
+                let mut request = suggestion.request.expect("unique ownership match");
+                request.complete_replacement = true;
+                request
+            })
+            .collect::<Vec<_>>();
         let previews = previews(&db, &app, plans.clone()).unwrap();
         assert_eq!(previews.len(), 100);
-        let requests = previews.into_iter().map(|preview| {
-            let plan = preview.plan.expect("plan preview");
-            assert!(!plan.blocked);
-            assert_eq!(plan.items.len(), 3);
-            InstallRequest { plan: plans[preview.index].clone(), review_token: plan.review_token,
-                confirmed_source_and_dependencies: true, confirmed_game_closed: true }
-        }).collect::<Vec<_>>();
+        let requests = previews
+            .into_iter()
+            .map(|preview| {
+                let plan = preview.plan.expect("plan preview");
+                assert!(!plan.blocked);
+                assert_eq!(plan.items.len(), 3);
+                InstallRequest {
+                    plan: plans[preview.index].clone(),
+                    review_token: plan.review_token,
+                    confirmed_source_and_dependencies: true,
+                    confirmed_game_closed: true,
+                }
+            })
+            .collect::<Vec<_>>();
         let reviewed_at = Instant::now();
 
         let outcomes = install(&db, &app, requests).unwrap();
@@ -562,7 +583,8 @@ mod acceptance {
             assert_eq!(outcome.result.unwrap().changed_files, 3);
         }
         let installed_at = Instant::now();
-        let second = scanner::scan_path(&db, &game, ScanMode::Incremental, &control, |_| {}).unwrap();
+        let second =
+            scanner::scan_path(&db, &game, ScanMode::Incremental, &control, |_| {}).unwrap();
         assert_eq!(second.status, ScanStatus::Completed);
         assert_eq!(second.files_seen, 201);
         for (path, hash) in expected {
@@ -570,14 +592,19 @@ mod acceptance {
         }
         for (n, (_, _, obsolete, _)) in originals.into_iter().enumerate() {
             assert!(!mods.join(obsolete).exists());
-            assert_eq!(fs::read_to_string(mods.join(format!("Mod{:03}/settings.cfg", n+1))).unwrap(),
-                format!("keep-{}", n+1));
+            assert_eq!(
+                fs::read_to_string(mods.join(format!("Mod{:03}/settings.cfg", n + 1))).unwrap(),
+                format!("keep-{}", n + 1)
+            );
         }
         assert_eq!(fs::read(mods.join("unrelated.package")).unwrap(), unrelated);
-        assert!(crate::mod_install_transaction::pending(&db).unwrap().is_empty());
+        assert!(crate::mod_install_transaction::pending(&db)
+            .unwrap()
+            .is_empty());
         let manifests = ownership::list(&db, installation_id).unwrap();
         assert_eq!(manifests.len(), 100);
-        assert!(manifests.iter().all(|m| m.revision == 2 && m.members.len() == 2
+        assert!(manifests.iter().all(|m| m.revision == 2
+            && m.members.len() == 2
             && m.members.iter().all(|member| member.index_matches)));
         println!("SMH_ACCEPTANCE mods=100 mutations=300 preserved=101 scan_ms={} prepare_ms={} review_ms={} install_ms={} rescan_ms={} total_ms={}",
             scanned_at.duration_since(started).as_millis(),

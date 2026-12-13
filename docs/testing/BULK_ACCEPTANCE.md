@@ -28,3 +28,18 @@ and all three scanner benchmarks passed. This evidence does not
 include the new 100-mod or container-startup gates. PR #137 is
 retargeted to main to qualify these gates together; do not merge
 prior stacked PRs independently.
+
+## Executed evidence — 2026-12-13
+
+Candidate `221651b871988ba29002b360f35274631a2288ac`:
+[Windows 100-mod job](https://github.com/Trigenys/sims-mod-health/actions/runs/49052004340/job/150883068669)
+passed. All 100 mods, 300 mutations and 101 preserved files verified.
+Recorded milliseconds: scan/manifest 1538, prepare 5416, review 1094,
+install 255899, rescan 183, total 264131. Installation dominates this
+small synthetic corpus; no network or real-library throughput claim.
+[Registry deployment smoke](https://github.com/Trigenys/sims-mod-health/actions/runs/49052004340/job/150883068632)
+passed Compose build, migration, HTTP readiness, empty catalog assertions,
+operator CLI help and disposable teardown. Registry 67 tests and frontend
+61 tests passed. Impact CI 14/15 jobs passed; only Rustfmt failed on the
+new acceptance fixture, so the ordinary native suite did not run on this
+head. Requalification required after formatting corrections.
