@@ -1,6 +1,7 @@
 import { useState } from "react";
 import brandLogo from "../../assets/brand-logo.svg";
 import { Button } from "../../components/ui/Button";
+import { LineIcon } from "../../components/ui/LineIcon";
 import { useI18n } from "../../i18n/i18n";
 import type { OverviewSnapshot } from "./overview.types";
 
@@ -54,11 +55,11 @@ export function QuickStartDashboard({ data, gameVersion, attention, scanning, on
       </div>
       <div className="guided-metrics">
         {[
-          { label: t("Game version"), value: gameVersion ?? t("Not detected"), icon: "⌂", action: onSetup, disabled: scanning },
-          { label: t("Indexed files"), value: number(data.indexedCount), icon: "▦", action: onLibrary, disabled: !data.hasInstallation },
-          { label: t("Needs attention"), value: number(attention), icon: "!", action: () => go("all"), disabled: !data.hasInstallation || scanning },
-          { label: t("Updates"), value: data.registryState === "ready" && gameReady ? number(data.healthCounts.updates) : t("Not checked"), icon: "↻", action: () => go("updates"), disabled: !data.hasInstallation || scanning }
-        ].map(m => <button key={m.label} type="button" className="guided-metric" aria-label={m.label + " " + m.value} disabled={m.disabled} onClick={m.action}><span aria-hidden="true">{m.icon}</span><div><small>{m.label}</small><strong>{m.value}</strong></div><b aria-hidden="true">›</b></button>)}
+          { label: t("Game version"), value: gameVersion ?? t("Not detected"), icon: "hard-drive", action: onSetup, disabled: scanning },
+          { label: t("Indexed files"), value: number(data.indexedCount), icon: "layers", action: onLibrary, disabled: !data.hasInstallation },
+          { label: t("Needs attention"), value: number(attention), icon: "alert-triangle", action: () => go("all"), disabled: !data.hasInstallation || scanning },
+          { label: t("Updates"), value: data.registryState === "ready" && gameReady ? number(data.healthCounts.updates) : t("Not checked"), icon: "refresh-cw", action: () => go("updates"), disabled: !data.hasInstallation || scanning }
+        ].map(m => <button key={m.label} type="button" className="guided-metric" aria-label={m.label + " " + m.value} disabled={m.disabled} onClick={m.action}><span aria-hidden="true"><LineIcon name={m.icon} /></span><div><small>{m.label}</small><strong>{m.value}</strong></div><b aria-hidden="true">›</b></button>)}
       </div>
       <div className="guided-main">
         <div className="guided-hero">
@@ -77,7 +78,7 @@ export function QuickStartDashboard({ data, gameVersion, attention, scanning, on
         <aside className="guided-checklist" aria-label={t("First steps")}>
           <h2>{t("First steps")}</h2>
           <ol>{steps.map((s,i) => <li key={i}><button type="button" className={i === next ? "guided-step guided-step--next" : "guided-step"} aria-current={i === next ? "step" : undefined} aria-label={s.label + " " + (s.done ? t("Completed") : s.opened ? t("Opened") : i === next ? t("Next step") : t("Not completed"))} disabled={s.disabled} onClick={s.action}>
-            <span className={s.done ? "guided-step-number guided-step-number--done" : "guided-step-number"} aria-hidden="true">{s.done ? "✓" : i+1}</span><span>{s.label}<small>{s.done ? t("Completed") : s.opened ? t("Opened") : i === next ? t("Next step") : t("Not completed")}</small></span>
+            <span className={s.done ? "guided-step-number guided-step-number--done" : "guided-step-number"} aria-hidden="true">{s.done ? <LineIcon name="check" size={14} /> : i+1}</span><span>{s.label}<small>{s.done ? t("Completed") : s.opened ? t("Opened") : i === next ? t("Next step") : t("Not completed")}</small></span>
           </button></li>)}</ol>
         </aside>
       </div>

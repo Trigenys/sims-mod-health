@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import { BrandLoader } from "../../components/ui/BrandLoader";
 import { Button } from "../../components/ui/Button";
+import { LineIcon } from "../../components/ui/LineIcon";
 import { Panel } from "../../components/ui/Panel";
 import { StatusBadge, type StatusTone } from "../../components/ui/StatusBadge";
 import { diagnosticsGateway, type DiagnosticsGateway } from "./diagnostics.gateway";
@@ -72,11 +74,7 @@ export function DiagnosticsPage({
   );
 
   if (!snapshot) {
-    return (
-      <section className="diagnostics-loading" role="status">
-        {t("Reading local diagnostic reports…")}
-      </section>
-    );
+    return <BrandLoader compact label={t("Reading local diagnostic reports…")} />;
   }
 
   return (
@@ -139,7 +137,7 @@ export function DiagnosticsPage({
 
       {snapshot.registryState !== "ready" && (
         <section className="diagnostics-state" role="status">
-          <span aria-hidden="true">!</span>
+          <span aria-hidden="true"><LineIcon name="alert-triangle" size={16} /></span>
           <div>
             <strong>
               {snapshot.registryState === "offline"
@@ -156,7 +154,7 @@ export function DiagnosticsPage({
 
       {snapshot.reports.length === 0 ? (
         <Panel className="diagnostics-empty">
-          <div className="diagnostics-empty__icon" aria-hidden="true">⌁</div>
+          <div className="diagnostics-empty__icon" aria-hidden="true"><LineIcon name="activity" size={22} /></div>
           <div>
             <h2>{t("No supported diagnostic report found")}</h2>
             <p>
@@ -199,7 +197,7 @@ function DiagnosticReportCard({ report }: { report: DiagnosticReport }) {
 
       {report.telemetryPreview.redactionsApplied > 0 && (
         <div className="privacy-chip">
-          <span aria-hidden="true">✓</span>
+          <LineIcon name="shield-check" size={14} />
           {t("{{count}} personal/path values redacted from telemetry preview", { count: report.telemetryPreview.redactionsApplied })}
         </div>
       )}
@@ -269,7 +267,7 @@ function CandidateCard({ candidate }: { candidate: DiagnosticCandidate }) {
 
       {candidate.canonical && (
         <div className="canonical-match">
-          <span aria-hidden="true">✓</span>
+          <LineIcon name="circle-check" size={16} />
           <div>
             <strong>
               {candidate.canonical.deterministic

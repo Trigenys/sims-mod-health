@@ -26,7 +26,12 @@ const cases = [
   { name: "library-1024x700", width: 1024, height: 700, path: "/?surface=library&visual=library", active: "Library" },
   { name: "library-1440x900", width: 1440, height: 900, path: "/?surface=library&visual=library", active: "Library" },
   { name: "detail-1024x700", width: 1024, height: 700, path: "/?surface=detail&mod=rpo&visual=detail", active: "Library" },
+  { name: "detail-1280x800", width: 1280, height: 800, path: "/?surface=detail&mod=rpo&visual=detail", active: "Library" },
   { name: "detail-1440x900", width: 1440, height: 900, path: "/?surface=detail&mod=rpo&visual=detail", active: "Library" },
+  { name: "detail-1920x1080", width: 1920, height: 1080, path: "/?surface=detail&mod=rpo&visual=detail", active: "Library" },
+  { name: "library-1280x800", width: 1280, height: 800, path: "/?surface=library&visual=library", active: "Library" },
+  { name: "library-1920x1080", width: 1920, height: 1080, path: "/?surface=library&visual=library", active: "Library" },
+  { name: "health-recovery-fr-1280x800", width: 1280, height: 800, path: "/?surface=health&tab=recovery&visual=health", active: "Santé", locale: "fr" },
   {
     name: "library-offline-1024x700",
     width: 1024,
@@ -140,7 +145,9 @@ const cases = [
 
 await mkdir(outputDir, { recursive: true });
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(
+  process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : undefined
+);
 const page = await browser.newPage();
 
 try {
@@ -219,7 +226,7 @@ try {
     }
 
     if (testCase.path.includes("visual=health-pack")) {
-      await page.getByRole("dialog", { name: "EP17" }).waitFor();
+      await page.getByRole("dialog", { name: /EP17/ }).waitFor();
     }
 
     if (testCase.path.includes("visual=health-conflicts")) {
@@ -284,6 +291,17 @@ try {
       }));
       if (!focus.active || focus.ring === "none") {
         throw new Error(testCase.name + " does not expose a visible detail focus state");
+      }
+      const overlap = await page.evaluate(() => {
+        const main = document.querySelector(".detail-main")?.getBoundingClientRect();
+        const side = document.querySelector(".detail-side")?.getBoundingClientRect();
+        if (!main || !side) return false;
+        const horizontal = main.right > side.left + 2 && side.right > main.left + 2;
+        const vertical = main.bottom > side.top + 2 && side.bottom > main.top + 2;
+        return horizontal && vertical;
+      });
+      if (overlap) {
+        throw new Error(testCase.name + " has overlapping Mod Detail columns");
       }
     }
 

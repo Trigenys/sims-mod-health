@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Topbar } from "../../components/layout/Topbar";
+import { BrandLoader } from "../../components/ui/BrandLoader";
 import { Button } from "../../components/ui/Button";
+import { LineIcon } from "../../components/ui/LineIcon";
 import { Panel } from "../../components/ui/Panel";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { GameInstallationSummary } from "../game-content/GameInstallationSummary";
@@ -31,13 +33,14 @@ type OverviewPageProps = {
   onOpenHealth?: (tab: "all" | "updates" | "conflicts") => void;
   onOpenDiscover?: () => void;
   onOpenLibrary?: () => void;
+  onGlobalSearch?: (query: string) => void;
 };
 
 export function OverviewPage({
   embedded = false,
   gateway = overviewGateway,
   contentGateway = gameContentGateway,
-  onOpenSettings, onStartGuide, onOpenHealth, onOpenDiscover, onOpenLibrary
+  onOpenSettings, onStartGuide, onOpenHealth, onOpenDiscover, onOpenLibrary, onGlobalSearch
 }: OverviewPageProps) {
   const { t, tx } = useI18n();
   const [data, setData] = useState<OverviewSnapshot | null>(null);
@@ -147,6 +150,7 @@ export function OverviewPage({
         onScan={data.hasInstallation ? runScan : undefined}
         scanning={scanning}
         scanDisabled={!data.hasInstallation}
+        onSearchSubmit={onGlobalSearch}
       />}
 
       {onStartGuide && onOpenHealth && onOpenLibrary && <QuickStartDashboard data={data} gameVersion={measurement.version} attention={unifiedAttention} scanning={scanning} onSetup={onStartGuide} onScan={() => void runScan()} onHealth={onOpenHealth} onLibrary={onOpenLibrary} />}
@@ -256,7 +260,7 @@ export function OverviewPage({
 
               {data.attention.length === 0 ? (
                 <div className="attention-empty">
-                  <span aria-hidden="true">✓</span>
+                  <span aria-hidden="true"><LineIcon name="circle-check" size={18} /></span>
                   <div>
                     <strong>{t("Nothing urgent found")}</strong>
                     <p>{t("We did not find anything that needs immediate action.")}</p>
@@ -274,7 +278,7 @@ export function OverviewPage({
                         <span>{localizeAttentionCreator(item.creator, t)} · {localizeOverviewDetail(item.detail, t)}</span>
                       </div>
                       <StatusBadge tone={item.tone}>{localizeAttentionBadge(item.badge, t)}</StatusBadge>
-                      <span className="row-arrow" aria-hidden="true">›</span>
+                      <span className="row-arrow" aria-hidden="true"><LineIcon name="chevron-right" size={16} /></span>
                     </button>
                   ))}
                 </div>
@@ -334,7 +338,7 @@ export function OverviewPage({
           </section>
 
           <Panel className="recommendation-strip" aria-labelledby="discover-title">
-            <div className="recommendation-icon" aria-hidden="true">✦</div>
+            <div className="recommendation-icon" aria-hidden="true"><LineIcon name="sparkles" size={20} /></div>
             <div>
               <span className="section-kicker">{t("Discover")}</span>
               <h2 id="discover-title">{t("Find mods that fit your current setup.")}</h2>
@@ -352,12 +356,7 @@ export function OverviewPage({
 
 function OverviewLoading() {
   const { t } = useI18n();
-  return (
-    <section className="overview-loading" role="status" aria-live="polite">
-      <span className="overview-loading__pulse" aria-hidden="true" />
-      <span>{t("Loading current installation health…")}</span>
-    </section>
-  );
+  return <BrandLoader label={t("Loading current installation health…")} />;
 }
 
 function OverviewStateBanner({
@@ -426,7 +425,12 @@ function OverviewStateBanner({
     <div className="overview-notices" aria-label={t("Overview data status")}>
       {notices.map((notice) => (
         <div className={"overview-notice overview-notice--" + notice.tone} key={notice.title}>
-          <span aria-hidden="true">{notice.tone === "danger" ? "×" : notice.tone === "update" ? "↻" : "!"}</span>
+          <span aria-hidden="true">
+            <LineIcon
+              name={notice.tone === "danger" ? "x-circle" : notice.tone === "update" ? "refresh-cw" : "alert-triangle"}
+              size={16}
+            />
+          </span>
           <div>
             <strong>{localizeOverviewDetail(notice.title, t)}</strong>
             <p>{localizeOverviewDetail(notice.detail, t)}</p>
@@ -468,7 +472,7 @@ function MeasurementNotice({
 
   return (
     <Panel className="measurement-notice" as="section">
-      <div className="measurement-notice__icon" aria-hidden="true">!</div>
+      <div className="measurement-notice__icon" aria-hidden="true"><LineIcon name="alert-triangle" size={18} /></div>
       <div>
         <span className="section-kicker">{t("SCORE PAUSED")}</span>
         <h2>{measurementTitle(reason, t)}</h2>

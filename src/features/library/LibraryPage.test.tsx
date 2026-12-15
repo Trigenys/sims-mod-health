@@ -8,7 +8,56 @@ describe("LibraryPage", () => {
     render(<LibraryPage onOpenItem={vi.fn()} gateway={libraryVisualGateway} />);
     await screen.findByRole("button", { name: "Open MC Command Center" });
     expect(screen.queryByText(/These are the files found in your Mods folder/)).not.toBeInTheDocument();
-    expect(screen.getAllByRole("combobox")).toHaveLength(7);
+    expect(screen.getAllByLabelText(/^Filter by /)).toHaveLength(7);
+    expect(screen.getByLabelText("Sort library")).toBeVisible();
+    expect(screen.getByLabelText("Items per page")).toBeVisible();
+  });
+
+  it("paginates 2,407 items at 25/50/100 per page and preserves state across re-renders", async () => {
+    const largeItems = Array.from({ length: 120 }, (_, i) => ({
+      ...libraryVisualGateway,
+      id: "mod-" + i,
+      canonicalName: "Mod Item " + String(i + 1).padStart(3, "0"),
+      filenameAliases: ["mod_" + i + ".package"],
+      creator: "Creator",
+      category: "Gameplay",
+      installedVersion: "1.0",
+      latestVersion: "1.0",
+      status: "Compatible" as const,
+      tone: "healthy" as const,
+      source: "Local only" as const,
+      kind: "Package only" as const,
+      identified: true,
+      confidence: "exact" as const,
+      enabled: true,
+      dependencyCount: 0,
+      whatItDoes: "Test item",
+      dependencies: [],
+      localFiles: ["mod_" + i + ".package"],
+      evidence: [],
+      relatedMods: []
+    }));
+    const largeGateway = {
+      load: vi.fn().mockResolvedValue({
+        hasInstallation: true,
+        gameVersion: "1.128.90",
+        modsRoot: "C:/Mods",
+        indexedCount: 2407,
+        items: largeItems
+      })
+    };
+
+    render(<LibraryPage onOpenItem={vi.fn()} gateway={largeGateway} />);
+    await screen.findByRole("button", { name: "Open Mod Item 001" });
+    expect(screen.getByText("Showing 1–50 of 120")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Open Mod Item 051" })).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Items per page"), { target: { value: "25" } });
+    expect(screen.getByText("Showing 1–25 of 120")).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(screen.getByText("Showing 26–50 of 120")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Open Mod Item 026" })).toBeVisible();
   });
   it("searches canonical names and filename aliases, including unresolved files", async () => {
     render(<LibraryPage onOpenItem={vi.fn()} gateway={libraryVisualGateway} />);

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { Topbar } from "../../components/layout/Topbar";
 import { Button } from "../../components/ui/Button";
+import { LineIcon } from "../../components/ui/LineIcon";
 import { Panel } from "../../components/ui/Panel";
 import { diagnosticsGateway } from "../diagnostics/diagnostics.gateway";
 import { gameContentGateway } from "../game-content/gameContent.gateway";
@@ -35,14 +36,20 @@ type InstallationCandidate = {
 };
 
 const sections: { value: SettingsSection; label: string; icon: string }[] = [
-  { value: "paths", label: "Game & folders", icon: "⌂" },
-  { value: "privacy", label: "Checks & Privacy", icon: "✓" },
-  { value: "scan", label: "Scan Behavior", icon: "↻" },
-  { value: "recovery", label: "Recovery & Data", icon: "◫" },
-  { value: "appearance", label: "Appearance", icon: "◐" }
+  { value: "paths", label: "Game & folders", icon: "folder" },
+  { value: "privacy", label: "Checks & Privacy", icon: "shield-check" },
+  { value: "scan", label: "Scan Behavior", icon: "refresh-cw" },
+  { value: "recovery", label: "Recovery & Data", icon: "rotate-ccw" },
+  { value: "appearance", label: "Appearance", icon: "sliders" }
 ];
 
-export function SettingsPage({ onStartGuide }: { onStartGuide?: () => void } = {}) {
+export function SettingsPage({
+  onStartGuide,
+  onGlobalSearch
+}: {
+  onStartGuide?: () => void;
+  onGlobalSearch?: (query: string) => void;
+} = {}) {
   const { t, tx } = useI18n();
   const [section, setSection] = useState<SettingsSection>("paths");
   const [installations, setInstallations] = useState<InstallationCandidate[]>([]);
@@ -111,6 +118,7 @@ export function SettingsPage({ onStartGuide }: { onStartGuide?: () => void } = {
         gameVersion={versionLabel(activeInstallation, t)}
         platform="Windows"
         indexedCount={0}
+        onSearchSubmit={onGlobalSearch}
       />
 
       <section className="settings-hero" aria-labelledby="settings-title">
@@ -142,7 +150,7 @@ export function SettingsPage({ onStartGuide }: { onStartGuide?: () => void } = {
               }
               onClick={() => setSection(item.value)}
             >
-              <span aria-hidden="true">{item.icon}</span>
+              <span aria-hidden="true"><LineIcon name={item.icon} /></span>
               {t(item.label as "Game & folders" | "Checks & Privacy" | "Scan Behavior" | "Recovery & Data" | "Appearance")}
             </button>
           ))}
@@ -457,7 +465,7 @@ function PathRow({ label, value }: { label: string; value: string }) {
 function PolicyCard({ title, detail }: { title: string; detail: string }) {
   return (
     <Panel className="settings-card">
-      <div className="settings-policy-icon" aria-hidden="true">✓</div>
+      <div className="settings-policy-icon" aria-hidden="true"><LineIcon name="shield-check" size={18} /></div>
       <h3>{title}</h3>
       <p>{detail}</p>
     </Panel>

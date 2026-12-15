@@ -172,25 +172,29 @@ describe("HealthPage", () => {
     expect(within(screen.getByRole("table", { name: "Health findings" })).getAllByRole("rowheader")[0]).toHaveTextContent("A");
   });
 
-  it("keeps detailed installation health accessible in its own tab", async () => {
+  it("keeps Health focused on five action tabs without duplicating Overview", async () => {
     render(<HealthPage gateway={gateway} contentGateway={contentGateway()} />);
-    const summary = await screen.findByRole("button", { name: "Library health" });
-    fireEvent.click(summary);
-    expect(await screen.findByLabelText("Sims 4 installation summary")).toBeVisible();
-    expect(screen.queryByRole("table", { name: "Health findings" })).not.toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: "Scan now" })).toHaveLength(1);
+    await screen.findByRole("table", { name: "Health findings" });
+    expect(screen.queryByRole("button", { name: "Library health" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Everything to review" })).toBeVisible();
+    expect(screen.getByRole("button", { name: /Updates/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: /Conflicts/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Diagnostics" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Recovery" })).toBeVisible();
   });
 
-  it("opens pack evidence progressively and keeps provider action contextual", async () => {
+  it("opens pack evidence progressively with official catalog metadata and keeps provider action contextual", async () => {
     const content = contentGateway();
     render(<HealthPage gateway={gateway} contentGateway={content} initialTab="updates" />);
 
     const pack = await screen.findByText("EP17");
     const card = pack.closest("tr");
     expect(card).not.toBeNull();
+    expect(within(card as HTMLElement).getByText("Life & Death")).toBeVisible();
     fireEvent.click(within(card as HTMLElement).getByRole("button", { name: "Review details" }));
 
-    const drawer = screen.getByRole("dialog", { name: "EP17" });
+    const drawer = screen.getByRole("dialog", { name: /Life & Death.*EP17/ });
+    expect(within(drawer).getByText("Installed locally")).toBeVisible();
     expect(within(drawer).getByText("Minimum game build")).toBeVisible();
     expect(within(drawer).getByText("1.128.90.1030")).toBeVisible();
 
