@@ -4248,3 +4248,13 @@ body {
 .guided-health-heading { margin:0; font-size:1.2rem; line-height:1.3; }
 .onboarding-scan-progress { padding:12px; border-radius:10px; background:#e1f6ec; }
 @media(max-width:1180px) { .guided-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } .guided-main { grid-template-columns:minmax(0,1fr) 200px; } .guided-hero { grid-template-columns:minmax(0,1fr); } .guided-hero img { display:none; } }
+
+.onboarding-folder { width:150px; height:auto; margin-top:-24px; filter:drop-shadow(0 10px 12px #13875c22); }
+.onboarding-dialog .setup-panel--compact { padding:12px; box-shadow:none; border:0; }
+.onboarding-dialog .setup-panel--compact .setup-panel__intro { padding:0; margin-bottom:10px; }
+.onboarding-dialog .setup-panel--compact .setup-panel__intro p { font-size:.8rem; margin:4px 0; }
+.onboarding-dialog .setup-panel--compact .setup-panel__icon { display:none; }
+.onboarding-dialog .setup-panel--compact .setup-checklist { gap:6px; }
+.onboarding-dialog .setup-panel--compact .setup-step { padding:8px 12px; }
+.onboarding-dialog .setup-panel--compact .setup-step__copy p { margin:2px 0; }
+.onboarding-dialog .setup-panel--compact .setup-panel__footer { position:sticky; bottom:0; background:#fff; padding:10px 0; z-index:1; }

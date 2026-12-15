@@ -148,7 +148,7 @@ export function OverviewPage({
       />
 
       {onStartGuide && onOpenHealth && onOpenLibrary && <QuickStartDashboard data={data} gameVersion={measurement.version} attention={unifiedAttention} scanning={scanning} onSetup={onStartGuide} onScan={() => void runScan()} onHealth={onOpenHealth} onLibrary={onOpenLibrary} />}
-      <OverviewStateBanner data={data} scanning={scanning} scanError={scanError} />
+      <OverviewStateBanner data={data} scanning={scanning} scanError={scanError} compact={Boolean(onStartGuide)} />
 
       {!data.hasInstallation ? (
         <SimsSetupPanel onScanComplete={refresh} />
@@ -359,11 +359,13 @@ function OverviewLoading() {
 function OverviewStateBanner({
   data,
   scanning,
-  scanError
+  scanError,
+  compact = false
 }: {
   data: OverviewSnapshot;
   scanning: boolean;
   scanError: string | null;
+  compact?: boolean;
 }) {
   const { t, tx } = useI18n();
   const notices = useMemo(() => {
@@ -397,13 +399,13 @@ function OverviewStateBanner({
       });
     }
 
-    if (data.registryState === "offline") {
+    if (!compact && data.registryState === "offline") {
       result.push({
         tone: "muted",
         title: "Online checks are temporarily unavailable",
         detail: "Your local scan still works. Mod names, compatibility and update information may be incomplete until online checks are available again."
       });
-    } else if (data.registryState === "partial") {
+    } else if (!compact && data.registryState === "partial") {
       result.push({
         tone: "warning",
         title: "Some online checks are unavailable",
@@ -412,7 +414,7 @@ function OverviewStateBanner({
     }
 
     return result;
-  }, [data, scanning, scanError]);
+  }, [data, scanning, scanError, compact]);
 
   if (notices.length === 0) return null;
 

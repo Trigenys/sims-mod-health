@@ -10,13 +10,15 @@ type SimsSetupPanelProps = {
   gateway?: SetupGateway;
   onScanComplete: () => Promise<void> | void;
   onBusyChange?: (busy: boolean) => void;
+  compact?: boolean;
 };
 
 export function SimsSetupPanel({
   gateway = setupGateway,
   onScanComplete,
-  onBusyChange
-}: SimsSetupPanelProps) {
+  onBusyChange,
+  compact = false
+}: SimsSetupPanelProps {
   const { t } = useI18n();
   const [game, setGame] = useState<GameContentInstallation | null>(null);
   const [userRoot, setUserRoot] = useState<UserInstallationCandidate | null>(null);
@@ -113,12 +115,12 @@ export function SimsSetupPanel({
   };
 
   return (
-    <Panel className="setup-panel" aria-labelledby="setup-title">
+    <Panel className={compact ? "setup-panel setup-panel--compact" : "setup-panel"} aria-labelledby={compact ? "onboarding-title" : "setup-title"}>
       <div className="setup-panel__intro">
         <div className="setup-panel__icon" aria-hidden="true">✓</div>
         <div>
           <span className="section-kicker">{t("FIRST SETUP")}</span>
-          <h1 id="setup-title">{t("Connect your Sims 4 installation")}</h1>
+          {!compact && <h1 id="setup-title">{t("Connect your Sims 4 installation")}</h1>}
           <p>
             {t("Before scanning your mods, Sims Mod Health needs to know where your game and Sims 4 files are. We try to find them automatically first.")}
           </p>

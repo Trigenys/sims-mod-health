@@ -22,7 +22,8 @@ export function Onboarding({ onClose, onFinish, gateway = overviewGateway, setup
   setup?: SetupGateway;
   initialStep?: 1 | 2;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const number = (value: number) => value.toLocaleString(locale === "fr" ? "fr-FR" : "en-US");
   const dialog = useRef<HTMLDialogElement>(null);
   const [step, setStep] = useState<number>(initialStep);
   const [snapshot, setSnapshot] = useState<OverviewSnapshot | null>(null);
@@ -70,7 +71,7 @@ export function Onboarding({ onClose, onFinish, gateway = overviewGateway, setup
         <Button variant="text" disabled={busy || (step === 2 && setupBusy)} aria-label={t("Close guide")} onClick={onClose}>×</Button>
       </header>
       {step === 1 && <div className="onboarding-welcome">
-        <div className="onboarding-art" aria-hidden="true"><img src={brandLogo} alt="" /><span>▰</span></div>
+        <div className="onboarding-art" aria-hidden="true"><img src={brandLogo} alt="" /><svg className="onboarding-folder" viewBox="0 0 160 110" aria-hidden="true"><path d="M12 20Q12 10 22 10H60L75 24H138Q148 24 148 34V93Q148 103 138 103H22Q12 103 12 93Z" fill="#70c8a4"/><path d="M20 34H143Q154 34 150 45L138 96Q136 103 126 103H22Q12 103 14 92L20 34Z" fill="#b3ebd5"/><path d="M81 47L95 67L81 86L67 67Z" fill="#37ad83"/><path d="M81 47L81 67L67 67Z" fill="#8bd9b7"/></svg></div>
         <div>
           <h1 id="onboarding-title">{t("Welcome to Sims Mod Health")}</h1>
           <p>{t("Connect your game, scan your files and prepare mod updates.")}</p>
@@ -85,15 +86,15 @@ export function Onboarding({ onClose, onFinish, gateway = overviewGateway, setup
       </div>}
       {step === 2 && <div>
         <h1 id="onboarding-title">{t("Connect and scan")}</h1>
-        <SimsSetupPanel gateway={setup} onScanComplete={scanned} onBusyChange={setSetupBusy} />
+        <SimsSetupPanel compact gateway={setup} onScanComplete={scanned} onBusyChange={setSetupBusy} />
         {setupBusy && progress && <p className="onboarding-scan-progress" role="status">{t("{{seen}} seen · {{hashed}} hashed · {{skipped}} unchanged", { seen: progress.filesSeen, hashed: progress.filesHashed, skipped: progress.filesSkipped })}</p>}
         <Button variant="text" disabled={setupBusy} onClick={onClose}>{t("Skip for now")}</Button>
       </div>}
       {step === 3 && snapshot && <div>
         <h1 id="onboarding-title">{t("Your library is ready to review")}</h1>
         <div className="onboarding-metrics">
-          <div><small>{t("Indexed files")}</small><strong>{snapshot.indexedCount.toLocaleString()}</strong></div>
-          <div><small>{t("Needs attention")}</small><strong>{snapshot.attentionCount.toLocaleString()}</strong></div>
+          <div><small>{t("Indexed files")}</small><strong>{number(snapshot.indexedCount)}</strong></div>
+          <div><small>{t("Needs attention")}</small><strong>{number(snapshot.attentionCount)}</strong></div>
           <div><small>{t("Game version")}</small><strong>{snapshot.gameVersion ?? t("Not detected")}</strong></div>
         </div>
         <p>{snapshot.registryState === "ready" ? t("Review the findings before changing any files.") : t("Online checks are incomplete. Your local results are still available.")}</p>

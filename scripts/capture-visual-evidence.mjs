@@ -282,7 +282,7 @@ try {
 
     await page.screenshot({
       path: outputDir + "/" + testCase.name + ".png",
-      fullPage: true
+      fullPage: !testCase.path.includes("visual=onboarding")
     });
     if (testCase.path.includes("visual=onboarding")) {
       await page.getByRole("button", { name: "Commencer", exact: true }).click();
