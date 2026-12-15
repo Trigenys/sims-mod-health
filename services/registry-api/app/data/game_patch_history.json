@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "2026-12-15.9",
+  "catalog_version": "2026-12-15.10",
   "retrieved_on": "2026-12-15",
   "coverage": "partial",
   "sources": {
@@ -1680,6 +1680,18 @@
       "version": "1.103.250.1020",
       "released_on": "2023-12-05",
       "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-12-05-2023"
+    },
+    {
+      "platform": "mac",
+      "version": "1.103.315.1220",
+      "released_on": "2023-12-14",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-12-14-2023"
+    },
+    {
+      "platform": "windows",
+      "version": "1.103.315.1020",
+      "released_on": "2023-12-14",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-12-14-2023"
     },
     {
       "platform": "mac",

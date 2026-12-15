@@ -68,23 +68,38 @@ def parse_article(url: str, html: str) -> list[dict]:
         raise ValueError("unapproved publisher article URL")
     visible = " ".join(parse_page(html).text)
     visible = "".join(ch for ch in unicodedata.normalize("NFKC", visible) if unicodedata.category(ch) != "Cf")
-    match = DATE.search(visible)
-    if not match:
+    if re.search(r"we (?:are|'re) sorry, we can't seem to find the page", visible, re.I):
+        raise ValueError("publisher soft 404")
+    dates = list(DATE.finditer(visible))
+    if not dates:
         raise ValueError("explicit update date missing")
-    m, day, y = map(int, match.groups())
-    released = date(y, m, day).isoformat()
-    # Restrict extraction to header immediately after the explicit update date.
-    # Do not mistake versions mentioned in the article body for release builds.
-    header = visible[match.end():match.end() + 400]
-    matches = list(BUILD.finditer(header))
-    if not matches or matches[0].start() > 80:
+    headers: dict[tuple[str, str], str] = {}
+    for i, match in enumerate(dates):
+        # The headline can repeat the date before the actual platform header.
+        # Never cross the next dated header or arbitrary prose to find a build.
+        stop = min(match.end() + 400, dates[i + 1].start() if i + 1 < len(dates) else len(visible))
+        header = visible[match.end():stop]
+        first = BUILD.search(header)
+        if not first or not re.fullmatch(r"[\s:;–—\-]*", header[:first.start()]):
+            continue
+        m, day, y = map(int, match.groups())
+        released = date(y, m, day).isoformat()
+        last_end = first.start()
+        for entry in BUILD.finditer(header, first.start()):
+            if not re.fullmatch(r"[\s/|,;:–—\-]*", header[last_end:entry.start()]):
+                break
+            platform = "mac" if entry[1].lower() == "mac" else "windows"
+            key = (released, platform)
+            if key in headers and headers[key] != entry[2]:
+                raise ValueError("conflicting platform builds in header")
+            headers[key] = entry[2]
+            last_end = entry.end()
+    if not headers:
         raise ValueError("explicit platform build missing")
-    found: dict[str, str] = {}
-    for entry in matches:
-        platform = "mac" if entry[1].lower() == "mac" else "windows"
-        if platform in found and found[platform] != entry[2]:
-            raise ValueError("conflicting platform builds in header")
-        found[platform] = entry[2]
+    if len({day for day, platform in headers}) != 1:
+        raise ValueError("conflicting dated platform headers")
+    released = next(iter(headers))[0]
+    found = {platform: version for (_, platform), version in headers.items()}
     return [
         {"platform": platform, "version": version, "released_on": released,
          "source_url": url, "page_sha256": hashlib.sha256(html.encode("utf-8")).hexdigest()}
@@ -125,7 +140,7 @@ def article_variants(url: str) -> list[str]:
         return [url]
     month, day, year = map(int, match.groups())
     root = url[:match.start()]
-    return list(dict.fromkeys([url, f"{root}/update-{month:02d}-{day:02d}-{year}"]))
+    return list(dict.fromkeys([url, f"{root}/update-{month:02d}-{day:02d}-{year}", f"{root}/update-{month}-{day:02d}-{year}", f"{root}/update-{month:02d}-{day}-{year}"]))
 
 
 def fetch_article(client: httpx.Client, url: str) -> list[dict]:

@@ -73,3 +73,18 @@ def test_older_publisher_format_and_padded_alias():
     assert len(requested) == 2
     assert {row["version"] for row in records} == {"1.97.62.1020", "1.97.62.1220"}
     assert all(row["source_url"].endswith("update-04-26-2023") for row in records)
+
+
+def test_repeated_heading_and_real_platform_header():
+    html = "<h1>Update 12/14/2023</h1><p>December 14, 2023</p><p>Update 12/14/2023</p><p>PC: 1.103.315.1020 / Mac: 1.103.315.1220</p>"
+    rows = parse_article(ROOT + "/update-12-14-2023", html)
+    assert {(r["platform"], r["version"]) for r in rows} == {("windows", "1.103.315.1020"), ("mac", "1.103.315.1220")}
+
+
+def test_does_not_read_arbitrary_prose_or_soft_404():
+    with pytest.raises(ValueError, match="explicit platform build missing"):
+        parse_article(URL, "<p>Update 12/2/2025</p><p>Players reported PC: 1.2.3.4</p>")
+    with pytest.raises(ValueError, match="soft 404"):
+        parse_article(URL, "<p>We are sorry, we can't seem to find the page you were looking for.</p>")
+    with pytest.raises(ValueError, match="conflicting dated"):
+        parse_article(URL, "<p>Update 12/2/2025 PC: 1.2.3.4</p><p>Update 12/3/2025 PC: 1.2.3.5</p>")
