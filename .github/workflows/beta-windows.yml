@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   build-validate:
@@ -102,11 +103,21 @@ jobs:
           path: ${{ runner.temp }}/msi-authenticode.json
           if-no-files-found: error
 
-      - name: Qualify migration from published beta.6
+      - name: Retrieve exact previously delivered beta.7 MSI
+        uses: actions/download-artifact@v6
+        with:
+          name: sims-mod-health-windows-validation
+          run-id: 49500689825
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/smh-beta7-baseline
+
+      - name: Qualify direct upgrade from delivered beta.7
         shell: pwsh
         env:
           MSI_PATH: ${{ steps.installer.outputs.path }}
-        run: ./scripts/release/validate-beta-upgrade.ps1 -CandidateMsi $env:MSI_PATH -ExpectedMsiVersion "${{ steps.candidate.outputs.msi_version }}"
+        run: |
+          $previous = Join-Path $env:RUNNER_TEMP 'smh-beta7-baseline/Sims-Mod-Health-v0.1.0-beta.7-windows-x64.msi'
+          ./scripts/release/validate-beta-upgrade.ps1 -CandidateMsi $env:MSI_PATH -ExpectedMsiVersion "${{ steps.candidate.outputs.msi_version }}" -PreviousMsi $previous
 
       - name: Upload validated installer evidence
         uses: actions/upload-artifact@v6

@@ -58,15 +58,16 @@ export function Onboarding({ onClose, onFinish, gateway = overviewGateway, setup
       throw new Error(t("The scan has not completed yet."));
     }
     setSnapshot(current);
+    setSetupBusy(false);
     setStep(3);
   };
   return (
     <dialog ref={dialog} className="onboarding-dialog" aria-labelledby="onboarding-title"
-      onCancel={(event) => { event.preventDefault(); if (!busy && !setupBusy) onClose(); }}>
+      onCancel={(event) => { event.preventDefault(); if (!busy && (step !== 2 || !setupBusy)) onClose(); }}>
       <header className="onboarding-header">
         <strong>{t("Step {{step}} of 4", { step })}</strong>
         <div className="onboarding-dots" aria-hidden="true">{[1,2,3,4].map(n => <span key={n} className={n <= step ? "done" : ""} />)}</div>
-        <Button variant="text" disabled={busy || setupBusy} aria-label={t("Close guide")} onClick={onClose}>×</Button>
+        <Button variant="text" disabled={busy || (step === 2 && setupBusy)} aria-label={t("Close guide")} onClick={onClose}>×</Button>
       </header>
       {step === 1 && <div className="onboarding-welcome">
         <div className="onboarding-art" aria-hidden="true"><img src={brandLogo} alt="" /><span>▰</span></div>

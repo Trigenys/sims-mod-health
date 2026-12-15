@@ -71,6 +71,9 @@ assert.ok(validationWorkflow.includes('-ExpectedMsiVersion'));
 const upgradeScript = await readFile("scripts/release/validate-beta-upgrade.ps1", "utf8");
 assert.ok(!upgradeScript.includes("Invoke-Installer '/x' $old"));
 assert.ok(upgradeScript.includes("BETA6_DIRECT_UPGRADE_OK"));
+assert.ok(upgradeScript.includes("BETA7_DIRECT_UPGRADE_OK"));
+assert.ok(validationWorkflow.includes("run-id: 49500689825"));
+assert.ok(validationWorkflow.includes("-PreviousMsi $previous"));
 assert.ok(upgradeScript.includes("UpgradeCode"));
 assert.ok(upgradeScript.includes("PSChildName"));
 
