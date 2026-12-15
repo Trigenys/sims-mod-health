@@ -19,14 +19,28 @@ ROOT = "https://www.ea.com/games/the-sims/the-sims-4/news"
 MAX_BYTES = 4_000_000
 MAX_PAGES = 240
 LIVE_SAMPLE_URLS = (ROOT + "/update-12-10-2026", ROOT + "/update-3-17-2026")
-ARTICLE = re.compile(r"^/(?:en/|en-us/)?games/the-sims/the-sims-4/news/update-\d{1,2}-\d{1,2}-\d{2,4}/?$")
+ARTICLE = re.compile(r"^/(?:(?:en|en-us|fr|fr-fr)/)?games/the-sims/the-sims-4/news/update-\d{1,2}-\d{1,2}-\d{2,4}/?$")
+# Older EA content has been indexed under other official EA news paths.
+# Only explicitly reviewed exact aliases are accepted; never crawl other games.
+REVIEWED_ALIASES = frozenset({
+    "https://www.ea.com/games/battlefield/news/update-notes-jan-21-2021",
+    "https://www.ea.com/games/battlefield/news/update-3-23-2021",
+    "https://www.ea.com/ea-studios/motive/news/update-4-27-2021",
+    "https://www.ea.com/games/battlefield/news/update-4-28-2021",
+    "https://www.ea.com/ea-studios/motive/news/update-5-27-2021",
+    "https://www.ea.com/ko-kr/news/update-8-24-2021",
+    "https://www.ea.com/games/battlefield/news/update-9-21-2021",
+    "https://www.ea.com/fr-fr/news/update-11-30-2021",
+    "https://www.ea.com/ea-studios/motive/news/update-01-25-2022",
+})
 DATE = re.compile(r"\bUpdate\s*:?\s*(\d{1,2})\s*[/.-]\s*(\d{1,2})\s*[/.-]\s*(\d{4}|\d{2})\b", re.I)
+DATE_FR = re.compile(r"\bMise à jour(?: du)?\s*:?\s*(\d{1,2})\s*[/.-]\s*(\d{1,2})\s*[/.-]\s*(\d{4}|\d{2})\b", re.I)
 BUILD = re.compile(r"\b(PC|Windows|Mac)\s*(?:Version\s*)?[:\-–]?\s*(1\.\d+\.\d+\.\d+)\b", re.I)
 
 
 def allowed_article(url: str) -> bool:
     p = urlsplit(url)
-    return p.scheme == "https" and p.netloc == "www.ea.com" and not p.query and not p.fragment and bool(ARTICLE.fullmatch(p.path))
+    return p.scheme == "https" and p.netloc == "www.ea.com" and not p.query and not p.fragment and (bool(ARTICLE.fullmatch(p.path)) or url in REVIEWED_ALIASES)
 
 
 class Page(HTMLParser):
@@ -70,19 +84,21 @@ def parse_article(url: str, html: str) -> list[dict]:
     visible = "".join(ch for ch in unicodedata.normalize("NFKC", visible) if unicodedata.category(ch) != "Cf")
     if re.search(r"we (?:are|'re) sorry, we can't seem to find the page", visible, re.I):
         raise ValueError("publisher soft 404")
-    dates = list(DATE.finditer(visible))
+    dates = sorted([(match, False) for match in DATE.finditer(visible)] + [(match, True) for match in DATE_FR.finditer(visible)], key=lambda item: item[0].start())
     if not dates:
         raise ValueError("explicit update date missing")
     headers: dict[tuple[str, str], str] = {}
-    for i, match in enumerate(dates):
+    for i, (match, day_first) in enumerate(dates):
         # The headline can repeat the date before the actual platform header.
         # Never cross the next dated header or arbitrary prose to find a build.
-        stop = min(match.end() + 400, dates[i + 1].start() if i + 1 < len(dates) else len(visible))
+        stop = min(match.end() + 400, dates[i + 1][0].start() if i + 1 < len(dates) else len(visible))
         header = visible[match.end():stop]
         first = BUILD.search(header)
         if not first or not re.fullmatch(r"[\s:;–—\-]*", header[:first.start()]):
             continue
         m, day, y = map(int, match.groups())
+        if day_first:
+            m, day = day, m
         if len(match.group(3)) == 2:
             y += 2000  # The Sims 4 was released in 2014.
         if not 2014 <= y <= 2100:
@@ -140,7 +156,7 @@ def fetch(client: httpx.Client, url: str) -> str:
 def article_variants(url: str) -> list[str]:
     """Try dated aliases without changing the publisher's date or build facts."""
     match = re.search(r"/update-(\d{1,2})-(\d{1,2})-(\d{4})/?$", url)
-    if not match:
+    if not match or url in REVIEWED_ALIASES:
         return [url]
     month, day, year = map(int, match.groups())
     root = url[:match.start()]

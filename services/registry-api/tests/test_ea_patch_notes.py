@@ -97,3 +97,16 @@ def test_two_digit_publisher_year_from_real_header():
     assert {row["released_on"] for row in rows} == {"2025-06-17"}
     with pytest.raises(ValueError, match="outside supported"):
         parse_article(URL, "<p>Update 6/17/13 PC: 1.115.253.1020</p>")
+
+
+def test_french_publisher_date_and_reviewed_alias_scope():
+    from app.sources.ea_patch_notes import allowed_article, article_variants
+
+    url = "https://www.ea.com/fr-fr/news/update-11-30-2021"
+    rows = parse_article(url, "<h1>Mise à jour du 30/11/2021</h1><p>PC : 1.82.99.1030 / Mac : 1.82.99.1230</p>")
+    assert {row["released_on"] for row in rows} == {"2021-11-30"}
+    assert {row["version"] for row in rows} == {"1.82.99.1030", "1.82.99.1230"}
+    assert article_variants(url) == [url]
+    assert not allowed_article("https://www.ea.com/games/battlefield/news/update-1-1-2021")
+    assert not allowed_article(url + "?redirect=evil")
+    assert not allowed_article(url.replace("www.ea.com", "example.com"))

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "2026-12-15.12",
+  "catalog_version": "2026-12-15.13",
   "retrieved_on": "2026-12-15",
   "coverage": "partial",
   "sources": {
@@ -1633,6 +1633,96 @@
     },
     {
       "platform": "mac",
+      "version": "1.70.84.1220",
+      "released_on": "2021-01-21",
+      "source_url": "https://www.ea.com/games/battlefield/news/update-notes-jan-21-2021",
+      "evidence_kind": "ea_indexed_article",
+      "retrieval_status": "indexed_publisher_text",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "windows",
+      "version": "1.70.84.1020",
+      "released_on": "2021-01-21",
+      "source_url": "https://www.ea.com/games/battlefield/news/update-notes-jan-21-2021",
+      "evidence_kind": "ea_indexed_article",
+      "retrieval_status": "indexed_publisher_text",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "mac",
+      "version": "1.72.28.1230",
+      "released_on": "2021-03-23",
+      "source_url": "https://www.ea.com/games/battlefield/news/update-3-23-2021",
+      "evidence_kind": "ea_indexed_article",
+      "retrieval_status": "indexed_publisher_text",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "windows",
+      "version": "1.72.28.1030",
+      "released_on": "2021-03-23",
+      "source_url": "https://www.ea.com/games/battlefield/news/update-3-23-2021",
+      "evidence_kind": "ea_indexed_article",
+      "retrieval_status": "indexed_publisher_text",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "mac",
+      "version": "1.73.48.1230",
+      "released_on": "2021-04-27",
+      "source_url": "https://www.ea.com/ea-studios/motive/news/update-4-27-2021",
+      "evidence_kind": "ea_indexed_article",
+      "retrieval_status": "indexed_publisher_text",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "windows",
+      "version": "1.73.48.1030",
+      "released_on": "2021-04-27",
+      "source_url": "https://www.ea.com/ea-studios/motive/news/update-4-27-2021",
+      "evidence_kind": "ea_indexed_article",
+      "retrieval_status": "indexed_publisher_text",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "mac",
+      "version": "1.73.57.1230",
+      "released_on": "2021-04-28",
+      "source_url": "https://www.ea.com/games/battlefield/news/update-4-28-2021",
+      "evidence_kind": "ea_indexed_article",
+      "retrieval_status": "indexed_publisher_text",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "windows",
+      "version": "1.73.57.1030",
+      "released_on": "2021-04-28",
+      "source_url": "https://www.ea.com/games/battlefield/news/update-4-28-2021",
+      "evidence_kind": "ea_indexed_article",
+      "retrieval_status": "indexed_publisher_text",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "mac",
+      "version": "1.75.125.1230",
+      "released_on": "2021-05-27",
+      "source_url": "https://www.ea.com/ea-studios/motive/news/update-5-27-2021",
+      "evidence_kind": "ea_indexed_article",
+      "retrieval_status": "indexed_publisher_text",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "windows",
+      "version": "1.75.125.1030",
+      "released_on": "2021-05-27",
+      "source_url": "https://www.ea.com/ea-studios/motive/news/update-5-27-2021",
+      "evidence_kind": "ea_indexed_article",
+      "retrieval_status": "indexed_publisher_text",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "mac",
       "version": "1.76.81.1220",
       "released_on": "2021-06-29",
       "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/pcmacconsole-patch-notes---june-29th-2021/8683046",
@@ -1658,6 +1748,78 @@
       "released_on": "2021-07-27",
       "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/patch-notes---july-27th-2021/8648572",
       "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.78.58.1230",
+      "released_on": "2021-08-24",
+      "source_url": "https://www.ea.com/ko-kr/news/update-8-24-2021",
+      "evidence_kind": "ea_indexed_article",
+      "retrieval_status": "indexed_publisher_text",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "windows",
+      "version": "1.78.58.1030",
+      "released_on": "2021-08-24",
+      "source_url": "https://www.ea.com/ko-kr/news/update-8-24-2021",
+      "evidence_kind": "ea_indexed_article",
+      "retrieval_status": "indexed_publisher_text",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "mac",
+      "version": "1.80.69.1230",
+      "released_on": "2021-09-21",
+      "source_url": "https://www.ea.com/games/battlefield/news/update-9-21-2021",
+      "evidence_kind": "ea_indexed_article",
+      "retrieval_status": "indexed_publisher_text",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "windows",
+      "version": "1.80.69.1030",
+      "released_on": "2021-09-21",
+      "source_url": "https://www.ea.com/games/battlefield/news/update-9-21-2021",
+      "evidence_kind": "ea_indexed_article",
+      "retrieval_status": "indexed_publisher_text",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "mac",
+      "version": "1.82.99.1230",
+      "released_on": "2021-11-30",
+      "source_url": "https://www.ea.com/fr-fr/news/update-11-30-2021",
+      "evidence_kind": "ea_indexed_article",
+      "retrieval_status": "indexed_publisher_text",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "windows",
+      "version": "1.82.99.1030",
+      "released_on": "2021-11-30",
+      "source_url": "https://www.ea.com/fr-fr/news/update-11-30-2021",
+      "evidence_kind": "ea_indexed_article",
+      "retrieval_status": "indexed_publisher_text",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "mac",
+      "version": "1.83.24.1230",
+      "released_on": "2022-01-25",
+      "source_url": "https://www.ea.com/ea-studios/motive/news/update-01-25-2022",
+      "evidence_kind": "ea_indexed_article",
+      "retrieval_status": "indexed_publisher_text",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "windows",
+      "version": "1.83.24.1030",
+      "released_on": "2022-01-25",
+      "source_url": "https://www.ea.com/ea-studios/motive/news/update-01-25-2022",
+      "evidence_kind": "ea_indexed_article",
+      "retrieval_status": "indexed_publisher_text",
+      "reviewed_on": "2026-12-15"
     },
     {
       "platform": "mac",
@@ -1756,6 +1918,24 @@
       "released_on": "2022-11-01",
       "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/mise-%C3%A0-jour-du-011122---pr%C3%A9paration-pour-pastel-et-objets-du-quotidien/8705660",
       "evidence_kind": "ea_published_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.93.146.1220",
+      "released_on": "2022-11-22",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-11-22-2022",
+      "evidence_kind": "ea_indexed_article",
+      "retrieval_status": "indexed_publisher_text",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "windows",
+      "version": "1.93.146.1020",
+      "released_on": "2022-11-22",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-11-22-2022",
+      "evidence_kind": "ea_indexed_article",
+      "retrieval_status": "indexed_publisher_text",
+      "reviewed_on": "2026-12-15"
     },
     {
       "platform": "mac",
