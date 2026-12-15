@@ -1116,7 +1116,19 @@ const fr = {
   "Scripts": "Scripts",
   "Packages": "Packages",
   "Patch release date": "Date de sortie du patch",
-  "Latest build in offline catalog": "Dernier patch du catalogue hors ligne"
+  "Latest build in offline catalog": "Dernier patch du catalogue hors ligne",
+  "View copies": "Voir les copies",
+  "Exact duplicate files": "Fichiers en double identiques",
+  "Recommended action": "Action recommandée",
+  "Keep one copy": "Garder 1 seule copie",
+  "These files are byte-for-byte identical. Keep a single copy in your Mods folder, remove the extra copies in Windows File Explorer, then run a scan again.": "Ces fichiers sont strictement identiques (même empreinte). Conservez une seule copie dans votre dossier Mods, supprimez les doublons superflus dans l’Explorateur Windows, puis relancez une analyse.",
+  "Loading duplicate file paths…": "Chargement des chemins des copies…",
+  "Could not load exact file paths from local storage.": "Impossible de charger les chemins exacts depuis l’index local.",
+  "No matching duplicate copies found in the current index.": "Aucune copie en double correspondante trouvée dans l’index actuel.",
+  "Close duplicate details": "Fermer les détails du doublon",
+  "Open in Library": "Ouvrir dans la Bibliothèque",
+  "Copies found": "Copies trouvées",
+  "SHA-256 fingerprint": "Empreinte SHA-256"
 } as const;
 
 export type TranslationKey = keyof typeof fr;

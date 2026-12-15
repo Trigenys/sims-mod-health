@@ -340,7 +340,7 @@ try {
   // Effective CSS viewport + DPR stress: equivalent to 1920x1080 at 100/125/150%.
   // This is a browser layout test, not a native Windows display-setting test.
   for (const scale of [1, 1.25, 1.5]) {
-    const context = await browser.newContext({ viewport: { width: Math.floor(1920 / scale), height: Math.floor(1080 / scale) }, deviceScaleFactor: scale });
+    const context = await browser.newContext({ locale: "en-US", viewport: { width: Math.floor(1920 / scale), height: Math.floor(1080 / scale) }, deviceScaleFactor: scale });
     const stress = await context.newPage();
     try {
       for (const count of [2407, 10000]) {

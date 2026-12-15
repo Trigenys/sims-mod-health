@@ -170,11 +170,10 @@ body {
   position: sticky;
   top: 0;
   z-index: 30;
-  min-height: 58px;
-  height: auto;
+  height: 60px;
+  min-height: 60px;
   padding: 8px 0;
-  background: rgba(247, 249, 255, 0.94);
-  backdrop-filter: blur(8px);
+  background: var(--color-bg);
   border-bottom: 1px solid var(--color-line);
 }
 
@@ -796,7 +795,24 @@ body {
 
 /* ---------- Health, Pack Grouping & Conflict Clarity ---------- */
 .health-tabs {
-  top: 58px;
+  position: sticky;
+  top: 60px;
+  z-index: 25;
+  background: var(--color-surface);
+  box-shadow: 0 -8px 0 0 var(--color-bg), 0 8px 18px -14px rgba(15, 23, 42, 0.18);
+}
+
+.health-layout--drawer .game-content-drawer,
+.health-layout--drawer .conflict-evidence-drawer,
+.health-layout--drawer .duplicate-detail-drawer {
+  position: sticky;
+  top: 122px;
+  max-height: calc(100vh - 136px);
+  overflow: auto;
+}
+
+.health-table-wrap {
+  scroll-margin-top: 124px;
 }
 
 .health-table {
