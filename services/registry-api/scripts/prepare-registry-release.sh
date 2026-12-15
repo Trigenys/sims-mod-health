@@ -14,13 +14,17 @@ mkdir -m 700 -- "$output"
 temporary="$(mktemp -d)"
 trap 'rm -rf -- "$temporary"' EXIT
 # Export committed bytes only; exclude working-tree secrets and untracked files.
-git -C "$root" archive "$revision" services/registry-api docs/registry/OPERATIONS.md | tar -xf - -C "$temporary"
+# Preserve Git archive read/traverse modes inside the private temporary root.
+# The process umask protects the delivered bundle, not files copied into the image.
+git -C "$root" -c tar.umask=0022 archive "$revision" services/registry-api docs/registry/OPERATIONS.md | tar --extract --same-permissions --file=- --directory="$temporary"
 src="$temporary/services/registry-api"
 image="sims-mod-health-registry:$revision"
 docker build --label "org.opencontainers.image.revision=$revision" --tag "$image" "$src"
 [[ "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$image")" == linux/amd64 ]]
 [[ "$(docker image inspect --format '{{.Config.User}}' "$image")" == 10001 ]]
 [[ "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$image")" == "$revision" ]]
+docker run --rm --network none --read-only "$image" python -c 'from pathlib import Path; import os; assert os.getuid() == 10001; assert Path("/app/alembic.ini").is_file(); Path("/app/alembic.ini").read_text(); Path("/app/migrations/env.py").read_text(); Path("/app/app/data/game_patch_history.json").read_text()'
+docker run --rm --network none --read-only "$image" alembic heads
 image_id="$(docker image inspect --format '{{.Id}}' "$image")"
 docker save "$image" | gzip -1 > "$output/registry-image.tar.gz"
 gzip -t "$output/registry-image.tar.gz"
