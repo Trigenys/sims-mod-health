@@ -164,3 +164,48 @@ def test_gap_batches_cover_all_dates_before_rotating():
     assert len(set(urls)) == len(urls) == 5
     assert reports[0]["requested_urls"] == reports[3]["requested_urls"]
     assert all(r["coverage"] == "partial" and not r["candidates"] for r in reports)
+
+
+def test_exact_reviewed_subtitle_does_not_open_general_prose_parsing():
+    from app.sources.ea_patch_notes import REVIEWED_SUBTITLES
+    for url, subtitle in REVIEWED_SUBTITLES.items():
+        html = f"<h1>Update 11/17/2020</h1><h2>{subtitle}</h2><p>PC: 1.68.156.1020 / Mac: 1.68.156.1220</p>"
+        assert len(parse_article(url, html)) == 2
+        with pytest.raises(ValueError, match="explicit platform build missing"):
+            parse_article(URL, html)
+        with pytest.raises(ValueError, match="explicit platform build missing"):
+            parse_article(url, html.replace(subtitle, "Players reported"))
+
+
+def test_reviewed_report_stages_only_selected_records_and_rejects_bad_evidence():
+    import hashlib
+    import json
+    from app.sources.review_patch_candidates import stage_review
+
+    history = {"catalog_version": "2026-12-15.1", "official_builds": [], "coverage": "partial"}
+    rows = parse_article(URL, HTML)
+    report = {"schema_version": 1, "catalog_version": history["catalog_version"],
+              "candidates": rows, "conflicts": []}
+    def stage(report, **overrides):
+        raw = json.dumps(report).encode()
+        args = dict(report_sha256=hashlib.sha256(raw).hexdigest(),
+                    selections=[("windows", "1.120.111.1030")], catalog_version="2026-12-15.2",
+                    evidence_run="123", evidence_artifact="456")
+        args.update(overrides)
+        return stage_review(history, raw, **args)
+    result = stage(report)
+    assert len(result["official_builds"]) == 1
+    assert result["official_builds"][0]["evidence_artifact"] == "456"
+    assert result["official_builds"][0]["retrieval_status"] == "live_collector_reviewed"
+    assert not history["official_builds"]
+    assert result["coverage"] == "partial"
+    with pytest.raises(ValueError, match="digest"):
+        stage(report, report_sha256="0" * 64)
+    with pytest.raises(ValueError, match="exact catalog"):
+        stage({**report, "catalog_version": "stale"})
+    with pytest.raises(ValueError, match="conflicts"):
+        stage({**report, "conflicts": [{"existing": rows[0]}]})
+    with pytest.raises(ValueError, match="not present"):
+        stage(report, selections=[("mac", "1.0.0.0")])
+    with pytest.raises(ValueError, match="provenance"):
+        stage({**report, "candidates": [{**r, "source_url": "https://example.com"} for r in rows]})

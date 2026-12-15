@@ -32,7 +32,17 @@ REVIEWED_ALIASES = frozenset({
     "https://www.ea.com/games/battlefield/news/update-9-21-2021",
     "https://www.ea.com/fr-fr/news/update-11-30-2021",
     "https://www.ea.com/ea-studios/motive/news/update-01-25-2022",
+    "https://www.ea.com/games/battlefield/news/update-notes-june-4-2020",
+    "https://www.ea.com/news/update-notes-nov-17-2020",
+    "https://www.ea.com/games/battlefield/news/update-notes-dec-14-2020",
 })
+# Known literal subtitles from individually reviewed publisher pages. Never
+# accept arbitrary prose between a date and a version label.
+REVIEWED_SUBTITLES = {
+    "https://www.ea.com/games/battlefield/news/update-notes-june-4-2020": "Fixes for loading Save Games.",
+    "https://www.ea.com/news/update-notes-nov-17-2020": "Stability Improvements",
+    "https://www.ea.com/games/battlefield/news/update-notes-dec-14-2020": "Important Update",
+}
 DATE = re.compile(r"\bUpdate\s*:?\s*(\d{1,2})\s*[/.-]\s*(\d{1,2})\s*[/.-]\s*(\d{4}|\d{2})\b", re.I)
 DATE_FR = re.compile(r"\bMise à jour(?: du)?\s*:?\s*(\d{1,2})\s*[/.-]\s*(\d{1,2})\s*[/.-]\s*(\d{4}|\d{2})\b", re.I)
 BUILD = re.compile(r"\b(PC|Windows|Mac)\s*(?:Version\s*)?[:\-–]?\s*(1\.\d+\.\d+\.\d+)\b", re.I)
@@ -102,7 +112,11 @@ def parse_article(url: str, html: str) -> list[dict]:
         stop = min(match.end() + 400, dates[i + 1][0].start() if i + 1 < len(dates) else len(visible))
         header = visible[match.end():stop]
         first = BUILD.search(header)
-        if not first or not re.fullmatch(r"[\s:;–—\-]*", header[:first.start()]):
+        if not first:
+            continue
+        preamble = header[:first.start()].strip()
+        allowed_subtitle = REVIEWED_SUBTITLES.get(url)
+        if not re.fullmatch(r"[\s:;–—\-]*", preamble) and preamble != allowed_subtitle:
             continue
         m, day, y = map(int, match.groups())
         if day_first:

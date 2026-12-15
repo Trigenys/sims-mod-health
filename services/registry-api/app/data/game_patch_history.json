@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "2026-12-15.16",
+  "catalog_version": "2026-12-15.17",
   "retrieved_on": "2026-12-15",
   "coverage": "partial",
   "sources": {
@@ -1619,6 +1619,24 @@
     },
     {
       "platform": "mac",
+      "version": "1.63.134.1220",
+      "released_on": "2020-06-04",
+      "source_url": "https://www.ea.com/games/battlefield/news/update-notes-june-4-2020",
+      "evidence_kind": "ea_published_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "windows",
+      "version": "1.63.134.1020",
+      "released_on": "2020-06-04",
+      "source_url": "https://www.ea.com/games/battlefield/news/update-notes-june-4-2020",
+      "evidence_kind": "ea_published_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "mac",
       "version": "1.63.136.1210",
       "released_on": "2020-06-10",
       "source_url": "https://forums.ea.com/discussions/the-sims-franchise-discussion-en/june-10th-2020-patch-notes/2410601",
@@ -1671,6 +1689,24 @@
     },
     {
       "platform": "mac",
+      "version": "1.68.156.1220",
+      "released_on": "2020-11-17",
+      "source_url": "https://www.ea.com/news/update-notes-nov-17-2020",
+      "evidence_kind": "ea_published_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "windows",
+      "version": "1.68.156.1020",
+      "released_on": "2020-11-17",
+      "source_url": "https://www.ea.com/news/update-notes-nov-17-2020",
+      "evidence_kind": "ea_published_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "mac",
       "version": "1.69.57.1220",
       "released_on": "2020-12-07",
       "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/december-7-2020-patch-notes/8695661",
@@ -1682,6 +1718,24 @@
       "released_on": "2020-12-07",
       "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/december-7-2020-patch-notes/8695661",
       "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.69.59.1220",
+      "released_on": "2020-12-14",
+      "source_url": "https://www.ea.com/games/battlefield/news/update-notes-dec-14-2020",
+      "evidence_kind": "ea_published_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "windows",
+      "version": "1.69.59.1020",
+      "released_on": "2020-12-14",
+      "source_url": "https://www.ea.com/games/battlefield/news/update-notes-dec-14-2020",
+      "evidence_kind": "ea_published_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15"
     },
     {
       "platform": "mac",
