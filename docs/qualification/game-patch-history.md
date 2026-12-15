@@ -70,3 +70,7 @@ Added the two desktop builds explicitly published by EA staff SimGuruRusskii on 
 ## Rotating research plan
 
 Run 49599889064 passed all eight gates, including 83 registry and 77 frontend tests, exact 242-build persistence, and native DPI. The first 24-date gap batch yielded zero new candidates, ten matches and nineteen errors. Rotating batches now traverse the current gap plan instead of repeatedly selecting the same dates; the report records the requested URLs, batch count and next index. Manual dispatch accepts year and batch inputs; PR runs use their workflow run number. Rotation covers every slice for an unchanged plan, but no guarantee is claimed when the catalog changes. No change to publisher evidence classification, no new versions fabricated, and no production deployment.
+
+## Verified multilingual 2020 notes
+
+Four exact PC/Mac records confirmed directly from EA Community Manager posts: EA_Groguet, September 3 2020, and EA_Cath, November 10 2020. Preserve the explicit body date of the latter rather than its inherited thread title. No unverified versions added. Total 246 publisher-catalog builds. Sources are recorded per row; no invented HTML hash.

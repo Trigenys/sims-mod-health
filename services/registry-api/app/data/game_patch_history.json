@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "2026-12-15.15",
+  "catalog_version": "2026-12-15.16",
   "retrieved_on": "2026-12-15",
   "coverage": "partial",
   "sources": {
@@ -1632,6 +1632,42 @@
       "source_url": "https://forums.ea.com/discussions/the-sims-franchise-discussion-en/june-10th-2020-patch-notes/2410601",
       "publisher_author": "SimGuruRusskii",
       "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.66.139.1220",
+      "released_on": "2020-09-03",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-general-discussion-es/actualizaci%C3%B3n-03092020/8759145/replies/8759146",
+      "publisher_author": "EA_Groguet",
+      "evidence_kind": "ea_forum_patch_note",
+      "retrieval_status": "direct_publisher_review"
+    },
+    {
+      "platform": "windows",
+      "version": "1.66.139.1020",
+      "released_on": "2020-09-03",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-general-discussion-es/actualizaci%C3%B3n-03092020/8759145/replies/8759146",
+      "publisher_author": "EA_Groguet",
+      "evidence_kind": "ea_forum_patch_note",
+      "retrieval_status": "direct_publisher_review"
+    },
+    {
+      "platform": "mac",
+      "version": "1.68.154.1220",
+      "released_on": "2020-11-10",
+      "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/re-mise-%C3%A0-jour-du-08072020/8705378",
+      "publisher_author": "EA_Cath",
+      "evidence_kind": "ea_forum_patch_note",
+      "retrieval_status": "direct_publisher_review"
+    },
+    {
+      "platform": "windows",
+      "version": "1.68.154.1020",
+      "released_on": "2020-11-10",
+      "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/re-mise-%C3%A0-jour-du-08072020/8705378",
+      "publisher_author": "EA_Cath",
+      "evidence_kind": "ea_forum_patch_note",
+      "retrieval_status": "direct_publisher_review"
     },
     {
       "platform": "mac",
