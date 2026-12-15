@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "2026-12-15.11",
+  "catalog_version": "2026-12-15.12",
   "retrieved_on": "2026-12-15",
   "coverage": "partial",
   "sources": {
@@ -1675,6 +1675,48 @@
     },
     {
       "platform": "mac",
+      "version": "1.85.203.1230",
+      "released_on": "2022-03-15",
+      "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/mise-%C3%A0-jour-du-150322-des-histoires-de-quartier-dans-le-monde-entier/4936716",
+      "evidence_kind": "ea_published_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.85.203.1030",
+      "released_on": "2022-03-15",
+      "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/mise-%C3%A0-jour-du-150322-des-histoires-de-quartier-dans-le-monde-entier/4936716",
+      "evidence_kind": "ea_published_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.87.40.1230",
+      "released_on": "2022-04-26",
+      "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/un-tout-nouveau-look/4875806",
+      "evidence_kind": "ea_published_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.87.40.1030",
+      "released_on": "2022-04-26",
+      "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/un-tout-nouveau-look/4875806",
+      "evidence_kind": "ea_published_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.88.213.1230",
+      "released_on": "2022-05-24",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/customizable-pronouns-are-now-available-in-english/8633216",
+      "evidence_kind": "ea_published_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.88.213.1030",
+      "released_on": "2022-05-24",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/customizable-pronouns-are-now-available-in-english/8633216",
+      "evidence_kind": "ea_published_patch_note"
+    },
+    {
+      "platform": "mac",
       "version": "1.90.375.1220",
       "released_on": "2022-08-02",
       "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/mise-%C3%A0-jour-du-2-ao%C3%BBt-2022/4859522",
@@ -1700,6 +1742,20 @@
       "released_on": "2022-09-13",
       "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/mise-%C3%A0-jour-du-13-septembre-2022---un-jour-sans-fin/4790149",
       "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.93.129.1230",
+      "released_on": "2022-11-01",
+      "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/mise-%C3%A0-jour-du-011122---pr%C3%A9paration-pour-pastel-et-objets-du-quotidien/8705660",
+      "evidence_kind": "ea_published_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.93.129.1030",
+      "released_on": "2022-11-01",
+      "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/mise-%C3%A0-jour-du-011122---pr%C3%A9paration-pour-pastel-et-objets-du-quotidien/8705660",
+      "evidence_kind": "ea_published_patch_note"
     },
     {
       "platform": "mac",
@@ -1839,6 +1895,20 @@
     },
     {
       "platform": "mac",
+      "version": "1.107.151.1230",
+      "released_on": "2024-06-06",
+      "source_url": "https://careers.ea.com/fr/games/the-sims/the-sims-4/news/update-06-06-2024",
+      "evidence_kind": "ea_published_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.107.151.1020",
+      "released_on": "2024-06-06",
+      "source_url": "https://careers.ea.com/fr/games/the-sims/the-sims-4/news/update-06-06-2024",
+      "evidence_kind": "ea_published_patch_note"
+    },
+    {
+      "platform": "mac",
       "version": "1.108.289.1230",
       "released_on": "2024-07-23",
       "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-7-23-2024"
@@ -1860,6 +1930,34 @@
       "version": "1.108.329.1020",
       "released_on": "2024-07-25",
       "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-7-25-2024"
+    },
+    {
+      "platform": "mac",
+      "version": "1.108.349.1220",
+      "released_on": "2024-08-08",
+      "source_url": "https://careers.ea.com/fr/games/the-sims/the-sims-4/news/update-8-8-2024",
+      "evidence_kind": "ea_published_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.108.349.1020",
+      "released_on": "2024-08-08",
+      "source_url": "https://careers.ea.com/fr/games/the-sims/the-sims-4/news/update-8-8-2024",
+      "evidence_kind": "ea_published_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.109.185.1230",
+      "released_on": "2024-09-18",
+      "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-en/embrace-a-change-of-heart/4963562",
+      "evidence_kind": "ea_published_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.109.185.1030",
+      "released_on": "2024-09-18",
+      "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-en/embrace-a-change-of-heart/4963562",
+      "evidence_kind": "ea_published_patch_note"
     },
     {
       "platform": "mac",
@@ -1946,6 +2044,34 @@
       "evidence_run": "49581566419"
     },
     {
+      "platform": "mac",
+      "version": "1.113.277.1230",
+      "released_on": "2025-02-25",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-2-25-2025",
+      "evidence_kind": "ea_published_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.113.277.1030",
+      "released_on": "2025-02-25",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-2-25-2025",
+      "evidence_kind": "ea_published_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.113.288.1220",
+      "released_on": "2025-03-06",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-3-6-2025",
+      "evidence_kind": "ea_published_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.113.288.1020",
+      "released_on": "2025-03-06",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-3-6-2025",
+      "evidence_kind": "ea_published_patch_note"
+    },
+    {
       "version": "1.113.297.1220",
       "platform": "mac",
       "released_on": "2025-03-20",
@@ -1980,6 +2106,20 @@
       "platform": "windows",
       "released_on": "2025-05-27",
       "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-5-27-2025"
+    },
+    {
+      "platform": "mac",
+      "version": "1.115.253.1220",
+      "released_on": "2025-06-17",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-6-17-2025",
+      "evidence_kind": "ea_published_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.115.253.1020",
+      "released_on": "2025-06-17",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-6-17-2025",
+      "evidence_kind": "ea_published_patch_note"
     },
     {
       "platform": "mac",
@@ -2112,6 +2252,20 @@
       "platform": "windows",
       "released_on": "2025-12-02",
       "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-12-2-2025"
+    },
+    {
+      "platform": "mac",
+      "version": "1.120.140.1220",
+      "released_on": "2026-01-13",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-1-13-2026",
+      "evidence_kind": "ea_published_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.120.140.1020",
+      "released_on": "2026-01-13",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-1-13-2026",
+      "evidence_kind": "ea_published_patch_note"
     },
     {
       "platform": "mac",

@@ -88,3 +88,12 @@ def test_does_not_read_arbitrary_prose_or_soft_404():
         parse_article(URL, "<p>We are sorry, we can't seem to find the page you were looking for.</p>")
     with pytest.raises(ValueError, match="conflicting dated"):
         parse_article(URL, "<p>Update 12/2/2025 PC: 1.2.3.4</p><p>Update 12/3/2025 PC: 1.2.3.5</p>")
+
+
+def test_two_digit_publisher_year_from_real_header():
+    html = "<p>Update: 6/17/25</p><p>PC: 1.115.253.1020 / Mac: 1.115.253.1220</p>"
+    rows = parse_article(ROOT + "/update-6-17-2025", html)
+    assert len(rows) == 2
+    assert {row["released_on"] for row in rows} == {"2025-06-17"}
+    with pytest.raises(ValueError, match="outside supported"):
+        parse_article(URL, "<p>Update 6/17/13 PC: 1.115.253.1020</p>")

@@ -20,7 +20,7 @@ MAX_BYTES = 4_000_000
 MAX_PAGES = 240
 LIVE_SAMPLE_URLS = (ROOT + "/update-12-10-2026", ROOT + "/update-3-17-2026")
 ARTICLE = re.compile(r"^/(?:en/|en-us/)?games/the-sims/the-sims-4/news/update-\d{1,2}-\d{1,2}-\d{2,4}/?$")
-DATE = re.compile(r"\bUpdate\s*:?\s*(\d{1,2})\s*[/.-]\s*(\d{1,2})\s*[/.-]\s*(\d{4})\b", re.I)
+DATE = re.compile(r"\bUpdate\s*:?\s*(\d{1,2})\s*[/.-]\s*(\d{1,2})\s*[/.-]\s*(\d{4}|\d{2})\b", re.I)
 BUILD = re.compile(r"\b(PC|Windows|Mac)\s*(?:Version\s*)?[:\-–]?\s*(1\.\d+\.\d+\.\d+)\b", re.I)
 
 
@@ -83,6 +83,10 @@ def parse_article(url: str, html: str) -> list[dict]:
         if not first or not re.fullmatch(r"[\s:;–—\-]*", header[:first.start()]):
             continue
         m, day, y = map(int, match.groups())
+        if len(match.group(3)) == 2:
+            y += 2000  # The Sims 4 was released in 2014.
+        if not 2014 <= y <= 2100:
+            raise ValueError("update year outside supported range")
         released = date(y, m, day).isoformat()
         last_end = first.start()
         for entry in BUILD.finditer(header, first.start()):

@@ -50,3 +50,7 @@ Run 49585127929: eight gates green, 76 registry tests, 77 frontend tests, 166 pu
 ## Source-qualified 2017–2018 batch and gap queue (2026-12-15.11)
 
 Added 12 exact platform builds directly from six EA staff posts; publisher author is preserved with the original URL. The June 19 2018 forum repost by a user without staff attribution was not promoted. Total 180 publisher builds, 172/401 numbered builds matched. Added read-only /v1/game-content/patch-history/gaps?year=2018, returning only unmatched numbered records grouped by patch. Queue count must agree with the coverage endpoint; matching is by exact platform and version, not inferred dates or suffixes. No community report is automatically promoted, no production changes. Native DPI proof still refers to exact beta.11 MSI, not a future release.
+
+## Publisher cross-language evidence (2026-12-15.12)
+
+Added 22 exact platform builds directly checked against publisher articles and EA official patch-note posts from 2022–2026. Preserve asymmetric Mac suffix (June 6 2024: .1230, not .1220) and source URLs. Total 202 official builds, 194/401 numbered builds matched. Explicit two-digit update years are now handled in the 2000s with a 2014 lower bound and regression tests; no publication-date inference for pages without an explicit header. Run 49593304989 verified 180-build persistence and 79 registry / 77 frontend tests before this revision. Native DPI already passed for beta.11. Production not deployed.
