@@ -28,5 +28,6 @@ def test_import_uses_existing_game_patch_model_idempotently(db_session):
     assert second == {"inserted": 0, "existing": 20, "conflicts": 0}
     builds = list(db_session.scalars(select(GamePatch)))
     assert len(builds) == 20
+    assert {row.platform for row in builds} == {"windows", "mac"}
     assert any(row.normalized_version == "1.130.84.1020" for row in builds)
     assert not any(row.normalized_version == "1.113.297" for row in builds)

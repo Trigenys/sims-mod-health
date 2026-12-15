@@ -11,6 +11,9 @@ from app.db.base import Base
 
 class GamePatch(Base):
     __tablename__ = "game_patches"
+    __table_args__ = (
+        CheckConstraint("platform IN ('windows', 'mac')", name="ck_game_patches_platform"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     normalized_version: Mapped[str] = mapped_column(
