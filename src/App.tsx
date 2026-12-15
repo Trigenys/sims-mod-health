@@ -39,7 +39,7 @@ function initialHealthTab(): HealthTab {
     value === "updates" ||
     value === "conflicts" ||
     value === "diagnostics" ||
-    value === "recovery"
+    value === "recovery" || value === "summary"
   ) {
     return value;
   }
@@ -103,6 +103,8 @@ function App() {
           key={healthTab}
           initialTab={healthTab}
           onOpenLibrary={() => setSurface("Library")}
+          onOpenSettings={() => setSurface("Settings")}
+          onOpenDiscover={() => setSurface("Discover")}
         />
       )}
       {surface === "Discover" && (

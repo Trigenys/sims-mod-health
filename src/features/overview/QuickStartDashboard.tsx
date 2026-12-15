@@ -50,7 +50,6 @@ export function QuickStartDashboard({ data, gameVersion, attention, scanning, on
     <section className="guided-dashboard" aria-labelledby="guided-overview-title" data-visit-revision={revision}>
       <div className="guided-dashboard__heading">
         <h1 id="guided-overview-title">{t("Overview")}</h1>
-        <p>{t("Scan your library and prepare updates.")}</p>
       </div>
       <div className="guided-metrics">
         {[
@@ -82,12 +81,10 @@ export function QuickStartDashboard({ data, gameVersion, attention, scanning, on
         </aside>
       </div>
       <div className="guided-quick-actions" aria-label={t("Quick actions")}>
-        <Button onClick={needsSetup ? onSetup : onScan} disabled={scanning}>{t("Scan your library")}</Button>
         <Button onClick={() => go("all")} disabled={!data.hasInstallation || scanning}>{t("Review findings")}</Button>
-        <Button onClick={() => go("updates")} disabled={!data.hasInstallation || scanning}>{t("Prepare updates")}</Button>
         <Button variant="text" onClick={onSetup} disabled={scanning}>{t("Restart setup guide")}</Button>
       </div>
-      <p className="guided-online-status" role="status">{data.registryState === "ready" ? t("Online checks available") : t("Online checks are incomplete. Your local results are still available.")}</p>
+      <p className="guided-online-status" role="status">{data.registryState === "ready" ? t("Online checks available") : t("Online checks incomplete — local results available.")}</p>
     </section>
   );
 }

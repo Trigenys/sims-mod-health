@@ -45,7 +45,7 @@ jobs:
           $manifest = Get-Content -Raw .release-please-manifest.json | ConvertFrom-Json
           $match = [regex]::Match($manifest.'.', '^0\.1\.0-beta\.(\d+)$')
           if (-not $match.Success) { throw 'Expected published 0.1.0 beta baseline' }
-          $next = 8 # personal beta candidate; beta.7 has already been delivered
+          $next = 9 # personal beta candidate; beta.8 has already been delivered
           if ($next -le [int]$match.Groups[1].Value) { throw 'Candidate must be newer than the published baseline' }
           if ($next -lt 7 -or $next -gt 998) { throw 'Candidate version outside reserved beta range' }
           $version = "0.1.0-beta.$next"
@@ -103,20 +103,20 @@ jobs:
           path: ${{ runner.temp }}/msi-authenticode.json
           if-no-files-found: error
 
-      - name: Retrieve exact previously delivered beta.7 MSI
+      - name: Retrieve exact previously delivered beta.8 MSI
         uses: actions/download-artifact@v6
         with:
           name: sims-mod-health-windows-validation
-          run-id: 49500689825
+          run-id: 49523800114
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/smh-beta7-baseline
+          path: ${{ runner.temp }}/smh-beta8-baseline
 
-      - name: Qualify direct upgrade from delivered beta.7
+      - name: Qualify direct upgrade from delivered beta.8
         shell: pwsh
         env:
           MSI_PATH: ${{ steps.installer.outputs.path }}
         run: |
-          $previous = Join-Path $env:RUNNER_TEMP 'smh-beta7-baseline/Sims-Mod-Health-v0.1.0-beta.7-windows-x64.msi'
+          $previous = Join-Path $env:RUNNER_TEMP 'smh-beta8-baseline/Sims-Mod-Health-v0.1.0-beta.8-windows-x64.msi'
           ./scripts/release/validate-beta-upgrade.ps1 -CandidateMsi $env:MSI_PATH -ExpectedMsiVersion "${{ steps.candidate.outputs.msi_version }}" -PreviousMsi $previous
 
       - name: Upload validated installer evidence

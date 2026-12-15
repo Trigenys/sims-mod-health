@@ -11,6 +11,8 @@ const cases = [
   { name: "setup-1440x900", width: 1440, height: 900, path: "/?visual=setup", active: "Overview", locale: "en" },
   { name: "setup-fr-1024x700", width: 1024, height: 700, path: "/?visual=setup", active: "Vue d’ensemble", locale: "fr" },
   { name: "setup-fr-1440x900", width: 1440, height: 900, path: "/?visual=setup", active: "Vue d’ensemble", locale: "fr" },
+  { name: "health-fr-1024x700", width: 1024, height: 700, path: "/?surface=health&visual=health", active: "Santé", locale: "fr" },
+  { name: "health-fr-1440x900", width: 1440, height: 900, path: "/?surface=health&visual=health", active: "Santé", locale: "fr" },
   { name: "overview-1024x700", width: 1024, height: 700, path: "/?visual=overview", active: "Overview", locale: "en" },
   { name: "overview-1440x900", width: 1440, height: 900, path: "/?visual=overview", active: "Overview", locale: "en" },
   { name: "overview-fr-1024x700", width: 1024, height: 700, path: "/?visual=overview", active: "Vue d’ensemble", locale: "fr" },
@@ -150,7 +152,8 @@ try {
     await page.goto(new URL(testCase.path, baseUrl).toString(), { waitUntil: "networkidle" });
 
     if (testCase.path.includes("visual=overview")) {
-      await page.locator("#overview-title").waitFor();
+      await page.locator("#guided-overview-title").waitFor();
+      if (await page.locator("#overview-title").count()) throw new Error("Overview still contains the legacy health dashboard");
     }
     if (testCase.path.includes("visual=setup")) {
       await page.locator("#setup-title").waitFor();
@@ -229,7 +232,7 @@ try {
         throw new Error(testCase.name + " does not expose a visible conflict-evidence focus state");
       }
     } else if (testCase.path.includes("surface=health")) {
-      const updates = page.getByRole("button", { name: /Updates/ }).first();
+      const updates = page.getByRole("button", { name: (testCase.locale ?? "en") === "fr" ? /Mises à jour/ : /Updates/ }).first();
       await updates.focus();
       const focus = await updates.evaluate((element) => ({
         active: document.activeElement === element,
@@ -280,6 +283,15 @@ try {
       }
     }
 
+    if (testCase.path.includes("surface=health") && !testCase.path.includes("visual=health-pack") && !testCase.path.includes("visual=health-conflicts")) {
+      const table = page.locator(".health-table");
+      if (await table.count()) {
+        const overflow = await table.evaluate(el => el.scrollWidth > el.clientWidth + 1);
+        if (overflow) throw new Error(testCase.name + " findings table overflows");
+      }
+      const sticky = await page.locator(".topbar").evaluate(el => getComputedStyle(el).position);
+      if (sticky !== "sticky") throw new Error("Topbar is not sticky");
+    }
     await page.screenshot({
       path: outputDir + "/" + testCase.name + ".png",
       fullPage: !testCase.path.includes("visual=onboarding")

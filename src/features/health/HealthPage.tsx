@@ -4,6 +4,7 @@ import { Topbar } from "../../components/layout/Topbar";
 import { Button } from "../../components/ui/Button";
 import { Panel } from "../../components/ui/Panel";
 import { StatusBadge, type StatusTone } from "../../components/ui/StatusBadge";
+import { OverviewPage } from "../overview/OverviewPage";
 import { DiagnosticsPage } from "../diagnostics/DiagnosticsPage";
 import { GameContentDrawer } from "../game-content/GameContentDrawer";
 import {
@@ -16,7 +17,8 @@ import {
   localizedGameContentReason,
   isActionableGameContent,
   isUpdateGameContent,
-  packHealthSummary
+  packHealthSummary,
+  gameContentMeasurement
 } from "../game-content/gameContent.presenter";
 import type {
   GameContentHealthFinding,
@@ -43,7 +45,8 @@ export type HealthTab =
   | "updates"
   | "conflicts"
   | "diagnostics"
-  | "recovery";
+  | "recovery"
+  | "summary";
 
 type UpdateScope = "all" | "game" | "mods";
 
@@ -52,6 +55,8 @@ type HealthPageProps = {
   contentGateway?: GameContentGateway;
   initialTab?: HealthTab;
   onOpenLibrary?: () => void;
+  onOpenSettings?: () => void;
+  onOpenDiscover?: () => void;
 };
 
 type UnifiedFinding =
@@ -94,6 +99,7 @@ type UnifiedFinding =
 
 const tabs: { value: HealthTab; label: string }[] = [
   { value: "all", label: "Everything to review" },
+  { value: "summary", label: "Library health" },
   { value: "updates", label: "Updates" },
   { value: "conflicts", label: "Conflicts" },
   { value: "diagnostics", label: "Diagnostics" },
@@ -104,9 +110,9 @@ export function HealthPage({
   gateway = overviewGateway,
   contentGateway = gameContentGateway,
   initialTab = "all",
-  onOpenLibrary
+  onOpenLibrary, onOpenSettings, onOpenDiscover
 }: HealthPageProps) {
-  const { t, tx } = useI18n();
+  const { t, tx, locale } = useI18n();
   const [snapshot, setSnapshot] = useState<OverviewSnapshot | null>(null);
   const [contentHealth, setContentHealth] = useState<GameContentHealthSnapshot | null>(null);
   const [capability, setCapability] = useState<ProviderUpdateCapability | null>(null);
@@ -117,6 +123,10 @@ export function HealthPage({
   const [providerError, setProviderError] = useState<string | null>(null);
   const [tab, setTab] = useState<HealthTab>(initialTab);
   const [updateScope, setUpdateScope] = useState<UpdateScope>("all");
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<"priority" | "name" | "type">("priority");
+  const [scanning, setScanning] = useState(false);
+  const [scanFailed, setScanFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -160,10 +170,17 @@ export function HealthPage({
     [snapshot, t]
   );
 
-  const findings = useMemo(
+  const tabFindings = useMemo(
     () => filterFindings(allFindings, tab, updateScope, potentialConflicts),
     [allFindings, tab, updateScope, potentialConflicts]
   );
+  const findings = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase(locale);
+    const rows = tabFindings.filter(row => [row.name, row.creator, tx(row.label), tx(row.badge), tx(row.detail)].some(value => value.toLocaleLowerCase(locale).includes(needle)));
+    if (sort === "name") rows.sort((a,b) => a.name.localeCompare(b.name, locale));
+    if (sort === "type") rows.sort((a,b) => tx(a.label).localeCompare(tx(b.label), locale) || a.name.localeCompare(b.name, locale));
+    return rows;
+  }, [tabFindings, query, sort, locale, tx]);
 
   if (!snapshot) {
     return (
@@ -175,7 +192,17 @@ export function HealthPage({
 
   const packs = packHealthSummary(contentHealth);
   const updateCount = allFindings.filter(isUnifiedUpdate).length;
-  const combinedAttention = allFindings.length;
+  const combinedAttention = snapshot.attentionCount + (gameContentMeasurement(contentHealth, snapshot.gameVersion).attentionCount ?? 0);
+  const selectTab = (next: HealthTab) => { setTab(next); setQuery(""); setSelectedContent(null); setSelectedConflict(null); setProviderError(null); };
+  const runScan = async () => {
+    setScanning(true); setScanFailed(false);
+    try {
+      await gateway.scanCurrent();
+      const [next, content] = await Promise.all([gateway.load(), contentGateway.loadHealth()]);
+      setSnapshot(next); setContentHealth(content); setSelectedContent(null); setSelectedConflict(null);
+    } catch { setScanFailed(true); }
+    finally { setScanning(false); }
+  };
   const groupedConflictCount =
     snapshot.healthCounts.conflicts + snapshot.conflictAggregation.potentialConflictGroupCount;
 
@@ -234,36 +261,27 @@ export function HealthPage({
         }
         platform={formatPlatform(snapshot.platform)}
         indexedCount={snapshot.indexedCount}
+        onScan={runScan} scanning={scanning} scanDisabled={!snapshot.hasInstallation}
       />
+      {scanFailed && <p role="alert">{t("Scan stopped before finishing")}</p>}
 
       <section className="health-hero" aria-labelledby="health-title">
         <div>
-          <p className="eyebrow">{t("GAME & MOD HEALTH")}</p>
-          <h1 id="health-title">{t("See what needs your attention.")}</h1>
-          <p className="lede">
-            {t("We combine your game, packs and mods so you can fix the most important things first.")}
-          </p>
+          <h1 id="health-title">{t("Health")}</h1>
         </div>
-
-        <div className="health-hero__actions">
-          <div className="health-snapshot">
-            <span>{t("Needs attention")}</span>
-            <strong>{combinedAttention}</strong>
-          </div>
-          <Button variant="primary" onClick={() => setTab("updates")}>
-            {t("Review updates")}
-          </Button>
-        </div>
+        <Button variant="primary" onClick={() => selectTab("updates")}>
+          {t("Review updates")}
+        </Button>
       </section>
 
       <section className="health-metrics" aria-label={t("Game, packs and mods summary")}>
         <Metric label={t("Needs attention")} value={combinedAttention} tone="danger" />
-        <Metric label={t("Updates")} value={updateCount} tone="update" />
+        <Metric label={t("Updates")} value={updateCount || (snapshot.registryState === "ready" ? 0 : t("Not checked"))} tone="update" />
         <Metric label={t("Conflicts")} value={snapshot.healthCounts.conflicts} tone="warning" />
-        <Metric label={t("Not identified yet")} value={countUnknown(allFindings)} tone="muted" />
+        <Metric label={t("Not identified yet")} value={snapshot.installation.unidentified ?? t("Not checked")} tone="muted" />
         <Metric
           label={t("Healthy packs")}
-          value={packs.current}
+          value={gameContentMeasurement(contentHealth, snapshot.gameVersion).compatibilityReady ? packs.current : t("Not checked")}
           tone="healthy"
         />
       </section>
@@ -277,9 +295,9 @@ export function HealthPage({
               type="button"
               aria-current={active ? "page" : undefined}
               className={active ? "health-tab health-tab--active" : "health-tab"}
-              onClick={() => setTab(item.value)}
+              onClick={() => selectTab(item.value)}
             >
-              {t(item.label as "Everything to review" | "Updates" | "Conflicts" | "Diagnostics" | "Recovery")}
+              {t(item.label as "Everything to review" | "Updates" | "Conflicts" | "Diagnostics" | "Recovery" | "Library health")}
               {item.value === "updates" && updateCount > 0 && <span>{updateCount}</span>}
               {item.value === "conflicts" && groupedConflictCount > 0 && (
                 <span>{groupedConflictCount}</span>
@@ -289,7 +307,9 @@ export function HealthPage({
         })}
       </nav>
 
-      {tab === "diagnostics" ? (
+      {tab === "summary" ? (
+        <OverviewPage embedded gateway={gateway} contentGateway={contentGateway} onOpenHealth={selectTab} onOpenSettings={onOpenSettings} onOpenDiscover={onOpenDiscover} />
+      ) : tab === "diagnostics" ? (
         <section className="health-diagnostics" aria-label={t("DIAGNOSTIC EVIDENCE")}>
           <DiagnosticsPage embedded />
         </section>
@@ -336,24 +356,29 @@ export function HealthPage({
             <section className="health-findings" aria-label={tx(tabLabel(tab))}>
               <div className="health-section-heading">
                 <div>
-                  <span className="section-kicker">{tx(tabLabel(tab)).toUpperCase()}</span>
-                  <h2>{tx(healthHeading(tab))}</h2>
+                  <h2>{tx(tabLabel(tab))}</h2>
                 </div>
                 <span>{t("{{count}} items shown", { count: findings.length })}</span>
               </div>
+              <div className="health-table-toolbar">
+                <input type="search" aria-label={t("Search findings")} placeholder={t("Search findings")} value={query} onChange={event => setQuery(event.target.value)} />
+                <label>{t("Sort by")} <select value={sort} onChange={event => setSort(event.target.value as typeof sort)}><option value="priority">{t("Priority")}</option><option value="name">{t("Name")}</option><option value="type">{t("Type")}</option></select></label>
+              </div>
+              {snapshot.attentionCount > snapshot.attention.length && tab === "all" && <p className="health-preview-note">{t("This is a preview of local findings. Open Library or Diagnostics for more detail.")}</p>}
 
               {findings.length === 0 ? (
                 <Panel className="health-empty">
                   <div className="health-empty__icon" aria-hidden="true">✓</div>
                   <div>
-                    <h3>{tx(emptyTitle(tab))}</h3>
-                    <p>{tx(emptyCopy(tab, snapshot))}</p>
+                    <h3>{query.trim() ? t("No matching findings") : tx(emptyTitle(tab))}</h3>
+                    {!query.trim() && <p>{tx(emptyCopy(tab, snapshot))}</p>}
                   </div>
                 </Panel>
               ) : (
-                <div className="health-finding-list">
+                <div className="health-table-wrap"><table className="health-table" aria-label={t("Health findings")}>
+                  <thead><tr><th scope="col">{t("Name")}</th><th scope="col">{t("Type")}</th><th scope="col">{t("Status")}</th><th scope="col">{t("Details")}</th><th scope="col">{t("Action")}</th></tr></thead><tbody>
                   {findings.map((finding) => (
-                    <FindingCard
+                    <FindingRow
                       finding={finding}
                       key={finding.id}
                       onReview={() => {
@@ -372,7 +397,7 @@ export function HealthPage({
                       }}
                     />
                   ))}
-                </div>
+                </tbody></table></div>
               )}
             </section>
 
@@ -392,39 +417,7 @@ export function HealthPage({
                 group={selectedConflict}
                 onClose={() => setSelectedConflict(null)}
               />
-            ) : (
-              <aside className="health-guardrails">
-                <Panel>
-                  <span className="section-kicker">{t("SAFE CHANGES")}</span>
-                  <h2>{t("Changes can be undone.")}</h2>
-                  <p>
-                    {t("Before changing supported mods, Sims Mod Health keeps a restore point. Game and pack updates stay with EA app or Steam.")}
-                  </p>
-                  <ul>
-                    <li><span>✓</span> {t("Restore point before supported mod updates")}</li>
-                    <li><span>✓</span> {t("SHA-256 integrity checks")}</li>
-                    <li><span>✓</span> {t("Game updates are checked again after you return")}</li>
-                    <li><span>✓</span> {t("Unknown does not mean broken")}</li>
-                  </ul>
-                  <button
-                    type="button"
-                    className="health-link"
-                    onClick={() => setTab("recovery")}
-                  >
-                    {t("Open Recovery")}
-                    <span aria-hidden="true">→</span>
-                  </button>
-                </Panel>
-
-                <Panel className="health-safety">
-                  <span className="section-kicker">{t("HOW WE HANDLE UNCERTAINTY")}</span>
-                  <h2>{t("Not enough information does not mean broken.")}</h2>
-                  <p>
-                    {t("If we cannot confirm something, we show that clearly instead of guessing.")}
-                  </p>
-                </Panel>
-              </aside>
-            )}
+            ) : null}
           </div>
         </>
       )}
@@ -432,57 +425,18 @@ export function HealthPage({
   );
 }
 
-function FindingCard({
-  finding,
-  onReview
-}: {
-  finding: UnifiedFinding;
-  onReview: () => void;
-}) {
+function FindingRow({ finding, onReview }: { finding: UnifiedFinding; onReview: () => void }) {
   const { t, tx } = useI18n();
   return (
-    <Panel as="article" className="health-finding-card">
-      <div className="health-finding-card__icon" aria-hidden="true">
-        {finding.tone === "healthy"
-          ? "✓"
-          : finding.tone === "update"
-            ? "↻"
-            : finding.tone === "danger"
-              ? "×"
-              : finding.tone === "warning"
-                ? "!"
-                : "?"}
-      </div>
-      <div className="health-finding-card__body">
-        <div className="health-finding-card__title">
-          <div>
-            <span className={"finding-kind finding-kind--" + finding.kind}>
-              {tx(finding.label)}
-            </span>
-            <strong>{finding.name}</strong>
-            <span>{tx(finding.creator)}</span>
-          </div>
-          <StatusBadge tone={finding.tone}>{tx(finding.badge)}</StatusBadge>
-        </div>
-        <p>{tx(finding.detail)}</p>
-        <div className="health-finding-card__footer">
-          <span>
-            {finding.kind === "mod"
-              ? t("Checked from your Mods folder and available online mod information")
-              : finding.kind === "conflictGroup"
-                ? t("Grouped from files that may change the same game content")
-                : t("Checked from your installed game and pack information")}
-          </span>
-          <button type="button" onClick={onReview}>
-            {finding.kind === "mod"
-              ? t("Review in Library")
-              : finding.kind === "conflictGroup"
-                ? t("Review evidence")
-                : t("Review details")}
-          </button>
-        </div>
-      </div>
-    </Panel>
+    <tr>
+      <th scope="row"><strong>{finding.name}</strong><small>{tx(finding.creator)}</small></th>
+      <td>{tx(finding.label)}</td>
+      <td><StatusBadge tone={finding.tone}>{tx(finding.badge)}</StatusBadge></td>
+      <td className="health-table-detail">{tx(finding.detail)}</td>
+      <td><button type="button" className="health-table-action" onClick={onReview}>
+        {finding.kind === "mod" ? t("Review in Library") : finding.kind === "conflictGroup" ? t("Review evidence") : t("Review details")}
+      </button></td>
+    </tr>
   );
 }
 
@@ -610,15 +564,6 @@ function modPriority(finding: OverviewAttentionItem) {
   if (finding.tone === "update") return 75;
   if (finding.tone === "warning") return 65;
   return 30;
-}
-
-function countUnknown(findings: UnifiedFinding[]) {
-  return findings.filter(
-    (finding) =>
-      finding.tone === "muted"
-      || finding.badge.toLocaleLowerCase().includes("unknown")
-      || finding.badge.toLocaleLowerCase().includes("stale")
-  ).length;
 }
 
 function ConflictEvidenceDrawer({
@@ -786,13 +731,14 @@ function Metric({
   tone
 }: {
   label: string;
-  value: number;
+  value: number | string;
   tone: StatusTone;
 }) {
+  const { locale } = useI18n();
   return (
     <article className={"health-metric health-metric--" + tone}>
-      <StatusBadge tone={tone}>{label}</StatusBadge>
-      <strong>{value}</strong>
+      <span className="health-metric-label">{label}</span>
+      <strong>{typeof value === "number" ? value.toLocaleString(locale === "fr" ? "fr-FR" : "en-US") : value}</strong>
     </article>
   );
 }
@@ -803,12 +749,6 @@ function tabLabel(tab: HealthTab) {
   if (tab === "diagnostics") return "Diagnostics";
   if (tab === "recovery") return "Recovery";
   return "Everything to review";
-}
-
-function healthHeading(tab: HealthTab) {
-  if (tab === "updates") return "Updates found for your game, packs and mods";
-  if (tab === "conflicts") return "Fix confirmed problems before possible conflicts";
-  return "What needs your attention first";
 }
 
 function emptyTitle(tab: HealthTab) {

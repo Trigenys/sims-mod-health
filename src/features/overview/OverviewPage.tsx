@@ -23,6 +23,7 @@ import { QuickStartDashboard } from "./QuickStartDashboard";
 import { SimsSetupPanel } from "../setup/SimsSetupPanel";
 
 type OverviewPageProps = {
+  embedded?: boolean;
   gateway?: OverviewGateway;
   contentGateway?: GameContentGateway;
   onOpenSettings?: () => void;
@@ -33,6 +34,7 @@ type OverviewPageProps = {
 };
 
 export function OverviewPage({
+  embedded = false,
   gateway = overviewGateway,
   contentGateway = gameContentGateway,
   onOpenSettings, onStartGuide, onOpenHealth, onOpenDiscover, onOpenLibrary
@@ -138,19 +140,21 @@ export function OverviewPage({
 
   return (
     <>
-      <Topbar
-        gameVersion={data.gameVersion ? t("Patch {{version}}", { version: data.gameVersion }) : t("Game version not detected yet")}
+      {!embedded && <Topbar
+        gameVersion={measurement.version ? t("Patch {{version}}", { version: measurement.version }) : t("Game version not detected yet")}
         platform={formatPlatform(data.platform)}
         indexedCount={data.indexedCount}
         onScan={data.hasInstallation ? runScan : undefined}
         scanning={scanning}
         scanDisabled={!data.hasInstallation}
-      />
+      />}
 
       {onStartGuide && onOpenHealth && onOpenLibrary && <QuickStartDashboard data={data} gameVersion={measurement.version} attention={unifiedAttention} scanning={scanning} onSetup={onStartGuide} onScan={() => void runScan()} onHealth={onOpenHealth} onLibrary={onOpenLibrary} />}
       <OverviewStateBanner data={data} scanning={scanning} scanError={scanError} compact={Boolean(onStartGuide)} />
 
-      {!data.hasInstallation ? (
+      {onStartGuide && onOpenHealth && onOpenLibrary ? (
+        scanning && <div className="scan-meter" role="progressbar" aria-label={t("Scan progress")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={scanPercent}><span style={{ width: scanPercent + "%" }} /></div>
+      ) : !data.hasInstallation ? (
         <SimsSetupPanel onScanComplete={refresh} />
       ) : (
         <>

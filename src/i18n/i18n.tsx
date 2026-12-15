@@ -1022,6 +1022,17 @@ const fr = {
   "{{count}} installed mods identified": "{{count}} mods installés identifiés",
   "{{count}} mod files scanned": "{{count}} fichiers de mods analysés",
   "{{count}} mod files were scanned, but none are identified well enough to seed recommendations yet.": "{{count}} fichiers de mods ont été analysés, mais aucun n’est encore suffisamment identifié pour servir de base aux recommandations.",
+  "Library health": "Santé de la bibliothèque",
+  "Search findings": "Rechercher un élément",
+  "Sort by": "Trier par",
+  "Priority": "Priorité",
+  "Name": "Nom",
+  "Details": "Détails",
+  "Action": "Action",
+  "Health findings": "Éléments à examiner",
+  "No matching findings": "Aucun résultat",
+  "This is a preview of local findings. Open Library or Diagnostics for more detail.": "Aperçu des résultats locaux. Consultez Bibliothèque ou Diagnostics pour plus de détails.",
+  "Online checks incomplete — local results available.": "Vérifications en ligne incomplètes — résultats locaux disponibles.",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

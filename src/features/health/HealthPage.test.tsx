@@ -140,7 +140,7 @@ describe("HealthPage", () => {
   it("combines Game, Pack and Mod findings and filters one update queue", async () => {
     render(<HealthPage gateway={gateway} contentGateway={contentGateway()} />);
 
-    expect(await screen.findByRole("heading", { name: "See what needs your attention." })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Health" })).toBeVisible();
     expect(screen.getByText("The Sims 4")).toBeVisible();
     expect(screen.getByText("EP17")).toBeVisible();
     expect(screen.getByText("A")).toBeVisible();
@@ -163,7 +163,7 @@ describe("HealthPage", () => {
     render(<HealthPage gateway={gateway} contentGateway={content} initialTab="updates" />);
 
     const pack = await screen.findByText("EP17");
-    const card = pack.closest("article");
+    const card = pack.closest("tr");
     expect(card).not.toBeNull();
     fireEvent.click(within(card as HTMLElement).getByRole("button", { name: "Review details" }));
 
@@ -189,7 +189,7 @@ describe("HealthPage", () => {
     expect(screen.getByText("Low confidence")).toBeVisible();
 
     const possible = screen.getByText("Possible interaction across 3 files");
-    const card = possible.closest("article");
+    const card = possible.closest("tr");
     expect(card).not.toBeNull();
     fireEvent.click(within(card as HTMLElement).getByRole("button", { name: "Review evidence" }));
 

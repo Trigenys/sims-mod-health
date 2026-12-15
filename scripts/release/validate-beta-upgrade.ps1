@@ -12,9 +12,9 @@ $oldSchema = 9
 $oldLabel = 'beta.6'
 if ($PreviousMsi) {
     $old = $PreviousMsi
-    $expected = 'a5400844ad0abf3ffc73103687a0a6a21f5435ebcd5509d8206e5b4c2b47b03b'
+    $expected = 'b67c00a3fb6dff5d0102e8a144fc863a46f6b216bce1dbf13648b5e64ebf17fd'
     $oldSchema = 14
-    $oldLabel = 'beta.7'
+    $oldLabel = 'beta.8'
 } else {
     Invoke-WebRequest -Uri $url -OutFile $old
 }
@@ -163,7 +163,7 @@ if old_schema==9:
     print("BETA6_DIRECT_UPGRADE_OK schema=9->14 backup=verified data=preserved")
 else:
     assert old_schema==14
-    print("BETA7_DIRECT_UPGRADE_OK schema=14->14 data=preserved")
+    print("BETA8_DIRECT_UPGRADE_OK schema=14->14 data=preserved")
 '@ | python - $db $before $oldSchema
 if ($LASTEXITCODE -ne 0) { throw 'Migrated data or pre-upgrade backup verification failed' }
 if ((Get-FileHash -LiteralPath $payload -Algorithm SHA256).Hash -ne $before) { throw 'Mods bytes changed' }
