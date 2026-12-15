@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { LibraryRegistryState } from "./LibraryStateNotice";
 import {
   findLibraryItem,
@@ -53,6 +53,20 @@ function isVisualHarness() {
 }
 
 function visualSnapshot(): LibrarySnapshot {
+  const count = !isTauri() ? new URLSearchParams(window.location.search).get("fixtureCount") : null;
+  if (count === "10000" || count === "2407") {
+    const indexedCount = Number(count);
+    const snapshot: LocalLibrarySnapshot = {
+      hasInstallation: true, gameVersion: "1.128.90", modsRoot: "C:/Fixture/Mods", indexedCount,
+      registryState: "offline",
+      items: Array.from({ length: indexedCount }, (_, i) => ({
+        id: i + 1, relativePath: `Fixture/Mod-${String(i + 1).padStart(5, "0")}${i % 10 === 0 ? "-" + "long-name-".repeat(12) : ""}.package`,
+        fileKind: "package", enabled: true, parseStatus: "ok", sizeBytes: 1024,
+        embeddedVersion: null, creatorHint: null
+      }))
+    };
+    return { ...snapshot, items: groupLibraryItems(snapshot) };
+  }
   const items = libraryFixture.map((item) => ({
     ...item,
     gameVersion: "1.128.90",

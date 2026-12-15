@@ -21,7 +21,9 @@ export type Sims4PackMetadata = {
  * ownership/entitlement, or patch compatibility — those come exclusively from
  * the local Rust inventory and verified compatibility manifests.
  */
-export const SIMS4_PACK_CATALOG_VERSION = "2026.1";
+export const SIMS4_PACK_CATALOG_VERSION = "2026.12";
+// Names: EA storefront EN/FR; folder codes and release years: Crinrict DLC reference.
+// Source scope and limitations are documented in docs/qualification/pack-catalog-2026-12.md.
 
 const PACK_ENTRIES: Sims4PackMetadata[] = [
   // Expansion Packs (EP)
@@ -119,7 +121,39 @@ const PACK_ENTRIES: Sims4PackMetadata[] = [
   { code: "SP54", category: "kit", nameEn: "Artist Studio Kit", nameFr: "Kit Atelier d'artiste", releaseYear: 2024, summaryEn: "Art studio easels, supplies and creative clutter.", summaryFr: "Atelier d'art, chevalets et fournitures créatives." },
   { code: "SP55", category: "kit", nameEn: "Storybook Nursery Kit", nameFr: "Kit Chambre d'enfant enchantée", releaseYear: 2024, summaryEn: "Heirloom storybook nursery furniture and toys.", summaryFr: "Chambre de bébé d'inspiration conte de fées." },
   { code: "SP56", category: "kit", nameEn: "Sweet Slumber Party Kit", nameFr: "Kit Soirée pyjama", releaseYear: 2024, summaryEn: "Cozy sleepwear and slumber party accessories.", summaryFr: "Pyjamas douillets et accessoires de soirée pyjama." },
-  { code: "SP57", category: "kit", nameEn: "Cozy Kitsch Kit", nameFr: "Kit Kitsch cosy", releaseYear: 2024, summaryEn: "Mid-century colorful kitsch living room decor.", summaryFr: "Décoration mid-century colorée et kitsch." }
+  { code: "SP57", category: "kit", nameEn: "Cozy Kitsch Kit", nameFr: "Kit Kitsch cosy", releaseYear: 2024, summaryEn: "Mid-century colorful kitsch living room decor.", summaryFr: "Décoration mid-century colorée et kitsch." },
+  {"code":"EP20","category":"expansion","nameEn":"Adventure Awaits","nameFr":"À l'aventure","releaseYear":2025,"summaryEn":"Custom getaways and outdoor group activities.","summaryFr":"Séjours personnalisés et activités collectives en plein air."},
+  {"code":"EP21","category":"expansion","nameEn":"Royalty & Legacy","nameFr":"Héritage et royauté","releaseYear":2026,"summaryEn":"Royal dynasties, succession and court life.","summaryFr":"Dynasties royales, succession et vie de cour."},
+  {"code":"SP58","category":"kit","nameEn":"Comfy Gamer Kit","nameFr":"Kit Bureau gaming cosy","releaseYear":2025,"summaryEn":"Gaming desk and cozy computer room furniture.","summaryFr":"Bureau gaming et mobilier pour espace informatique."},
+  {"code":"SP59","category":"kit","nameEn":"Secret Sanctuary Kit","nameFr":"Kit Boudoir secret","releaseYear":2025,"summaryEn":"Elegant dressing and private relaxation space.","summaryFr":"Mobilier élégant pour dressing et espace intime."},
+  {"code":"SP60","category":"kit","nameEn":"Casanova Cave Kit","nameFr":"Kit Repaire de Casanova","releaseYear":2025,"summaryEn":"Modern lounge and bachelor-style furnishings.","summaryFr":"Mobilier contemporain pour salon et espace détente."},
+  {"code":"SP61","category":"kit","nameEn":"Refined Living Room Kit","nameFr":"Kit Salon élégant","releaseYear":2025,"summaryEn":"Refined living room furniture.","summaryFr":"Mobilier de salon raffiné."},
+  {"code":"SP62","category":"kit","nameEn":"Business Chic Kit","nameFr":"Kit Chic professionnel","releaseYear":2025,"summaryEn":"Professional wardrobe and accessories.","summaryFr":"Tenues professionnelles et accessoires."},
+  {"code":"SP63","category":"kit","nameEn":"Sleek Bathroom Kit","nameFr":"Kit Salle de bain sophistiquée","releaseYear":2025,"summaryEn":"Contemporary bathroom furniture.","summaryFr":"Mobilier contemporain de salle de bain."},
+  {"code":"SP64","category":"kit","nameEn":"Sweet Allure Kit","nameFr":"Kit Adorables détails","releaseYear":2025,"summaryEn":"Romantic clothing and accessories.","summaryFr":"Vêtements et accessoires romantiques."},
+  {"code":"SP65","category":"kit","nameEn":"Restoration Workshop Kit","nameFr":"Kit Atelier de bricolage","releaseYear":2025,"summaryEn":"Workshop furnishings and tools as decor.","summaryFr":"Mobilier d'atelier et outils décoratifs."},
+  {"code":"SP66","category":"kit","nameEn":"Golden Years Kit","nameFr":"Kit Âge d'or","releaseYear":2025,"summaryEn":"Clothing and accessories for older Sims.","summaryFr":"Vêtements et accessoires pour Sims âgés."},
+  {"code":"SP67","category":"kit","nameEn":"Kitchen Clutter Kit","nameFr":"Kit Accessoires de cuisine","releaseYear":2025,"summaryEn":"Everyday kitchen accessories.","summaryFr":"Accessoires de cuisine du quotidien."},
+  {"code":"SP68","category":"kit","nameEn":"SpongeBob’s House Kit","nameFr":"Kit Maison de Bob l'éponge","releaseYear":2025,"summaryEn":"SpongeBob-inspired home furnishings.","summaryFr":"Mobilier inspiré de la maison de Bob l'éponge."},
+  {"code":"SP69","category":"kit","nameEn":"Autumn Apparel Kit","nameFr":"Kit Tenues d'automne","releaseYear":2025,"summaryEn":"Autumn clothing and accessories.","summaryFr":"Vêtements et accessoires d'automne."},
+  {"code":"SP70","category":"kit","nameEn":"SpongeBob Kid’s Room Kit","nameFr":"Kit Chambre d'enfant Bob l'éponge","releaseYear":2025,"summaryEn":"SpongeBob-themed children's room decor.","summaryFr":"Décoration de chambre d'enfant sur le thème Bob l'éponge."},
+  {"code":"SP71","category":"kit","nameEn":"Grange Mudroom Kit","nameFr":"Kit Entrée bien rangée","releaseYear":2025,"summaryEn":"Entryway storage and mudroom furniture.","summaryFr":"Rangements et mobilier d'entrée."},
+  {"code":"SP72","category":"kit","nameEn":"Essential Glam Kit","nameFr":"Kit Maquillage glamour","releaseYear":2025,"summaryEn":"Makeup and beauty styling.","summaryFr":"Maquillage et mise en beauté."},
+  {"code":"SP73","category":"kit","nameEn":"Modern Retreat Kit","nameFr":"Kit Refuge moderne","releaseYear":2025,"summaryEn":"Modern relaxation space furnishings.","summaryFr":"Mobilier moderne pour espace de détente."},
+  {"code":"SP74","category":"kit","nameEn":"Garden to Table Kit","nameFr":"Kit Du jardin à l'assiette","releaseYear":2025,"summaryEn":"Garden and kitchen-inspired furnishings.","summaryFr":"Mobilier inspiré du jardin et de la cuisine."},
+  {"code":"SP75","category":"kit","nameEn":"Wonderland Playroom Kit","nameFr":"Kit Salle de jeu au pays des merveilles","releaseYear":2026,"summaryEn":"Whimsical children's playroom furnishings.","summaryFr":"Mobilier ludique pour salle de jeu."},
+  {"code":"SP76","category":"kit","nameEn":"Silver Screen Style Kit","nameFr":"Kit Styles classiques du cinéma","releaseYear":2026,"summaryEn":"Classic cinema-inspired fashion.","summaryFr":"Mode inspirée des classiques du cinéma."},
+  {"code":"SP77","category":"kit","nameEn":"Tea Time Solarium Kit","nameFr":"Kit Thé au soleil","releaseYear":2026,"summaryEn":"Sunroom furniture and tea-time decor.","summaryFr":"Mobilier de véranda et décoration pour le thé."},
+  {"code":"SP78","category":"kit","nameEn":"Lady Bridgerton’s Masquerade Ball Fashion Kit","nameFr":"Kit Styles du bal masqué de Lady Bridgerton","releaseYear":2026,"summaryEn":"Bridgerton-inspired formal ball fashion.","summaryFr":"Tenues de bal inspirées de Bridgerton."},
+  {"code":"SP79","category":"kit","nameEn":"Lady Bridgerton’s Masquerade Ballroom Kit","nameFr":"Kit Salle de bal de Lady Bridgerton","releaseYear":2026,"summaryEn":"Bridgerton-inspired ballroom decor.","summaryFr":"Décoration de salle de bal inspirée de Bridgerton."},
+  {"code":"SP80","category":"kit","nameEn":"Music Den Kit","nameFr":"Kit Atelier de musique","releaseYear":2026,"summaryEn":"Music room furniture and decor.","summaryFr":"Mobilier et décoration d'espace musical."},
+  {"code":"SP81","category":"kit","nameEn":"Prairie Dreams Kit","nameFr":"Kit Plaines oniriques","releaseYear":2025,"summaryEn":"Prairie-inspired furnishings and decor.","summaryFr":"Mobilier et décoration d'inspiration champêtre."},
+  {"code":"SP82","category":"kit","nameEn":"Yard Charm Kit","nameFr":"Kit Cour et jardin","releaseYear":2026,"summaryEn":"Outdoor yard decor.","summaryFr":"Décoration de cour et de jardin."},
+  {"code":"SP83","category":"kit","nameEn":"Mean Girls Capsule Kit","nameFr":"Kit Collection capsule Mean Girls","releaseYear":2026,"summaryEn":"Fashion inspired by Mean Girls.","summaryFr":"Mode inspirée de Mean Girls."},
+  {"code":"SP84","category":"kit","nameEn":"Clueless Capsule Kit","nameFr":"Kit Collection capsule Clueless","releaseYear":2026,"summaryEn":"Fashion inspired by Clueless.","summaryFr":"Mode inspirée de Clueless."},
+  {"code":"SP85","category":"kit","nameEn":"Walk-In Closet Kit","nameFr":"Kit Dressing de rêve","releaseYear":2026,"summaryEn":"Walk-in wardrobe furnishings.","summaryFr":"Mobilier de dressing."},
+  {"code":"SP86","category":"kit","nameEn":"Writer’s Room Kit","nameFr":"Kit Coin d'écriture","releaseYear":2026,"summaryEn":"Writing room furnishings.","summaryFr":"Mobilier d'espace d'écriture."},
+  {"code":"SP87","category":"kit","nameEn":"Coach RePurposed Capsule","nameFr":"Collection capsule Coach RePurposed","releaseYear":2026,"summaryEn":"Upcycled fashion and accessories.","summaryFr":"Vêtements et accessoires de mode upcyclés."},
 ];
 
 const PACK_MAP = new Map<string, Sims4PackMetadata>(
@@ -136,9 +170,7 @@ export function inferPackCategoryFromCode(code: string): Sims4PackCategory | nul
   if (normalized.startsWith("GP")) return "game";
   if (normalized.startsWith("FP")) return "free";
   if (normalized.startsWith("SP")) {
-    const num = Number.parseInt(normalized.slice(2), 10);
-    if (!Number.isNaN(num) && num >= 20 && num !== 46 && num !== 49) return "kit";
-    return "stuff";
+    return lookupSims4Pack(normalized)?.category ?? null;
   }
   return null;
 }

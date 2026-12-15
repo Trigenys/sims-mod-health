@@ -337,6 +337,37 @@ try {
       await page.locator("dialog[open]").waitFor({ state: "hidden" });
     }
   }
+  // Effective CSS viewport + DPR stress: equivalent to 1920x1080 at 100/125/150%.
+  // This is a browser layout test, not a native Windows display-setting test.
+  for (const scale of [1, 1.25, 1.5]) {
+    const context = await browser.newContext({ viewport: { width: Math.floor(1920 / scale), height: Math.floor(1080 / scale) }, deviceScaleFactor: scale });
+    const stress = await context.newPage();
+    try {
+      for (const count of [2407, 10000]) {
+        await stress.goto(new URL("/?surface=library&visual=library&fixtureCount=" + count, baseUrl).toString());
+        const rows = stress.locator(".library-row");
+        await rows.first().waitFor();
+        if (await rows.count() !== 50) throw new Error("Large library must render 50 rows by default");
+        await stress.getByLabel("Items per page").selectOption("100");
+        if (await rows.count() !== 100) throw new Error("Page size not applied");
+        await stress.getByRole("button", { name: "Next page" }).click();
+        if (!(await rows.first().getAttribute("aria-label"))?.includes("00101")) throw new Error("Wrong second page");
+        await stress.getByRole("button", { name: "Continuous scroll" }).click();
+        await stress.locator(".library-virtual-viewport .library-row").first().waitFor();
+        if (await rows.count() >= 100) throw new Error("Virtualized view rendered too many rows");
+        const overlap = await rows.evaluateAll(items => items.slice(1).some((item, index) => items[index].getBoundingClientRect().bottom > item.getBoundingClientRect().top + 2));
+        if (overlap) throw new Error("Virtual rows overlap");
+        await stress.getByRole("button", { name: "Switch to pages" }).click();
+        await stress.getByLabel("Search local filename").fill("Mod-" + String(count).padStart(5, "0"));
+        await stress.waitForFunction(() => document.querySelectorAll(".library-row").length === 1);
+        if (!(await rows.first().getAttribute("aria-label"))?.includes(String(count).padStart(5, "0"))) throw new Error("Last file not reachable");
+        const overflow = await stress.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+        if (overflow) throw new Error("Large library horizontal overflow at scale " + scale);
+        await stress.screenshot({path: `${outputDir}/library-${count}-dpr-${scale}.png`});
+        console.log(`LARGE_LIBRARY_OK count=${count} dpr=${scale}`);
+      }
+    } finally { await context.close(); }
+  }
 } finally {
   await browser.close();
 }

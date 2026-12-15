@@ -13,11 +13,11 @@ describe("LibraryPage", () => {
     expect(screen.getByLabelText("Items per page")).toBeVisible();
   });
 
-  it("paginates 2,407 items at 25/50/100 per page and preserves state across re-renders", async () => {
-    const largeItems = Array.from({ length: 120 }, (_, i) => ({
+  it("paginates 10,000 actual items at 25/50/100 per page", async () => {
+    const largeItems = Array.from({ length: 10000 }, (_, i) => ({
       ...libraryVisualGateway,
       id: "mod-" + i,
-      canonicalName: "Mod Item " + String(i + 1).padStart(3, "0"),
+      canonicalName: "Mod Item " + String(i + 1).padStart(5, "0"),
       filenameAliases: ["mod_" + i + ".package"],
       creator: "Creator",
       category: "Gameplay",
@@ -42,22 +42,26 @@ describe("LibraryPage", () => {
         hasInstallation: true,
         gameVersion: "1.128.90",
         modsRoot: "C:/Mods",
-        indexedCount: 2407,
+        indexedCount: 10000,
         items: largeItems
       })
     };
 
     render(<LibraryPage onOpenItem={vi.fn()} gateway={largeGateway} />);
-    await screen.findByRole("button", { name: "Open Mod Item 001" });
-    expect(screen.getByText("Showing 1–50 of 120")).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Open Mod Item 051" })).not.toBeInTheDocument();
+    await screen.findByRole("button", { name: "Open Mod Item 00001" });
+    expect(screen.getByText("Showing 1–50 of 10,000")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Open Mod Item 00051" })).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Items per page"), { target: { value: "25" } });
-    expect(screen.getByText("Showing 1–25 of 120")).toBeVisible();
+    expect(screen.getByText("Showing 1–25 of 10,000")).toBeVisible();
 
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
-    expect(screen.getByText("Showing 26–50 of 120")).toBeVisible();
-    expect(screen.getByRole("button", { name: "Open Mod Item 026" })).toBeVisible();
+    expect(screen.getByText("Showing 26–50 of 10,000")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Open Mod Item 00026" })).toBeVisible();
+    fireEvent.change(screen.getByLabelText("Items per page"), { target: { value: "100" } });
+    expect(screen.getByText("Showing 1–100 of 10,000")).toBeVisible();
+    fireEvent.change(screen.getByLabelText("Search local filename"), { target: { value: "Mod Item 10000" } });
+    expect(screen.getByRole("button", { name: "Open Mod Item 10000" })).toBeVisible();
   });
   it("searches canonical names and filename aliases, including unresolved files", async () => {
     render(<LibraryPage onOpenItem={vi.fn()} gateway={libraryVisualGateway} />);

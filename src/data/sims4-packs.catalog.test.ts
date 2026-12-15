@@ -17,6 +17,21 @@ describe("sims4-packs.catalog", () => {
     expect(formatPackSummary("EP17", "fr")).toContain("Ravenwood");
   });
 
+  it("covers all 119 mapped DLC codes through December 2026 without guessing missing SP categories", () => {
+    const codes = [...Array.from({ length: 21 }, (_, i) => `EP${String(i + 1).padStart(2, "0")}`), ...Array.from({ length: 12 }, (_, i) => `GP${String(i + 1).padStart(2, "0")}`), ...Array.from({ length: 87 }, (_, i) => `SP${String(i + 1).padStart(2, "0")}`).filter(code => code !== "SP19" && code !== "SP27"), "FP01"];
+    expect(codes).toHaveLength(119);
+    for (const code of codes) {
+      const pack = lookupSims4Pack(code);
+      expect(pack, code).not.toBeNull();
+      expect(pack?.summaryFr.length, code).toBeGreaterThan(0);
+      expect(pack?.summaryEn.length, code).toBeGreaterThan(0);
+    }
+    expect(formatPackDisplayName("EP21", "fr")).toBe("Héritage et royauté");
+    expect(formatPackDisplayName("SP85", "fr")).toBe("Kit Dressing de rêve");
+    expect(inferPackCategoryFromCode("SP99")).toBeNull();
+    expect(lookupSims4Pack("SP19")).toBeNull();
+  });
+
   it("falls back safely to the raw pack code without fabricating metadata for unknown codes", () => {
     expect(lookupSims4Pack("EP99")).toBeNull();
     expect(formatPackDisplayName("EP99", "fr")).toBe("EP99");

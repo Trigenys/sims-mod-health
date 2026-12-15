@@ -487,6 +487,8 @@ export function LibraryPage({
                         return (
                           <div
                             key={item.id}
+                            data-index={virtualRow.index}
+                            ref={rowVirtualizer.measureElement}
                             style={{
                               position: "absolute",
                               top: 0,
