@@ -18,7 +18,7 @@ export function SimsSetupPanel({
   onScanComplete,
   onBusyChange,
   compact = false
-}: SimsSetupPanelProps {
+}: SimsSetupPanelProps) {
   const { t } = useI18n();
   const [game, setGame] = useState<GameContentInstallation | null>(null);
   const [userRoot, setUserRoot] = useState<UserInstallationCandidate | null>(null);
