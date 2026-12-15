@@ -26,8 +26,8 @@ pub(crate) struct CachedManifest {
 pub(crate) fn load_latest_local_state(
     connection: &Connection,
 ) -> Result<Option<LocalGameContentState>, String> {
-    let selected = crate::setup_state::selected_program_root(connection)
-        .map_err(|error| error.to_string())?;
+    let selected =
+        crate::setup_state::selected_program_root(connection).map_err(|error| error.to_string())?;
     let installation = connection
         .query_row(
             "SELECT id, game_version, sentinel_json

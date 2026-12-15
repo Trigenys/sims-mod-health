@@ -120,7 +120,9 @@ pub(crate) fn onboarding_state(database: &Path) -> Result<OnboardingState, Strin
     let connection = storage::open(database).map_err(|error| error.to_string())?;
     let program = saved_program_root(&connection)?;
     let user = saved_user_root(&connection)?;
-    let game_valid = program.as_deref().is_some_and(game::valid_game_content_path);
+    let game_valid = program
+        .as_deref()
+        .is_some_and(game::valid_game_content_path);
     let mods_valid = user.as_ref().is_some_and(|root| root.join("Mods").is_dir());
     let configured = game_valid && mods_valid;
     let needs_repair = (program.is_some() || user.is_some()) && !configured;

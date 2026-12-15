@@ -32,8 +32,8 @@ pub(crate) struct ProviderUpdateSessionView {
 pub(crate) fn latest_provider_installation(
     connection: &Connection,
 ) -> Result<Option<ProviderInstallationContext>, String> {
-    let selected = crate::setup_state::selected_program_root(connection)
-        .map_err(|error| error.to_string())?;
+    let selected =
+        crate::setup_state::selected_program_root(connection).map_err(|error| error.to_string())?;
     connection
         .query_row(
             "SELECT id, provider, game_version
