@@ -370,6 +370,86 @@ export function LibraryPage({
               </label>
             </div>
 
+            <div className="smh-quick-chips" role="group" aria-label={t("Quick actions")}>
+              <button
+                type="button"
+                className={
+                  activeFilters === 0 && !state.query.trim()
+                    ? "smh-chip smh-chip--active"
+                    : "smh-chip"
+                }
+                onClick={resetFilters}
+              >
+                <span>{t("All")}</span>
+                <span className="smh-chip__count">{items.length.toLocaleString(locale === "fr" ? "fr-FR" : "en-US")}</span>
+              </button>
+              <button
+                type="button"
+                className={
+                  state.filters.kind === "Script mod"
+                    ? "smh-chip smh-chip--active"
+                    : "smh-chip"
+                }
+                onClick={() =>
+                  updateFilter("kind", state.filters.kind === "Script mod" ? "All" : "Script mod")
+                }
+              >
+                <LineIcon name="file-code" size={14} />
+                <span>{t("Scripts")}</span>
+              </button>
+              <button
+                type="button"
+                className={
+                  state.filters.status === "Update available"
+                    ? "smh-chip smh-chip--active"
+                    : "smh-chip"
+                }
+                onClick={() =>
+                  updateFilter(
+                    "status",
+                    state.filters.status === "Update available" ? "All" : "Update available"
+                  )
+                }
+              >
+                <LineIcon name="arrow-up-circle" size={14} />
+                <span>{t("Updates")}</span>
+              </button>
+              <button
+                type="button"
+                className={
+                  state.filters.status === "Potential conflict"
+                    ? "smh-chip smh-chip--active"
+                    : "smh-chip"
+                }
+                onClick={() =>
+                  updateFilter(
+                    "status",
+                    state.filters.status === "Potential conflict" ? "All" : "Potential conflict"
+                  )
+                }
+              >
+                <LineIcon name="alert-triangle" size={14} />
+                <span>{t("Conflicts")}</span>
+              </button>
+              <button
+                type="button"
+                className={
+                  state.filters.identification === "Unknown"
+                    ? "smh-chip smh-chip--active"
+                    : "smh-chip"
+                }
+                onClick={() =>
+                  updateFilter(
+                    "identification",
+                    state.filters.identification === "Unknown" ? "All" : "Unknown"
+                  )
+                }
+              >
+                <LineIcon name="help-circle" size={14} />
+                <span>{t("Unidentified")}</span>
+              </button>
+            </div>
+
             <div className="filter-strip">
               <Filter
                 label={t("Status")}

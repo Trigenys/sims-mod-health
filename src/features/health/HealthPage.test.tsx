@@ -227,6 +227,61 @@ describe("HealthPage", () => {
     expect(within(drawer).getByText("3 shared game resources")).toBeVisible();
   });
 
+  it("opens exact duplicate file paths and actionable guidance from a Duplicate finding", async () => {
+    const loadLocalSnapshot = vi.fn().mockResolvedValue({
+      hasInstallation: true,
+      installationId: 1,
+      gameVersion: "1.127.80.1020",
+      modsRoot: "C:\\Mods",
+      indexedCount: 2,
+      items: [
+        {
+          id: 1,
+          relativePath: "FolderA\\B.package",
+          fileKind: "package",
+          enabled: true,
+          parseStatus: "parsed",
+          sizeBytes: 20480,
+          sha256: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          embeddedVersion: null,
+          creatorHint: null,
+          identityStatus: "unresolved",
+          identity: null
+        },
+        {
+          id: 2,
+          relativePath: "FolderB\\B.package",
+          fileKind: "package",
+          enabled: true,
+          parseStatus: "parsed",
+          sizeBytes: 20480,
+          sha256: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          embeddedVersion: null,
+          creatorHint: null,
+          identityStatus: "unresolved",
+          identity: null
+        }
+      ]
+    });
+
+    render(
+      <HealthPage
+        gateway={gateway}
+        contentGateway={contentGateway()}
+        loadLocalSnapshot={loadLocalSnapshot}
+      />
+    );
+
+    const dupRow = (await screen.findByText("B")).closest("tr");
+    expect(dupRow).not.toBeNull();
+    fireEvent.click(within(dupRow as HTMLElement).getByRole("button", { name: "View copies" }));
+
+    const drawer = await screen.findByRole("dialog", { name: "Exact duplicate files" });
+    expect(await within(drawer).findByText("FolderA\\B.package")).toBeVisible();
+    expect(within(drawer).getByText("FolderB\\B.package")).toBeVisible();
+    expect(within(drawer).getByText(/Keep one copy/)).toBeVisible();
+  });
+
   it("treats recovery as a Health subview rather than primary navigation", async () => {
     render(
       <HealthPage

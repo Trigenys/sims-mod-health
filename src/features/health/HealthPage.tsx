@@ -47,6 +47,8 @@ import {
 } from "../overview/overview.i18n";
 import { useI18n, type Locale } from "../../i18n/i18n";
 import { DownloadInboxPanel } from "./DownloadInboxPanel";
+import { DuplicateDetailDrawer } from "./DuplicateDetailDrawer";
+import type { LocalLibrarySnapshot } from "../library/library.gateway";
 
 export type HealthTab =
   | "all"
@@ -65,6 +67,7 @@ type HealthPageProps = {
   onOpenSettings?: () => void;
   onOpenDiscover?: () => void;
   onGlobalSearch?: (query: string) => void;
+  loadLocalSnapshot?: () => Promise<LocalLibrarySnapshot>;
 };
 
 type UnifiedFinding =
@@ -121,7 +124,8 @@ export function HealthPage({
   contentGateway = gameContentGateway,
   initialTab = "all",
   onOpenLibrary,
-  onGlobalSearch
+  onGlobalSearch,
+  loadLocalSnapshot
 }: HealthPageProps) {
   const { t, tx, locale } = useI18n();
   const [snapshot, setSnapshot] = useState<OverviewSnapshot | null>(null);
@@ -129,6 +133,7 @@ export function HealthPage({
   const [capability, setCapability] = useState<ProviderUpdateCapability | null>(null);
   const [selectedContent, setSelectedContent] = useState<GameContentHealthFinding | null>(null);
   const [selectedConflict, setSelectedConflict] = useState<PotentialConflictGroup | null>(null);
+  const [selectedDuplicate, setSelectedDuplicate] = useState<{ name: string; detail: string } | null>(null);
   const [providerSession, setProviderSession] = useState<ProviderUpdateSession | null>(null);
   const [providerBusy, setProviderBusy] = useState(false);
   const [providerError, setProviderError] = useState<string | null>(null);
@@ -247,6 +252,7 @@ export function HealthPage({
     setPage(1);
     setSelectedContent(null);
     setSelectedConflict(null);
+    setSelectedDuplicate(null);
     setProviderError(null);
   };
 
@@ -316,7 +322,9 @@ export function HealthPage({
   const findingsBlock = (
     <div
       className={
-        selectedContent || selectedConflict ? "health-layout health-layout--drawer" : "health-layout"
+        selectedContent || selectedConflict || selectedDuplicate
+          ? "health-layout health-layout--drawer"
+          : "health-layout"
       }
     >
       <section className="health-findings" aria-label={tx(tabLabel(tab))}>
@@ -389,16 +397,24 @@ export function HealthPage({
                       finding={finding}
                       key={finding.id}
                       onReview={() => {
+                        if (finding.kind === "mod" && isDuplicateFinding(finding)) {
+                          setSelectedContent(null);
+                          setSelectedConflict(null);
+                          setSelectedDuplicate({ name: finding.name, detail: finding.detail });
+                          return;
+                        }
                         if (finding.kind === "mod") {
                           onOpenLibrary?.(finding.name);
                           return;
                         }
                         if (finding.kind === "conflictGroup") {
                           setSelectedContent(null);
+                          setSelectedDuplicate(null);
                           setSelectedConflict(finding.conflict);
                           return;
                         }
                         setSelectedConflict(null);
+                        setSelectedDuplicate(null);
                         setSelectedContent(finding.content);
                         setProviderError(null);
                       }}
@@ -464,6 +480,14 @@ export function HealthPage({
         <ConflictEvidenceDrawer
           group={selectedConflict}
           onClose={() => setSelectedConflict(null)}
+        />
+      ) : selectedDuplicate ? (
+        <DuplicateDetailDrawer
+          fileName={selectedDuplicate.name}
+          detailText={selectedDuplicate.detail}
+          onClose={() => setSelectedDuplicate(null)}
+          onOpenLibrary={onOpenLibrary}
+          loadLocalSnapshot={loadLocalSnapshot}
         />
       ) : null}
     </div>
@@ -646,11 +670,13 @@ function FindingRow({ finding, onReview }: { finding: UnifiedFinding; onReview: 
       <td className="health-table-detail">{tx(finding.detail)}</td>
       <td>
         <button type="button" className="health-table-action" onClick={onReview}>
-          {finding.kind === "mod"
-            ? t("Review in Library")
-            : finding.kind === "conflictGroup"
-              ? t("Review evidence")
-              : t("Review details")}
+          {finding.kind === "mod" && isDuplicateFinding(finding)
+            ? t("View copies")
+            : finding.kind === "mod"
+              ? t("Review in Library")
+              : finding.kind === "conflictGroup"
+                ? t("Review evidence")
+                : t("Review details")}
         </button>
       </td>
     </tr>
@@ -774,6 +800,12 @@ function filterFindings(
   }
 
   return findings;
+}
+
+function isDuplicateFinding(finding: UnifiedFinding) {
+  if (finding.kind !== "mod") return false;
+  const raw = finding.mod.badge.toLocaleLowerCase();
+  return raw.includes("duplicate") || raw.includes("doublon");
 }
 
 function isUnifiedUpdate(finding: UnifiedFinding) {

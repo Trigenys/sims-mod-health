@@ -170,11 +170,10 @@ body {
   position: sticky;
   top: 0;
   z-index: 30;
-  min-height: 58px;
-  height: auto;
+  height: 60px;
+  min-height: 60px;
   padding: 8px 0;
-  background: rgba(247, 249, 255, 0.94);
-  backdrop-filter: blur(8px);
+  background: var(--color-bg);
   border-bottom: 1px solid var(--color-line);
 }
 
@@ -215,7 +214,7 @@ body {
   color: var(--color-text);
 }
 
-/* ---------- Harmonized Compact Page Headers ---------- */
+/* ---------- Harmonized Ultra-Compact Desktop Page Headers (Apple HIG / Fluent) ---------- */
 .library-heading,
 .discover-hero,
 .settings-hero,
@@ -223,9 +222,28 @@ body {
 .guided-dashboard__heading,
 .detail-hero,
 .diagnostics-heading {
-  padding: 16px 20px;
-  margin: 14px 0 14px;
-  border-radius: 16px;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 12px 18px;
+  margin: 10px 0 12px;
+  border-radius: 14px;
+  background: linear-gradient(125deg, #ffffff 0%, var(--color-accent-wash) 75%, #ecfdf5 100%);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 2px 10px -8px rgba(15, 23, 42, 0.12);
+}
+
+.library-heading::before,
+.discover-hero::before,
+.settings-hero::before,
+.health-hero::before,
+.guided-dashboard__heading::before,
+.detail-hero::before,
+.diagnostics-heading::before {
+  display: none;
 }
 
 .library-heading h1,
@@ -235,10 +253,214 @@ body {
 .guided-dashboard__heading h1,
 .detail-hero h1,
 .diagnostics-heading h1 {
-  margin: 6px 0 0;
-  font-size: clamp(1.4rem, 2.2vw, 1.85rem);
-  line-height: 1.18;
-  letter-spacing: -0.03em;
+  margin: 2px 0 0;
+  font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.library-heading .eyebrow,
+.discover-hero .eyebrow,
+.settings-hero .eyebrow,
+.health-hero .eyebrow,
+.guided-dashboard__heading .eyebrow,
+.detail-hero .eyebrow {
+  padding: 3px 8px;
+  font-size: 0.65rem;
+}
+
+.library-path {
+  margin-top: 8px;
+  padding: 3px 6px 3px 10px;
+}
+
+.library-summary {
+  padding: 8px 14px;
+  border-radius: 12px;
+}
+
+.library-summary strong {
+  font-size: clamp(1.2rem, 1.8vw, 1.55rem);
+}
+
+.library-summary span {
+  margin-top: 2px;
+}
+
+.health-metrics,
+.guided-metrics {
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+.health-metric,
+.guided-metric {
+  min-height: 58px;
+  padding: 8px 12px;
+}
+
+.health-metric strong {
+  font-size: clamp(1rem, 1.35vw, 1.25rem);
+}
+
+/* ---------- Quick Filter Chips (Library & Health) ---------- */
+.smh-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.smh-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.smh-chip:hover {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+  background: var(--color-surface-hover);
+}
+
+.smh-chip--active {
+  border-color: var(--color-accent);
+  background: var(--color-surface-active);
+  color: var(--color-accent-strong);
+}
+
+.smh-chip__count {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--color-surface-badge);
+  color: var(--color-text);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+/* ---------- Overview Action Cockpit ---------- */
+.smh-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(260px, 0.85fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.smh-overview-card {
+  padding: 16px 18px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-surface);
+  box-shadow: var(--porcelain-shadow);
+  min-width: 0;
+}
+
+.smh-overview-card h2 {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.smh-overview-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.smh-priority-list {
+  display: grid;
+  gap: 6px;
+}
+
+.smh-priority-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 18px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-field);
+  text-align: left;
+  cursor: pointer;
+}
+
+.smh-priority-row:hover {
+  border-color: var(--color-accent);
+  background: var(--color-surface-hover);
+}
+
+.smh-priority-row__copy {
+  min-width: 0;
+}
+
+.smh-priority-row__copy strong {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.smh-priority-row__copy small {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.smh-facts-compact {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.smh-facts-compact div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--color-line);
+  font-size: var(--text-sm);
+}
+
+.smh-facts-compact div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.smh-facts-compact dt {
+  color: var(--color-muted);
+}
+
+.smh-facts-compact dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1120px) {
+  .smh-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .eyebrow,
@@ -796,7 +1018,24 @@ body {
 
 /* ---------- Health, Pack Grouping & Conflict Clarity ---------- */
 .health-tabs {
-  top: 58px;
+  position: sticky;
+  top: 60px;
+  z-index: 25;
+  background: var(--color-surface);
+  box-shadow: 0 -8px 0 0 var(--color-bg), 0 8px 18px -14px rgba(15, 23, 42, 0.18);
+}
+
+.health-layout--drawer .game-content-drawer,
+.health-layout--drawer .conflict-evidence-drawer,
+.health-layout--drawer .duplicate-detail-drawer {
+  position: sticky;
+  top: 122px;
+  max-height: calc(100vh - 136px);
+  overflow: auto;
+}
+
+.health-table-wrap {
+  scroll-margin-top: 124px;
 }
 
 .health-table {
