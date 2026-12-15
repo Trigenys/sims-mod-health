@@ -4,6 +4,7 @@ import { Topbar } from "../../components/layout/Topbar";
 import { Button } from "../../components/ui/Button";
 import { LineIcon } from "../../components/ui/LineIcon";
 import { Panel } from "../../components/ui/Panel";
+import { useToast } from "../../components/ui/Toast";
 import { diagnosticsGateway } from "../diagnostics/diagnostics.gateway";
 import { gameContentGateway } from "../game-content/gameContent.gateway";
 import {
@@ -460,15 +461,17 @@ function AppearanceSettings() {
 
 function PathRow({ label, value }: { label: string; value: string }) {
   const { t } = useI18n();
+  const { showToast } = useToast();
   const [copied, setCopied] = useState(false);
   const looksLikePath = value.includes("\\") || value.includes("/");
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
+      showToast(t("Path copied"), "healthy");
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      /* clipboard may be unavailable */
+      showToast(t("Could not copy path"), "danger");
     }
   };
   return (

@@ -1,9 +1,11 @@
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { useState } from "react";
 import { Topbar } from "../../components/layout/Topbar";
 import { Button } from "../../components/ui/Button";
 import { LineIcon } from "../../components/ui/LineIcon";
 import { Panel } from "../../components/ui/Panel";
 import { StatusBadge } from "../../components/ui/StatusBadge";
+import { useToast } from "../../components/ui/Toast";
 import type { LibraryItem } from "./library.fixture";
 import { SourceBindingPanel } from "./SourceBindingPanel";
 import { UpdateReviewPanel } from "./UpdateReviewPanel";
@@ -38,6 +40,7 @@ export function ModDetailPage({
   scanning = false
 }: ModDetailPageProps) {
   const { t, tx } = useI18n();
+  const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState<DetailTab>("summary");
   const [reviewOpen, setReviewOpen] = useState(false);
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
@@ -69,9 +72,19 @@ export function ModDetailPage({
     try {
       await navigator.clipboard.writeText(path);
       setCopiedPath(path);
+      showToast(t("File path copied"), "healthy");
       window.setTimeout(() => setCopiedPath((current) => (current === path ? null : current)), 2000);
     } catch {
-      /* clipboard may be unavailable in test environments */
+      showToast(t("Could not copy path"), "danger");
+    }
+  };
+
+  const revealFile = async (relativePath: string) => {
+    try {
+      await invoke("reveal_mod_file", { relativePath });
+      showToast(t("Opened folder in Explorer"), "healthy");
+    } catch {
+      showToast(t("Could not open folder in Explorer"), "warning");
     }
   };
 
@@ -318,6 +331,17 @@ export function ModDetailPage({
                     </span>
                     <span className="smh-file-row__meta">
                       <span>{item.enabled ? t("Enabled") : t("Disabled")}</span>
+                      {isTauri() && (
+                        <button
+                          type="button"
+                          className="path-copy"
+                          onClick={() => void revealFile(file)}
+                          aria-label={t("Open in Explorer")}
+                          title={t("Open in Explorer")}
+                        >
+                          <LineIcon name="folder-open" size={15} />
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="path-copy"
