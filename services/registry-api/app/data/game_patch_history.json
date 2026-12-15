@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "2026-12-15.6",
+  "catalog_version": "2026-12-15.7",
   "retrieved_on": "2026-12-15",
   "coverage": "partial",
   "sources": {
@@ -1376,6 +1376,202 @@
     },
     {
       "platform": "mac",
+      "version": "1.16.61.1220",
+      "released_on": "2016-03-22",
+      "source_url": "https://forums.ea.com/discussions/the-sims-franchise-discussion-en/march-22-2016-patch-notes/1385720",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.16.61.1020",
+      "released_on": "2016-03-22",
+      "source_url": "https://forums.ea.com/discussions/the-sims-franchise-discussion-en/march-22-2016-patch-notes/1385720",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.22.22.1220",
+      "released_on": "2016-08-16",
+      "source_url": "https://forums.ea.com/discussions/the-sims-franchise-discussion-en/august-16-2016-patch-notes/1897335",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.22.22.1020",
+      "released_on": "2016-08-16",
+      "source_url": "https://forums.ea.com/discussions/the-sims-franchise-discussion-en/august-16-2016-patch-notes/1897335",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.24.102.1220",
+      "released_on": "2016-10-27",
+      "source_url": "https://forums.ea.com/discussions/the-sims-franchise-discussion-en/october-27-2016-patch-notes/543438",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.24.102.1020",
+      "released_on": "2016-10-27",
+      "source_url": "https://forums.ea.com/discussions/the-sims-franchise-discussion-en/october-27-2016-patch-notes/543438",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.30.103.1210",
+      "released_on": "2017-05-25",
+      "source_url": "https://forums.ea.com/discussions/the-sims-franchise-discussion-en/may-25-2017-patch-notes/1498544",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.30.103.1010",
+      "released_on": "2017-05-25",
+      "source_url": "https://forums.ea.com/discussions/the-sims-franchise-discussion-en/may-25-2017-patch-notes/1498544",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.33.38.1220",
+      "released_on": "2017-08-22",
+      "source_url": "https://forums.ea.com/discussions/the-sims-franchise-discussion-en/august-22-2017-patch-notes/1897285",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.33.38.1020",
+      "released_on": "2017-08-22",
+      "source_url": "https://forums.ea.com/discussions/the-sims-franchise-discussion-en/august-22-2017-patch-notes/1897285",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.50.67.1220",
+      "released_on": "2019-02-21",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/the-sims-4---february-21-2019-patch-notes/8610684",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.50.67.1020",
+      "released_on": "2019-02-21",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/the-sims-4---february-21-2019-patch-notes/8610684",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.60.54.1220",
+      "released_on": "2020-01-16",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/pcmac-january-16-2020-patch-notes/8579352",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.60.54.1020",
+      "released_on": "2020-01-16",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/pcmac-january-16-2020-patch-notes/8579352",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.61.15.1220",
+      "released_on": "2020-02-04",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/pcmac-patch-notes---february-04th-2020/8596153",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.61.15.1020",
+      "released_on": "2020-02-04",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/pcmac-patch-notes---february-04th-2020/8596153",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.69.57.1220",
+      "released_on": "2020-12-07",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/december-7-2020-patch-notes/8695661",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.69.57.1020",
+      "released_on": "2020-12-07",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/december-7-2020-patch-notes/8695661",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.76.81.1220",
+      "released_on": "2021-06-29",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/pcmacconsole-patch-notes---june-29th-2021/8683046",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.76.81.1020",
+      "released_on": "2021-06-29",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/pcmacconsole-patch-notes---june-29th-2021/8683046",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.77.131.1230",
+      "released_on": "2021-07-27",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/patch-notes---july-27th-2021/8648572",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.77.146.1030",
+      "released_on": "2021-07-27",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/patch-notes---july-27th-2021/8648572",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.84.171.1230",
+      "released_on": "2022-02-15",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/create-the-best-day-ever-/8676181",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.84.171.1030",
+      "released_on": "2022-02-15",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/create-the-best-day-ever-/8676181",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.90.375.1220",
+      "released_on": "2022-08-02",
+      "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/mise-%C3%A0-jour-du-2-ao%C3%BBt-2022/4859522",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.90.375.1020",
+      "released_on": "2022-08-02",
+      "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/mise-%C3%A0-jour-du-2-ao%C3%BBt-2022/4859522",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.91.205.1220",
+      "released_on": "2022-09-13",
+      "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/mise-%C3%A0-jour-du-13-septembre-2022---un-jour-sans-fin/4790149",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.91.205.1020",
+      "released_on": "2022-09-13",
+      "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/mise-%C3%A0-jour-du-13-septembre-2022---un-jour-sans-fin/4790149",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
       "version": "1.97.42.1230",
       "released_on": "2023-04-18",
       "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-04-18-2023"
@@ -1426,13 +1622,17 @@
       "platform": "mac",
       "version": "1.102.190.1230",
       "released_on": "2023-10-31",
-      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-10-31-2023"
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-10-31-2023",
+      "page_sha256": "8cc4658a497c984ec23b1d1f8314f0aeb4a9fea3f304b98d42cfbaadda01311f",
+      "evidence_run": "49580997997"
     },
     {
       "platform": "windows",
       "version": "1.102.190.1030",
       "released_on": "2023-10-31",
-      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-10-31-2023"
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-10-31-2023",
+      "page_sha256": "8cc4658a497c984ec23b1d1f8314f0aeb4a9fea3f304b98d42cfbaadda01311f",
+      "evidence_run": "49580997997"
     },
     {
       "platform": "mac",
@@ -1555,6 +1755,38 @@
       "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-11-07-2024"
     },
     {
+      "platform": "mac",
+      "version": "1.111.102.1230",
+      "released_on": "2024-12-03",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-12-3-2024",
+      "page_sha256": "9453cfe32c79829301c6da34c1faf35b5aefeaf094619d63c6c1cf48f219bc8f",
+      "evidence_run": "49580997997"
+    },
+    {
+      "platform": "windows",
+      "version": "1.111.102.1030",
+      "released_on": "2024-12-03",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-12-3-2024",
+      "page_sha256": "9453cfe32c79829301c6da34c1faf35b5aefeaf094619d63c6c1cf48f219bc8f",
+      "evidence_run": "49580997997"
+    },
+    {
+      "platform": "mac",
+      "version": "1.112.481.1230",
+      "released_on": "2025-01-14",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-1-14-2025",
+      "page_sha256": "dcaf45e772a5ea69e8eaf14e34305a2195111fab2f8e84abf77b50721b757054",
+      "evidence_run": "49580997997"
+    },
+    {
+      "platform": "windows",
+      "version": "1.112.481.1030",
+      "released_on": "2025-01-14",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-1-14-2025",
+      "page_sha256": "dcaf45e772a5ea69e8eaf14e34305a2195111fab2f8e84abf77b50721b757054",
+      "evidence_run": "49580997997"
+    },
+    {
       "version": "1.113.297.1220",
       "platform": "mac",
       "released_on": "2025-03-20",
@@ -1591,6 +1823,70 @@
       "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-5-27-2025"
     },
     {
+      "platform": "mac",
+      "version": "1.116.202.1230",
+      "released_on": "2025-07-01",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-7-1-2025",
+      "page_sha256": "0e272376636256625a538f1b79a2e7513b25b87ea7b253dbd83714a306eeda83",
+      "evidence_run": "49580997997"
+    },
+    {
+      "platform": "windows",
+      "version": "1.116.202.1030",
+      "released_on": "2025-07-01",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-7-1-2025",
+      "page_sha256": "0e272376636256625a538f1b79a2e7513b25b87ea7b253dbd83714a306eeda83",
+      "evidence_run": "49580997997"
+    },
+    {
+      "platform": "mac",
+      "version": "1.116.223.1230",
+      "released_on": "2025-07-10",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-7-10-2025",
+      "page_sha256": "d68098dc8f52b1ae1e44535859b6639f58274afc15c0b0eb16be5e6aa6556b03",
+      "evidence_run": "49580997997"
+    },
+    {
+      "platform": "windows",
+      "version": "1.116.223.1030",
+      "released_on": "2025-07-10",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-7-10-2025",
+      "page_sha256": "d68098dc8f52b1ae1e44535859b6639f58274afc15c0b0eb16be5e6aa6556b03",
+      "evidence_run": "49580997997"
+    },
+    {
+      "platform": "mac",
+      "version": "1.116.232.1230",
+      "released_on": "2025-07-16",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-7-16-2025",
+      "page_sha256": "ce267898e83d1bb29be5b2af2d746c1189d71ebdf0ee25f53b972e2fb9aac3c6",
+      "evidence_run": "49580997997"
+    },
+    {
+      "platform": "windows",
+      "version": "1.116.232.1030",
+      "released_on": "2025-07-16",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-7-16-2025",
+      "page_sha256": "ce267898e83d1bb29be5b2af2d746c1189d71ebdf0ee25f53b972e2fb9aac3c6",
+      "evidence_run": "49580997997"
+    },
+    {
+      "platform": "mac",
+      "version": "1.116.240.1220",
+      "released_on": "2025-07-29",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-7-29-2025",
+      "page_sha256": "692679d311085cb44f64ffa6337868ac324fb41fd539dc90e5556ef97b1e3c42",
+      "evidence_run": "49580997997"
+    },
+    {
+      "platform": "windows",
+      "version": "1.116.240.1020",
+      "released_on": "2025-07-29",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-7-29-2025",
+      "page_sha256": "692679d311085cb44f64ffa6337868ac324fb41fd539dc90e5556ef97b1e3c42",
+      "evidence_run": "49580997997"
+    },
+    {
       "version": "1.117.227.1230",
       "platform": "mac",
       "released_on": "2025-08-19",
@@ -1601,6 +1897,38 @@
       "platform": "windows",
       "released_on": "2025-08-19",
       "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-8-19-2025"
+    },
+    {
+      "platform": "mac",
+      "version": "1.117.244.1220",
+      "released_on": "2025-09-04",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-9-4-2025",
+      "page_sha256": "b726df126ffacf0951623cfd411dd7d8362fc84610bdd68d49ab33797198dc1f",
+      "evidence_run": "49580997997"
+    },
+    {
+      "platform": "windows",
+      "version": "1.117.244.1020",
+      "released_on": "2025-09-04",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-9-4-2025",
+      "page_sha256": "b726df126ffacf0951623cfd411dd7d8362fc84610bdd68d49ab33797198dc1f",
+      "evidence_run": "49580997997"
+    },
+    {
+      "platform": "mac",
+      "version": "1.118.242.1230",
+      "released_on": "2025-09-18",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-9-18-2025",
+      "page_sha256": "a2297976016b980c57ffd301e97cd9e0fd602bc1667e9624fb4ed8ffc42839a1",
+      "evidence_run": "49580997997"
+    },
+    {
+      "platform": "windows",
+      "version": "1.118.242.1030",
+      "released_on": "2025-09-18",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-9-18-2025",
+      "page_sha256": "a2297976016b980c57ffd301e97cd9e0fd602bc1667e9624fb4ed8ffc42839a1",
+      "evidence_run": "49580997997"
     },
     {
       "version": "1.119.109.1220",
@@ -1627,6 +1955,22 @@
       "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-12-2-2025"
     },
     {
+      "platform": "mac",
+      "version": "1.121.342.1230",
+      "released_on": "2026-02-03",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-2-3-2026",
+      "page_sha256": "4d2bb6ff8eae2a128527f389255164c71442828c9b86abd65c576bca7bc7562e",
+      "evidence_run": "49580997997"
+    },
+    {
+      "platform": "windows",
+      "version": "1.121.342.1030",
+      "released_on": "2026-02-03",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-2-3-2026",
+      "page_sha256": "4d2bb6ff8eae2a128527f389255164c71442828c9b86abd65c576bca7bc7562e",
+      "evidence_run": "49580997997"
+    },
+    {
       "version": "1.121.361.1220",
       "platform": "mac",
       "released_on": "2026-02-12",
@@ -1637,6 +1981,22 @@
       "platform": "windows",
       "released_on": "2026-02-12",
       "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-2-12-2026"
+    },
+    {
+      "platform": "mac",
+      "version": "1.121.372.1220",
+      "released_on": "2026-02-19",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-2-19-2026",
+      "page_sha256": "fa422603aca2bdcec8ddf554c421300133306957b6152a9a9f3e01dbdbfa2931",
+      "evidence_run": "49580997997"
+    },
+    {
+      "platform": "windows",
+      "version": "1.121.372.1020",
+      "released_on": "2026-02-19",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-2-19-2026",
+      "page_sha256": "fa422603aca2bdcec8ddf554c421300133306957b6152a9a9f3e01dbdbfa2931",
+      "evidence_run": "49580997997"
     },
     {
       "version": "1.122.205.1230",
@@ -1673,6 +2033,22 @@
       "platform": "windows",
       "released_on": "2026-03-23",
       "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-3-23-2026"
+    },
+    {
+      "platform": "mac",
+      "version": "1.123.66.1230",
+      "released_on": "2026-04-16",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-4-16-2026",
+      "page_sha256": "a53671ec51b959ec38ef1c8ba310c75883e8a2e476ca260d8a34344a448846a4",
+      "evidence_run": "49580997997"
+    },
+    {
+      "platform": "windows",
+      "version": "1.123.66.1030",
+      "released_on": "2026-04-16",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-4-16-2026",
+      "page_sha256": "a53671ec51b959ec38ef1c8ba310c75883e8a2e476ca260d8a34344a448846a4",
+      "evidence_run": "49580997997"
     },
     {
       "version": "1.123.85.1220",

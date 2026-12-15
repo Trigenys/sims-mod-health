@@ -30,3 +30,7 @@ Extracted explicit dated headers from https://forums.ea.com/discussions/the-sims
 ## Publisher aliases and older build headers (2026-12-15.6)
 
 Added 16 exact platform builds directly sourced to eight EA article URLs (2023–2024). The September 5 2023 PC and Mac patch prefixes differ; retain both verbatim. Collector now accepts explicit dotted dates, optional Version labels and a bounded zero-padded URL fallback on missing/unparseable pages. Earlier run 49580997997 verified PostgreSQL with 93 publisher builds, zero conflicts on reimport and persistence after API restart. New revision requires its own CI.
+
+## Backfill evidence and offline identification (2026-12-15.7)
+
+Verified artifact from run 49580997997, artifact 16901725339, ZIP SHA-256 bb70ea66ade8614af7f212899ec38449e86ee0035fd3d20cc3adffffd77796a0: 24 candidates, 40 matches, 0 conflicts, 186 errors (159 missing URLs, 20 missing explicit build headers, 7 missing explicit dates). Added 22 new publisher builds, attached page SHA-256 to matching records and retained 28 additional exact observations from EA forum notes. Total 159. Missing URLs are not proof of missing patches; legacy source discovery is required. Desktop Settings now identifies exact community-observed versions offline with explicit uncertainty and never treats those observations as compatibility reports. Added standalone frontend qualification to stacked PR. Production import remains gated by approved deployment host and reviewed catalog.

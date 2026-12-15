@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { patchHistory, latestCatalogBuild, lookupOfficialBuild } from "./sims4-patch-history";
+import { patchHistory, latestCatalogBuild, lookupOfficialBuild, lookupHistoricalBuild } from "./sims4-patch-history";
 
 describe("offline game patch history", () => {
   it("preserves historical source precision and never guesses a suffix", () => {
@@ -14,5 +14,14 @@ describe("offline game patch history", () => {
     expect(latestCatalogBuild("mac")?.version).toBe("1.130.84.1220");
     expect(lookupOfficialBuild("1.123.80.1020", "windows")).toBeNull();
     expect(lookupOfficialBuild("1.123.85.1020", "windows")).not.toBeNull();
+  });
+});
+
+ describe("historical offline identification", () => {
+  it("uses full community archive without making it official", () => {
+    expect(lookupHistoricalBuild("1.7.65.1020", "windows")?.status).toBe("community_reported");
+    expect(lookupHistoricalBuild("1.113.297", "windows")).toBeNull();
+    expect(lookupHistoricalBuild("1.130.84.1020", "windows")?.status).toBe("official");
+    expect(lookupHistoricalBuild("9.9.9.9", "windows")).toBeNull();
   });
 });
