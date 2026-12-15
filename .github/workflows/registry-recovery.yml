@@ -4,6 +4,9 @@ on:
     paths:
       - "services/registry-api/scripts/backup-registry.sh"
       - "services/registry-api/scripts/preflight-registry.py"
+      - "services/registry-api/scripts/prepare-registry-release.sh"
+      - "services/registry-api/compose.yaml"
+      - "services/registry-api/app/data/game_patch_history.json"
       - ".github/workflows/registry-recovery.yml"
   workflow_dispatch:
 permissions:
@@ -17,10 +20,27 @@ jobs:
         working-directory: services/registry-api
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Build exact registry candidate and verify image reload
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/prepare-registry-release.sh "$RUNNER_TEMP/registry-candidate"
+          cd "$RUNNER_TEMP/registry-candidate"
+          sha256sum --check SHA256SUMS
+          image="$(python -c 'import json; print(json.load(open("release.json"))["image"])')"
+          expected="$(python -c 'import json; print(json.load(open("release.json"))["image_id"])')"
+          docker image rm "$image"
+          gzip -dc registry-image.tar.gz | docker load
+          test "$(docker image inspect --format '{{.Id}}' "$image")" = "$expected"
+          echo "REGISTRY_IMAGE_RELOAD_OK image=$image"
       - name: Backup, restore and compare exact patch records
         shell: bash
         run: |
           set -euo pipefail
+          cd "$RUNNER_TEMP/registry-candidate"
           export REGISTRY_DB_PASSWORD="$(openssl rand -hex 32)"
           export REGISTRY_PORT=18080
           recovery="smh-recovery-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
@@ -41,7 +61,7 @@ jobs:
           if python scripts/preflight-registry.py --min-memory-mib 2147483647 --min-disk-mib 512; then
             echo "Impossible memory budget accepted"; exit 1
           fi
-          docker compose up -d --build --wait --wait-timeout 240
+          docker compose up -d --no-build --wait --wait-timeout 240
           if python scripts/preflight-registry.py --min-memory-mib 256 --min-disk-mib 512; then
             echo "Existing occupied port accepted for initial deployment"; exit 1
           fi
@@ -62,6 +82,25 @@ jobs:
           docker exec "$recovery" psql -U registry -d sims_mod_health -Atc "$sql" > "$backup/restored.txt"
           test -s "$backup/source.txt"
           cmp "$backup/source.txt" "$backup/restored.txt"
-          expected="$(python -c 'import json; print(len(json.load(open("app/data/game_patch_history.json"))["official_builds"]))')"
+          expected="$(python -c 'import json; print(len(json.load(open("game_patch_history.json"))["official_builds"]))')"
           test "$(wc -l < "$backup/restored.txt")" -eq "$expected"
           echo "REGISTRY_RESTORE_OK builds=$expected"
+
+      - name: Publish qualified candidate bundle (no credentials or database dump)
+        if: success()
+        uses: actions/upload-artifact@v6
+        with:
+          name: registry-linux-amd64-candidate
+          path: |
+            ${{ runner.temp }}/registry-candidate/registry-image.tar.gz
+            ${{ runner.temp }}/registry-candidate/compose.yaml
+            ${{ runner.temp }}/registry-candidate/scripts/
+            ${{ runner.temp }}/registry-candidate/.env.example
+            ${{ runner.temp }}/registry-candidate/OPERATIONS.md
+            ${{ runner.temp }}/registry-candidate/game_patch_history.json
+            ${{ runner.temp }}/registry-candidate/release.json
+            ${{ runner.temp }}/registry-candidate/SHA256SUMS
+          include-hidden-files: true
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
