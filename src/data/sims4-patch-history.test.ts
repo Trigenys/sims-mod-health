@@ -19,7 +19,12 @@ describe("offline game patch history", () => {
 
  describe("historical offline identification", () => {
   it("uses full community archive without making it official", () => {
-    expect(lookupHistoricalBuild("1.7.65.1020", "windows")?.status).toBe("community_reported");
+    expect(lookupHistoricalBuild("1.0.625.10", "windows")?.status).toBe("community_reported");
+    const disputed = lookupHistoricalBuild("1.7.65.1020", "windows");
+    expect(disputed?.status).toBe("disputed");
+    expect(disputed?.dates).toEqual(["2015-05-15", "2015-05-16"]);
+    expect(disputed?.sourceUrls).toHaveLength(2);
+    expect(lookupOfficialBuild("1.112.519.1020", "windows")?.released_on).toBe("2025-01-28");
     expect(lookupHistoricalBuild("1.113.297", "windows")).toBeNull();
     expect(lookupHistoricalBuild("1.130.84.1020", "windows")?.status).toBe("official");
     expect(lookupHistoricalBuild("9.9.9.9", "windows")).toBeNull();

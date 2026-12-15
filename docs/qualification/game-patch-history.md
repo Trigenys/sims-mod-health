@@ -34,3 +34,7 @@ Added 16 exact platform builds directly sourced to eight EA article URLs (2023â€
 ## Backfill evidence and offline identification (2026-12-15.7)
 
 Verified artifact from run 49580997997, artifact 16901725339, ZIP SHA-256 bb70ea66ade8614af7f212899ec38449e86ee0035fd3d20cc3adffffd77796a0: 24 candidates, 40 matches, 0 conflicts, 186 errors (159 missing URLs, 20 missing explicit build headers, 7 missing explicit dates). Added 22 new publisher builds, attached page SHA-256 to matching records and retained 28 additional exact observations from EA forum notes. Total 159. Missing URLs are not proof of missing patches; legacy source discovery is required. Desktop Settings now identifies exact community-observed versions offline with explicit uncertainty and never treats those observations as compatibility reports. Added standalone frontend qualification to stacked PR. Production import remains gated by approved deployment host and reviewed catalog.
+
+## Publisher reconciliation (2026-12-15.8)
+
+Retrieved archive 16899894214, run 49581566419; verified ZIP digest 48fc1d3592a2a45f8dde052c85491dff5d2b242c7bb8bb0dddd79ff0300018dc. Two new 2025-01-28 EA platform builds added, 161 total. The previous revision passed 75 registry tests and Docker persistence with 159 builds (run 49583929143). The frontend fixture revealed a real date conflict for 1.7.65.1020: French archive May 15 2015, English numbered archive May 16. Preserve both, test disputed state and show the disagreement even when an official date also exists. Community data is never compatibility proof.

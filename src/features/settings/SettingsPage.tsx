@@ -258,7 +258,8 @@ function PathsSettings({
           }
         />
         {localBuild && <PathRow label={t("Patch release date")} value={localBuild.released_on} />}
-        {!localBuild && historicalBuild && <PathRow label={t("Historical patch record")} value={historicalBuild.status === "disputed" ? t("Conflicting historical sources") : historicalBuild.dates.join(" / ") + " · " + t("Community archive, not verified by EA")} />}
+        {historicalBuild?.status === "disputed" && <PathRow label={t("Historical patch record")} value={t("Conflicting historical sources") + " · " + historicalBuild.dates.join(" / ")} />}
+        {!localBuild && historicalBuild?.status === "community_reported" && <PathRow label={t("Historical patch record")} value={historicalBuild.dates.join(" / ") + " · " + t("Community archive, not verified by EA")} />}
         {latestBuild && <PathRow label={t("Latest build in offline catalog")} value={latestBuild.version + " · " + latestBuild.released_on} />}
         <PathRow
           label={t("Game program folder")}

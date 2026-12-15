@@ -26,5 +26,6 @@ export function lookupHistoricalBuild(version: string | null | undefined, platfo
   const dates = [...new Set(matches.map(row => row.released_on))].sort();
   const sourceUrls = [...new Set(matches.map(row => row.source_url))];
   const publisherConflict = history.official_builds.some(row => row.platform === platform && dates.includes(row.released_on) && row.version !== normalized);
-  return { status: dates.length > 1 || publisherConflict ? "disputed" : official.length ? "official" : "community_reported", dates, sourceUrls };
+  const recordedPublisherDispute = history.publisher_disputes.some(({ previous, observed }) => [previous, observed].some(row => row.platform === platform && row.version === normalized));
+  return { status: dates.length > 1 || publisherConflict || recordedPublisherDispute ? "disputed" : official.length ? "official" : "community_reported", dates, sourceUrls };
 }

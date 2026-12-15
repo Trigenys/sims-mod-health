@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "2026-12-15.7",
+  "catalog_version": "2026-12-15.8",
   "retrieved_on": "2026-12-15",
   "coverage": "partial",
   "sources": {
@@ -1785,6 +1785,22 @@
       "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-1-14-2025",
       "page_sha256": "dcaf45e772a5ea69e8eaf14e34305a2195111fab2f8e84abf77b50721b757054",
       "evidence_run": "49580997997"
+    },
+    {
+      "platform": "mac",
+      "version": "1.112.519.1220",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-1-28-2025",
+      "released_on": "2025-01-28",
+      "page_sha256": "2b426353f28104e995f4d18d0fec79043431321ff6d53629a8a33e840cb69fb7",
+      "evidence_run": "49581566419"
+    },
+    {
+      "platform": "windows",
+      "version": "1.112.519.1020",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-1-28-2025",
+      "released_on": "2025-01-28",
+      "page_sha256": "2b426353f28104e995f4d18d0fec79043431321ff6d53629a8a33e840cb69fb7",
+      "evidence_run": "49581566419"
     },
     {
       "version": "1.113.297.1220",
