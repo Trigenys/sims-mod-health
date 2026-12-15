@@ -1,0 +1,203 @@
+name: EA patch history collection
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [recent, historical, gaps]
+        default: recent
+      year:
+        description: Optional year for gaps mode (0 means all years)
+        type: number
+        default: 0
+      batch:
+        description: Gap batch index (rotates modulo current plan)
+        type: number
+        default: 0
+  pull_request:
+    paths:
+      - "services/registry-api/app/sources/ea_patch_notes.py"
+      - "services/registry-api/app/sources/review_patch_candidates.py"
+      - "services/registry-api/tests/test_ea_patch_notes.py"
+      - "services/registry-api/app/data/game_patch_history.json"
+      - "services/registry-api/app/services/game_patch_history.py"
+      - "services/registry-api/compose.yaml"
+      - "src/data/sims4-patch-history*"
+      - "src/features/settings/SettingsPage.tsx"
+      - "src/i18n/i18n.tsx"
+      - "scripts/release/qualify-native-dpi.ps1"
+      - "scripts/release/verify-native-dpi.ps1"
+      - ".github/workflows/patch-history-sync.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  qualify-collector:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: services/registry-api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      # The existing global conftest expects PostgreSQL; isolate parser tests.
+      - run: pytest --noconftest tests/test_ea_patch_notes.py -q
+  historical-backfill:
+    if: github.event_name == 'pull_request'
+    needs: qualify-collector
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: services/registry-api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e .
+      # On PR, collect a bounded gap batch. Full historical crawl remains available via workflow_dispatch.
+      - run: python -m app.sources.ea_patch_notes --mode gaps --max-pages 24 --batch "$GITHUB_RUN_NUMBER" --output patch-backfill.json
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: ea-patch-backfill
+          path: services/registry-api/patch-backfill.json
+          if-no-files-found: warn
+          retention-days: 30
+  registry-history:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/registry-ci.yml
+  frontend-history:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/ci-frontend.yml
+  deployment-ingestion:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/registry-api
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify startup seed, idempotent reimport and persistence
+        shell: bash
+        run: |
+          set -euo pipefail
+          export REGISTRY_DB_PASSWORD="$(openssl rand -hex 32)"
+          export REGISTRY_PORT=18080
+          trap 'docker compose down -v --remove-orphans' EXIT
+          docker compose up -d --build --wait --wait-timeout 240
+          expected="$(python -c 'import json; print(len(json.load(open("app/data/game_patch_history.json"))["official_builds"]))')"
+          count="$(docker compose exec -T db psql -U registry -d sims_mod_health -Atc 'SELECT count(*) FROM game_patches')"
+          test "$count" = "$expected"
+          docker compose run --rm patch-seed | tee /tmp/patch-seed.log
+          python -c 'import json,sys; d=json.loads(open("/tmp/patch-seed.log").read().splitlines()[-1]); assert d=={"conflicts":0,"existing":int(sys.argv[1]),"inserted":0}' "$expected"
+          docker compose restart api
+          docker compose up -d --wait --wait-timeout 120
+          curl -fsS http://127.0.0.1:18080/v1/game-content/patch-history | python -c 'import json,sys; d=json.load(sys.stdin); assert len(d["official_builds"])==int(sys.argv[1]); assert len(d["numbered_patches"])==210' "$expected"
+          test "$(docker compose exec -T db psql -U registry -d sims_mod_health -Atc 'SELECT count(*) FROM game_patches')" = "$expected"
+          echo "PATCH_SEED_PERSISTENCE_OK builds=$expected"
+  collect:
+    needs: qualify-collector
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: services/registry-api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Stage publisher observations
+        env:
+          MODE: ${{ github.event_name == 'pull_request' && 'sample' || inputs.mode || 'recent' }}
+          YEAR: ${{ inputs.year || 0 }}
+          BATCH: ${{ inputs.batch || 0 }}
+        run: |
+          args=(--mode "$MODE" --output patch-candidates.json)
+          if [[ "$MODE" == gaps ]]; then
+            args+=(--max-pages 24 --batch "$BATCH")
+            if [[ "$YEAR" != 0 ]]; then args+=(--year "$YEAR"); fi
+          fi
+          python -m app.sources.ea_patch_notes "${args[@]}"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: ea-patch-candidates
+          path: services/registry-api/patch-candidates.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  native-dpi:
+    if: github.event_name == 'pull_request'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: LesFerch/SetDPI
+          ref: 5667fa04833ff1cbd64fd43977672b3a2e242700
+          path: dpi-tool
+          persist-credentials: false
+      - name: Build pinned SetDPI source on disposable runner
+        shell: pwsh
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $msbuild = & $vswhere -latest -products '*' -requires Microsoft.Component.MSBuild -find 'MSBuild/Current/Bin/MSBuild.exe' | Select-Object -First 1
+          if (-not $msbuild) { throw 'MSBuild unavailable' }
+          # The pinned source uses standard strcmp, not ATL CString. Remove the unused ATL dependency.
+          $source = 'dpi-tool/SetDpi.cpp'
+          $text = Get-Content -Raw -LiteralPath $source
+          if (-not $text.Contains('#include <cstringt.h>')) { throw 'Unexpected pinned SetDPI source' }
+          $text.Replace('#include <cstringt.h>', '#include <cstring>') | Set-Content -LiteralPath $source -Encoding utf8
+          $out = Join-Path $env:RUNNER_TEMP 'setdpi-bin'
+          & $msbuild dpi-tool/SetDpi.vcxproj /t:Build /p:Configuration=Release /p:Platform=x64 "/p:OutDir=$out/" /m
+          if ($LASTEXITCODE -ne 0) { throw 'SetDPI compilation failed' }
+          if (-not (Test-Path (Join-Path $out 'SetDpi.exe'))) { throw 'SetDPI executable missing' }
+      - uses: actions/download-artifact@v6
+        with:
+          name: sims-mod-health-windows-validation
+          run-id: 49575051731
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/smh-beta11-dpi
+      - name: Prepare Full HD desktop on hosted Windows runner
+        shell: pwsh
+        run: |
+          # Reuse the Windows ServerCore technique exercised by winutil CI.
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Disposable runner required' }
+          & powershell.exe -NoLogo -NoProfile -Command 'Set-DisplayResolution -Width 1920 -Height 1080 -Force'
+          if ($LASTEXITCODE -ne 0) { throw 'Display resolution change failed' }
+          Add-Type @"
+          using System.Runtime.InteropServices;
+          public static class DisplayResolutionEvidence {
+              [DllImport("user32.dll")] public static extern int GetSystemMetrics(int index);
+          }
+          "@
+          $w=[DisplayResolutionEvidence]::GetSystemMetrics(0); $h=[DisplayResolutionEvidence]::GetSystemMetrics(1)
+          Write-Host "Runner display: ${w}x${h}"
+          if ($w -ne 1920 -or $h -ne 1080) { throw "Full HD desktop rejected: ${w}x${h}" }
+      - name: Qualify exact installed beta.11 native window scaling
+        shell: pwsh
+        run: |
+          ./scripts/release/qualify-native-dpi.ps1 -MsiPath "$env:RUNNER_TEMP/smh-beta11-dpi/Sims-Mod-Health-v0.1.0-beta.11-windows-x64.msi" -SetDpiPath "$env:RUNNER_TEMP/setdpi-bin/SetDpi.exe" -OutputDirectory "$env:RUNNER_TEMP/native-dpi-evidence"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: native-windows-dpi-evidence
+          path: ${{ runner.temp }}/native-dpi-evidence/
+          if-no-files-found: warn
+          retention-days: 30

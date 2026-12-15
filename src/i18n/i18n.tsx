@@ -1116,7 +1116,10 @@ const fr = {
   "Scripts": "Scripts",
   "Packages": "Packages",
   "Patch release date": "Date de sortie du patch",
-  "Latest build in offline catalog": "Dernier patch du catalogue hors ligne"
+  "Latest build in offline catalog": "Dernier patch du catalogue hors ligne",
+  "Historical patch record": "Archive du patch",
+  "Conflicting historical sources": "Sources historiques contradictoires",
+  "Community archive, not verified by EA": "Archive communautaire, non vérifiée par EA"
 } as const;
 
 export type TranslationKey = keyof typeof fr;
