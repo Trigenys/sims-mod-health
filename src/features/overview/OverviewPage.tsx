@@ -152,10 +152,10 @@ export function OverviewPage({
       {onStartGuide && onOpenHealth && onOpenLibrary && <QuickStartDashboard data={data} gameVersion={measurement.version} attention={unifiedAttention} scanning={scanning} onSetup={onStartGuide} onScan={() => void runScan()} onHealth={onOpenHealth} onLibrary={onOpenLibrary} />}
       <OverviewStateBanner data={data} scanning={scanning} scanError={scanError} compact={Boolean(onStartGuide)} />
 
-      {onStartGuide && onOpenHealth && onOpenLibrary ? (
-        scanning && <div className="scan-meter" role="progressbar" aria-label={t("Scan progress")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={scanPercent}><span style={{ width: scanPercent + "%" }} /></div>
-      ) : !data.hasInstallation ? (
+      {!data.hasInstallation ? (
         <SimsSetupPanel onScanComplete={refresh} />
+      ) : onStartGuide && onOpenHealth && onOpenLibrary ? (
+        scanning && <div className="scan-meter" role="progressbar" aria-label={t("Scan progress")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={scanPercent}><span style={{ width: scanPercent + "%" }} /></div>
       ) : (
         <>
           <section className="page-heading" aria-labelledby="overview-title">

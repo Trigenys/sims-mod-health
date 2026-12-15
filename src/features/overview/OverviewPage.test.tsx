@@ -222,6 +222,16 @@ describe("OverviewPage", () => {
     expect(openSettings).toHaveBeenCalledTimes(1);
   });
 
+  it("shows only the compact dashboard when the real shell provides navigation", async () => {
+    const openHealth = vi.fn();
+    render(<OverviewPage gateway={gateway(snapshot)} contentGateway={contentGateway} onStartGuide={vi.fn()} onOpenHealth={openHealth} onOpenLibrary={vi.fn()} />);
+    expect(await screen.findByRole("heading", { name: "Overview" })).toBeVisible();
+    expect(screen.queryByLabelText("Sims 4 installation summary")).not.toBeInTheDocument();
+    expect(screen.queryByText("How this score works")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Review findings" }));
+    expect(openHealth).toHaveBeenCalledWith("all");
+  });
+
   it("runs an incremental scan and refreshes the snapshot", async () => {
     const scanCurrent = vi.fn().mockResolvedValue(undefined);
     const load = vi.fn().mockResolvedValue(snapshot);
@@ -277,7 +287,7 @@ describe("OverviewPage", () => {
       subscribeProgress: vi.fn().mockResolvedValue(() => undefined)
     };
 
-    render(<OverviewPage gateway={fakeGateway} contentGateway={contentGateway} />);
+    render(<OverviewPage gateway={fakeGateway} contentGateway={contentGateway} onStartGuide={vi.fn()} onOpenHealth={vi.fn()} onOpenLibrary={vi.fn()} />);
 
     expect(await screen.findByRole("heading", { name: "Connect your Sims 4 installation" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Scan now" })).toBeDisabled();

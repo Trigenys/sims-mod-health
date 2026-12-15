@@ -291,6 +291,15 @@ try {
       }
       const sticky = await page.locator(".topbar").evaluate(el => getComputedStyle(el).position);
       if (sticky !== "sticky") throw new Error("Topbar is not sticky");
+      const tabsSticky = await page.locator(".health-tabs").evaluate(el => getComputedStyle(el).position);
+      if (tabsSticky !== "sticky") throw new Error("Health tabs are not sticky");
+      const offset = await page.evaluate(() => { window.scrollTo(0, 1000); return window.scrollY; });
+      if (offset > 300) {
+        const top = await page.locator(".topbar").boundingBox();
+        const tabs = await page.locator(".health-tabs").boundingBox();
+        if (!top || !tabs || Math.abs(top.y) > 2 || tabs.y < top.y + top.height - 2) throw new Error(testCase.name + " sticky bars overlap or disappear");
+      }
+      await page.evaluate(() => window.scrollTo(0, 0));
     }
     await page.screenshot({
       path: outputDir + "/" + testCase.name + ".png",

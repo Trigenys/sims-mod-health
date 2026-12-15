@@ -158,6 +158,29 @@ describe("HealthPage", () => {
     expect(screen.queryByText("EP17")).not.toBeInTheDocument();
   });
 
+  it("filters and sorts the semantic findings table", async () => {
+    render(<HealthPage gateway={gateway} contentGateway={contentGateway()} />);
+    const table = await screen.findByRole("table", { name: "Health findings" });
+    expect(within(table).getAllByRole("columnheader")).toHaveLength(5);
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search findings" }), { target: { value: "EP17" } });
+    expect(within(table).getByText("EP17")).toBeVisible();
+    expect(within(table).queryByText("A")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search findings" }), { target: { value: "unmatched-xyz" } });
+    expect(screen.getByText("No matching findings")).toBeVisible();
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search findings" }), { target: { value: "" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Sort by" }), { target: { value: "name" } });
+    expect(within(screen.getByRole("table", { name: "Health findings" })).getAllByRole("rowheader")[0]).toHaveTextContent("A");
+  });
+
+  it("keeps detailed installation health accessible in its own tab", async () => {
+    render(<HealthPage gateway={gateway} contentGateway={contentGateway()} />);
+    const summary = await screen.findByRole("button", { name: "Library health" });
+    fireEvent.click(summary);
+    expect(await screen.findByLabelText("Sims 4 installation summary")).toBeVisible();
+    expect(screen.queryByRole("table", { name: "Health findings" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Scan now" })).toHaveLength(1);
+  });
+
   it("opens pack evidence progressively and keeps provider action contextual", async () => {
     const content = contentGateway();
     render(<HealthPage gateway={gateway} contentGateway={content} initialTab="updates" />);
