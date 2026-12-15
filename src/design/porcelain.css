@@ -1,5 +1,5 @@
 /* Shared Porcelain layout, using the original Sims Mod Health palette. The approved mockup informs structure, not branding. */
-:root { --porcelain-hero: linear-gradient(125deg,var(--color-surface) 0%,var(--color-accent-wash) 60%,var(--color-surface-active) 100%); --porcelain-shadow: 0 8px 26px -18px rgba(15,23,42,.16); }
+:root { --porcelain-hero: radial-gradient(ellipse at 98% 0%,var(--color-brand-secondary-glow),transparent 52%), linear-gradient(125deg,var(--color-surface) 0%,var(--color-accent-wash) 60%,var(--color-surface-active) 100%); --porcelain-shadow: 0 8px 26px -18px rgba(15,23,42,.16); }
 .app-shell { background:var(--color-bg); grid-template-columns:220px minmax(0,1fr); }
 .sidebar { background:linear-gradient(150deg,var(--color-bg),var(--color-sidebar)); border-right-color:var(--color-line); padding:22px 14px; }
 .brand { padding-bottom:28px; }
@@ -21,7 +21,7 @@ button:focus-visible,input:focus-visible,select:focus-visible { outline:2px soli
  padding:clamp(16px,2vw,26px); margin:16px 0 14px; gap:16px; align-items:center;
 }
 .library-heading::before,.discover-hero::before,.settings-hero::before,.health-hero::before,.guided-dashboard__heading::before,.detail-hero::before,.diagnostics-heading::before {
- content:""; position:absolute; z-index:-1; pointer-events:none; width:75%; height:240%; right:-30%; top:-150%; border-radius:48%; transform:rotate(-30deg); background:linear-gradient(145deg,rgba(16,185,129,.10),rgba(16,185,129,.04)); border:1px solid #ffffff90;
+ content:""; position:absolute; z-index:-1; pointer-events:none; width:75%; height:240%; right:-30%; top:-150%; border-radius:48%; transform:rotate(-30deg); background:linear-gradient(145deg,var(--color-accent-glow),var(--color-brand-secondary-glow)); border:1px solid #ffffff90;
 }
 .library-heading > div:first-child,.discover-hero > div:first-child,.settings-hero > div:first-child,.detail-hero__identity { min-width:0; }
 .library-heading h1,.discover-hero h1,.settings-hero h1,.health-hero h1,.guided-dashboard__heading h1,.detail-hero h1,.diagnostics-heading h1 {
@@ -88,3 +88,10 @@ button:focus-visible,input:focus-visible,select:focus-visible { outline:2px soli
 .library-summary .library-summary-icon { width:30px; height:30px; }
 .library-search .line-icon { color:var(--color-accent); }
 @media(max-width:1120px) {.library-summary .library-summary-icon {width:23px;height:23px;}}
+
+/* Orange is a secondary brand accent, not an alert signal. */
+.library-summary .library-summary-icon { color:var(--color-brand-secondary-ink); background:var(--color-brand-secondary-soft); border-radius:12px; box-sizing:content-box; padding:8px; }
+.discover-count > strong { color:var(--color-brand-secondary-ink); }
+.library-heading .eyebrow::after,.discover-hero .eyebrow::after,.settings-hero .eyebrow::after,.health-hero .eyebrow::after,.guided-dashboard__heading .eyebrow::after,.detail-hero .eyebrow::after { content:""; width:6px; height:6px; flex:0 0 6px; border-radius:50%; background:var(--color-brand-secondary); }
+.guided-hero { background:radial-gradient(ellipse at 96% 4%,var(--color-brand-secondary-glow),transparent 48%),linear-gradient(115deg,var(--color-accent-wash),var(--color-surface-active)); }
+@media(max-width:1120px) { .library-summary .library-summary-icon { padding:6px; } }
