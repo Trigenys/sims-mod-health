@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "2026-12-15.10",
+  "catalog_version": "2026-12-15.11",
   "retrieved_on": "2026-12-15",
   "coverage": "partial",
   "sources": {
@@ -1442,6 +1442,102 @@
       "version": "1.33.38.1020",
       "released_on": "2017-08-22",
       "source_url": "https://forums.ea.com/discussions/the-sims-franchise-discussion-en/august-22-2017-patch-notes/1897285",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.36.99.1220",
+      "released_on": "2017-11-07",
+      "source_url": "https://forums.ea.com/discussions/the-sims-franchise-discussion-en/november-7-2017-patch-notes/2519400",
+      "publisher_author": "SimGuruNick",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.36.99.1020",
+      "released_on": "2017-11-07",
+      "source_url": "https://forums.ea.com/discussions/the-sims-franchise-discussion-en/november-7-2017-patch-notes/2519400",
+      "publisher_author": "SimGuruNick",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.45.62.1220",
+      "released_on": "2018-07-31",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/the-sims-4-update---july-31-2018/8501970",
+      "publisher_author": "EA_Mai",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.45.62.1020",
+      "released_on": "2018-07-31",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/the-sims-4-update---july-31-2018/8501970",
+      "publisher_author": "EA_Mai",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.46.18.1220",
+      "released_on": "2018-08-16",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/the-sims-4-update---august-16-2018/8502453",
+      "publisher_author": "EA_Mai",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.46.18.1020",
+      "released_on": "2018-08-16",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/the-sims-4-update---august-16-2018/8502453",
+      "publisher_author": "EA_Mai",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.47.49.1220",
+      "released_on": "2018-11-13",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/the-sims-4-update---november-13-2018/8524734",
+      "publisher_author": "EA_Mai",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.47.49.1020",
+      "released_on": "2018-11-13",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/the-sims-4-update---november-13-2018/8524734",
+      "publisher_author": "EA_Mai",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.48.90.1220",
+      "released_on": "2018-12-18",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/the-sims-4-update---december-18-2018/8544728",
+      "publisher_author": "EA_Mai",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.48.90.1020",
+      "released_on": "2018-12-18",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/the-sims-4-update---december-18-2018/8544728",
+      "publisher_author": "EA_Mai",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.48.94.1220",
+      "released_on": "2018-12-20",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/the-sims-4-update---december-20-2018/8545518",
+      "publisher_author": "SimQARobo",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.48.94.1020",
+      "released_on": "2018-12-20",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/the-sims-4-update---december-20-2018/8545518",
+      "publisher_author": "SimQARobo",
       "evidence_kind": "ea_forum_patch_note"
     },
     {

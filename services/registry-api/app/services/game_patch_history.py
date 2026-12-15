@@ -64,6 +64,35 @@ def history_coverage(history: dict[str, Any] | None = None) -> dict[str, Any]:
     }
 
 
+def history_gaps(history: dict[str, Any] | None = None, year: int | None = None) -> dict[str, Any]:
+    """Deterministic review queue from the numbered archive; no guessed builds."""
+    history = load_history() if history is None else history
+    confirmed = {(r["platform"], r["version"]) for r in history["official_builds"]}
+    groups: dict[int, list[dict[str, Any]]] = {}
+    for row in history.get("numbered_builds", []):
+        if (row["platform"], row["version"]) in confirmed:
+            continue
+        if year is not None and int(row["released_on"][:4]) != year:
+            continue
+        groups.setdefault(row["patch_number"], []).append(row)
+    items = []
+    for number, rows in sorted(groups.items()):
+        dates = sorted({row["released_on"] for row in rows})
+        items.append({
+            "patch_number": number,
+            "reported_dates": dates,
+            "missing_builds": sorted(rows, key=lambda row: (row["platform"], row["version"])),
+            "review_status": "publisher_evidence_required",
+        })
+    return {
+        "catalog_version": history["catalog_version"],
+        "year": year,
+        "patch_count": len(items),
+        "build_count": sum(len(item["missing_builds"]) for item in items),
+        "items": items,
+    }
+
+
 def import_official_builds(session: Session) -> dict[str, int]:
     """Append exact publisher builds to existing GamePatch registry.
 
