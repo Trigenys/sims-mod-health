@@ -55,3 +55,21 @@ def test_exact_archive_suffix_does_not_match_another_platform_build():
     with httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(503))) as client:
         report = collect(client, history)
     assert report["unresolved_archive"] == [{"reported_version": "1.120.111.1220"}]
+
+
+def test_older_publisher_format_and_padded_alias():
+    from app.sources.ea_patch_notes import fetch_article
+
+    requested = []
+
+    def handler(request):
+        requested.append(str(request.url))
+        if str(request.url).endswith("update-4-26-2023"):
+            return httpx.Response(404)
+        return httpx.Response(200, text="<h1>Update 04.26.2023</h1><p>PC Version: 1.97.62.1020 / Mac Version: 1.97.62.1220</p>", headers={"content-type": "text/html"})
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        records = fetch_article(client, ROOT + "/update-4-26-2023")
+    assert len(requested) == 2
+    assert {row["version"] for row in records} == {"1.97.62.1020", "1.97.62.1220"}
+    assert all(row["source_url"].endswith("update-04-26-2023") for row in records)

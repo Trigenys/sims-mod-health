@@ -26,3 +26,7 @@ Bulk extraction from https://sims.fandom.com/wiki/The_Sims_4/Patch on 2026-12-15
 ## Publisher archive and deployment startup (2026-12-15.5)
 
 Extracted explicit dated headers from https://forums.ea.com/discussions/the-sims-4-technical-issues-pc-en/re-info-sims-4---patch-notes-updated-april-6th/11571159 (EA Community Admin archive, 2014–2016), plus seven official 2024 EA update pages. Added 49 exact platform builds for 93 total; 0 ambiguous publisher conflicts retained separately. No suffix inferred. The native registry CI and Docker deployment ingestion smoke run on the stacked PR. The Compose API now waits for an idempotent, strict publisher-only seed after migration, ensuring the reviewed catalog is loaded on deployment. Daily publisher retrieval remains staged and needs review before catalog publication; this is not a live production deployment. Existing AppFactory contract consulted: no qualified FastAPI/PostgreSQL VPS deployment route identified. Do not invent host credentials or deploy to a new paid provider.
+
+## Publisher aliases and older build headers (2026-12-15.6)
+
+Added 16 exact platform builds directly sourced to eight EA article URLs (2023–2024). The September 5 2023 PC and Mac patch prefixes differ; retain both verbatim. Collector now accepts explicit dotted dates, optional Version labels and a bounded zero-padded URL fallback on missing/unparseable pages. Earlier run 49580997997 verified PostgreSQL with 93 publisher builds, zero conflicts on reimport and persistence after API restart. New revision requires its own CI.

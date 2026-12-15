@@ -135,6 +135,11 @@ jobs:
           $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
           $msbuild = & $vswhere -latest -products '*' -requires Microsoft.Component.MSBuild -find 'MSBuild/Current/Bin/MSBuild.exe' | Select-Object -First 1
           if (-not $msbuild) { throw 'MSBuild unavailable' }
+          # The pinned source uses standard strcmp, not ATL CString. Remove the unused ATL dependency.
+          $source = 'dpi-tool/SetDpi.cpp'
+          $text = Get-Content -Raw -LiteralPath $source
+          if (-not $text.Contains('#include <cstringt.h>')) { throw 'Unexpected pinned SetDPI source' }
+          $text.Replace('#include <cstringt.h>', '#include <cstring>') | Set-Content -LiteralPath $source -Encoding utf8
           $out = Join-Path $env:RUNNER_TEMP 'setdpi-bin'
           & $msbuild dpi-tool/SetDpi.vcxproj /t:Build /p:Configuration=Release /p:Platform=x64 "/p:OutDir=$out/" /m
           if ($LASTEXITCODE -ne 0) { throw 'SetDPI compilation failed' }

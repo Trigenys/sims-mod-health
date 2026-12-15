@@ -20,8 +20,8 @@ MAX_BYTES = 4_000_000
 MAX_PAGES = 240
 LIVE_SAMPLE_URLS = (ROOT + "/update-12-10-2026", ROOT + "/update-3-17-2026")
 ARTICLE = re.compile(r"^/(?:en/|en-us/)?games/the-sims/the-sims-4/news/update-\d{1,2}-\d{1,2}-\d{2,4}/?$")
-DATE = re.compile(r"\bUpdate\s*:?\s*(\d{1,2})\s*/\s*(\d{1,2})\s*/\s*(\d{4})\b", re.I)
-BUILD = re.compile(r"\b(PC|Windows|Mac)\s*[:\-–]?\s*(1\.\d+\.\d+\.\d+)\b", re.I)
+DATE = re.compile(r"\bUpdate\s*:?\s*(\d{1,2})\s*[/.-]\s*(\d{1,2})\s*[/.-]\s*(\d{4})\b", re.I)
+BUILD = re.compile(r"\b(PC|Windows|Mac)\s*(?:Version\s*)?[:\-–]?\s*(1\.\d+\.\d+\.\d+)\b", re.I)
 
 
 def allowed_article(url: str) -> bool:
@@ -118,6 +118,32 @@ def fetch(client: httpx.Client, url: str) -> str:
         return chunks.decode(response.encoding or "utf-8", errors="replace")
 
 
+def article_variants(url: str) -> list[str]:
+    """Try dated aliases without changing the publisher's date or build facts."""
+    match = re.search(r"/update-(\d{1,2})-(\d{1,2})-(\d{4})/?$", url)
+    if not match:
+        return [url]
+    month, day, year = map(int, match.groups())
+    root = url[:match.start()]
+    return list(dict.fromkeys([url, f"{root}/update-{month:02d}-{day:02d}-{year}"]))
+
+
+def fetch_article(client: httpx.Client, url: str) -> list[dict]:
+    last_error = None
+    for candidate in article_variants(url):
+        try:
+            return parse_article(candidate, fetch(client, candidate))
+        except httpx.HTTPStatusError as error:
+            if error.response.status_code not in {404, 410}:
+                raise
+            last_error = error
+        except ValueError as error:
+            last_error = error
+    if last_error:
+        raise last_error
+    raise ValueError("No article variant")
+
+
 def collect(client: httpx.Client, history: dict, mode: str = "recent") -> dict:
     errors: list[dict] = []
     urls: set[str] = set()
@@ -139,7 +165,7 @@ def collect(client: httpx.Client, history: dict, mode: str = "recent") -> dict:
     observed: dict[tuple[str, str], dict] = {}
     for url in sorted(urls, reverse=True)[:MAX_PAGES]:
         try:
-            rows = parse_article(url, fetch(client, url))
+            rows = fetch_article(client, url)
         except (httpx.HTTPError, ValueError) as error:
             errors.append({"url": url, "reason": str(error)})
             continue
