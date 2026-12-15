@@ -267,6 +267,7 @@ export function HealthPage({
 
       <section className="health-hero" aria-labelledby="health-title">
         <div>
+          <p className="eyebrow">{t("GAME & MOD HEALTH")}</p>
           <h1 id="health-title">{t("Health")}</h1>
         </div>
         <Button variant="primary" onClick={() => selectTab("updates")}>

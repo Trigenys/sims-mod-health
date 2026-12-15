@@ -1033,6 +1033,9 @@ const fr = {
   "No matching findings": "Aucun résultat",
   "This is a preview of local findings. Open Library or Diagnostics for more detail.": "Aperçu des résultats locaux. Consultez Bibliothèque ou Diagnostics pour plus de détails.",
   "Online checks incomplete — local results available.": "Vérifications en ligne incomplètes — résultats locaux disponibles.",
+  "Copy Mods path": "Copier le chemin Mods",
+  "Path copied": "Chemin copié",
+  "Could not copy path": "Impossible de copier le chemin",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

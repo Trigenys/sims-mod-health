@@ -4,6 +4,12 @@ import { LibraryPage } from "./LibraryPage";
 import { groupLibraryItems, libraryVisualGateway, type LocalLibraryItem } from "./library.gateway";
 
 describe("LibraryPage", () => {
+  it("uses the compact Library heading without redundant explanatory copy", async () => {
+    render(<LibraryPage onOpenItem={vi.fn()} gateway={libraryVisualGateway} />);
+    await screen.findByRole("button", { name: "Open MC Command Center" });
+    expect(screen.queryByText(/These are the files found in your Mods folder/)).not.toBeInTheDocument();
+    expect(screen.getAllByRole("combobox")).toHaveLength(7);
+  });
   it("searches canonical names and filename aliases, including unresolved files", async () => {
     render(<LibraryPage onOpenItem={vi.fn()} gateway={libraryVisualGateway} />);
 

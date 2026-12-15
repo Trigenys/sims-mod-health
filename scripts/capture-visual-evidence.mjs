@@ -21,6 +21,8 @@ const cases = [
   { name: "overview-partial-1440x900", width: 1440, height: 900, path: "/?visual=overview-partial", active: "Overview", locale: "en" },
   { name: "overview-partial-fr-1024x700", width: 1024, height: 700, path: "/?visual=overview-partial", active: "Vue d’ensemble", locale: "fr" },
   { name: "overview-partial-fr-1440x900", width: 1440, height: 900, path: "/?visual=overview-partial", active: "Vue d’ensemble", locale: "fr" },
+  { name: "library-fr-1024x700", width: 1024, height: 700, path: "/?surface=library&visual=library", active: "Bibliothèque", locale: "fr" },
+  { name: "library-fr-1440x900", width: 1440, height: 900, path: "/?surface=library&visual=library", active: "Bibliothèque", locale: "fr" },
   { name: "library-1024x700", width: 1024, height: 700, path: "/?surface=library&visual=library", active: "Library" },
   { name: "library-1440x900", width: 1440, height: 900, path: "/?surface=library&visual=library", active: "Library" },
   { name: "detail-1024x700", width: 1024, height: 700, path: "/?surface=detail&mod=rpo&visual=detail", active: "Library" },
@@ -203,7 +205,9 @@ try {
     }
 
     if (testCase.path.includes("surface=library")) {
-      const search = page.getByLabel("Search local filename");
+      const search = page.getByLabel((testCase.locale ?? "en") === "fr" ? "Rechercher un fichier local" : "Search local filename");
+      if (await page.locator(".filter-control").count() !== 7) throw new Error(testCase.name + " missing a library filter");
+      if (await page.locator(".library-heading .lede").count()) throw new Error("Redundant library intro returned");
       await search.focus();
       const focus = await search.evaluate((element) => ({
         active: document.activeElement === element,

@@ -117,9 +117,6 @@ export function SettingsPage({ onStartGuide }: { onStartGuide?: () => void } = {
         <div>
           <p className="eyebrow">{t("APP SETTINGS")}</p>
           <h1 id="settings-title">{t("Settings")}</h1>
-          <p className="lede">
-            {t("Choose where your Sims files are, how scans behave and what the app may send.")}
-          </p>
         </div>
         {onStartGuide && <Button onClick={onStartGuide}>{t("Restart setup guide")}</Button>}
         <div className="settings-engine-state">

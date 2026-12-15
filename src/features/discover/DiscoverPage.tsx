@@ -103,9 +103,6 @@ export function DiscoverPage({
         <div>
           <p className="eyebrow">{t("RECOMMENDATIONS")}</p>
           <h1 id="discover-title">{t("Mods you can consider")}</h1>
-          <p className="lede">
-            {t("We only show suggestions that fit your current game version and do not conflict with what we already know.")}
-          </p>
         </div>
         <div className="discover-count">
           <span>{t("Suggestions")}</span>

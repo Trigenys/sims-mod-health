@@ -51,10 +51,11 @@ export function LibraryPage({
   registryState = "ready",
   gateway = libraryGateway
 }: LibraryPageProps) {
-  const { t, tx } = useI18n();
+  const { t, tx, locale } = useI18n();
   const [snapshot, setSnapshot] = useState<LibrarySnapshot | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const [filters, setFilters] = useState<Filters>(initialFilters);
 
   useEffect(() => {
@@ -133,6 +134,13 @@ export function LibraryPage({
     setFilters(initialFilters);
   };
 
+  const activeFilters = Object.values(filters).filter(value => value !== "All").length;
+  const formattedCount = visibleItems.length.toLocaleString(locale === "fr" ? "fr-FR" : "en-US");
+  const copyPath = async () => {
+    if (!snapshot?.modsRoot) return;
+    try { await navigator.clipboard.writeText(snapshot.modsRoot); setCopyState("copied"); }
+    catch { setCopyState("failed"); }
+  };
   const patchLabel = snapshot?.gameVersion
     ? t("Patch {{version}}", { version: snapshot.gameVersion })
     : t("Game version not detected yet");
@@ -149,18 +157,19 @@ export function LibraryPage({
         <div>
           <p className="eyebrow">{t("LOCAL INVENTORY")}</p>
           <h1 id="library-title">{t("Library")}</h1>
-          <p className="lede">
-            {t("These are the files found in your Mods folder. If we cannot identify a mod yet, we say so instead of guessing.")}
-          </p>
           {snapshot?.modsRoot && (
-            <p className="detail-muted">
-              <code>{snapshot.modsRoot}</code>
-            </p>
+            <div className="library-path">
+              <span aria-hidden="true">▱</span>
+              <code title={snapshot.modsRoot}>{snapshot.modsRoot}</code>
+              <button type="button" className="path-copy" onClick={() => void copyPath()} aria-label={t("Copy Mods path")} title={t("Copy Mods path")}>{copyState === "copied" ? "✓" : "▣"}</button>
+              <span className="sr-only" role="status">{copyState === "copied" ? t("Path copied") : copyState === "failed" ? t("Could not copy path") : ""}</span>
+            </div>
           )}
+          {copyState === "failed" && <small className="path-copy-error">{t("Could not copy path")}</small>}
         </div>
         <div className="library-summary" aria-label={t("{{count}} visible items", { count: visibleItems.length })}>
-          <strong>{visibleItems.length}</strong>
-          <span>{t("visible items")}</span>
+          <span className="library-summary-icon" aria-hidden="true">▱</span>
+          <div><strong>{formattedCount}</strong><span>{t("visible items")}</span></div>
         </div>
       </section>
 
@@ -240,6 +249,7 @@ export function LibraryPage({
                 <option value="Disabled">{t("Disabled")}</option>
               </Filter>
             </div>
+            {(activeFilters > 0 || query.trim()) && visibleItems.length > 0 && <div className="library-filter-actions"><button type="button" className="button button--text" onClick={resetFilters}>{t("Clear filters")}</button></div>}
           </section>
 
           {visibleItems.length === 0 ? (
@@ -321,7 +331,7 @@ type FilterProps = {
 function Filter({ label, value, onChange, children }: FilterProps) {
   const { t } = useI18n();
   return (
-    <label className="filter-control">
+    <label className={"filter-control" + (value !== "All" ? " filter-control--active" : "")}>
       <span>{label}</span>
       <select
         aria-label={t("Filter by {{label}}", { label: label.toLocaleLowerCase() })}

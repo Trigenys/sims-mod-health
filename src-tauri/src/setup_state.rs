@@ -45,7 +45,6 @@ pub(crate) fn write<T: Serialize>(
 }
 
 pub(crate) fn selected_program_root(connection: &Connection) -> rusqlite::Result<Option<String>> {
-    // Repository unit tests may intentionally use only the inventory schema.
     let has_preferences: bool = connection.query_row(
         "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='preferences')",
         [],
@@ -56,7 +55,14 @@ pub(crate) fn selected_program_root(connection: &Connection) -> rusqlite::Result
     }
     connection
         .query_row(
-            "SELECT json_extract(value_json, '
+            "SELECT json_extract(value_json, '$') FROM preferences WHERE key = ?1",
+            [PROGRAM_ROOT],
+            |row| row.get::<_, String>(0),
+        )
+        .optional()
+}
+
+pub(crate) fn saved_program_root(connection: &Connection) -> Result<Option<PathBuf>, String> {
     if let Some(path) = selected_program_root(connection).map_err(|error| error.to_string())? {
         return Ok(Some(PathBuf::from(path)));
     }

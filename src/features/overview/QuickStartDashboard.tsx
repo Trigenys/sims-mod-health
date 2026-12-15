@@ -49,6 +49,7 @@ export function QuickStartDashboard({ data, gameVersion, attention, scanning, on
   return (
     <section className="guided-dashboard" aria-labelledby="guided-overview-title" data-visit-revision={revision}>
       <div className="guided-dashboard__heading">
+        <p className="eyebrow">{t("LOCAL INVENTORY")}</p>
         <h1 id="guided-overview-title">{t("Overview")}</h1>
       </div>
       <div className="guided-metrics">
