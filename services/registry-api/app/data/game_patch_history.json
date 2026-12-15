@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "2026-12-15.18",
+  "catalog_version": "2026-12-15.19",
   "retrieved_on": "2026-12-15",
   "coverage": "partial",
   "sources": {
@@ -2045,6 +2045,24 @@
     },
     {
       "platform": "mac",
+      "version": "1.88.228.1220",
+      "released_on": "2022-05-27",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-05-27-2022",
+      "evidence_kind": "ea_published_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "windows",
+      "version": "1.88.228.1020",
+      "released_on": "2022-05-27",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-05-27-2022",
+      "evidence_kind": "ea_published_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "mac",
       "version": "1.89.214.1230",
       "released_on": "2022-06-14",
       "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/maj-du-14-juin-2022---r%C3%A9ticulation-des-canid%C3%A9s/4925322",
@@ -2065,6 +2083,24 @@
     },
     {
       "platform": "mac",
+      "version": "1.90.358.1230",
+      "released_on": "2022-07-26",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-7-26-2022",
+      "evidence_kind": "ea_published_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "windows",
+      "version": "1.90.358.1030",
+      "released_on": "2022-07-26",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-7-26-2022",
+      "evidence_kind": "ea_published_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "mac",
       "version": "1.90.375.1220",
       "released_on": "2022-08-02",
       "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/mise-%C3%A0-jour-du-2-ao%C3%BBt-2022/4859522",
@@ -2076,6 +2112,24 @@
       "released_on": "2022-08-02",
       "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/mise-%C3%A0-jour-du-2-ao%C3%BBt-2022/4859522",
       "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.91.186.1230",
+      "released_on": "2022-08-30",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-08-30-2022",
+      "evidence_kind": "ea_published_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "windows",
+      "version": "1.91.186.1030",
+      "released_on": "2022-08-30",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-08-30-2022",
+      "evidence_kind": "ea_published_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15"
     },
     {
       "platform": "mac",
@@ -8708,6 +8762,16 @@
       "rejected_date": "2025-09-23",
       "confirmed_date": "2025-09-18",
       "reason": "The article labels September 18 PC/Mac and September 23 Console; September 23 is not the desktop release."
+    },
+    {
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-08-30-2022",
+      "versions": [
+        "1.91.186.1030",
+        "1.91.186.1230"
+      ],
+      "rejected_date": "2022-04-26",
+      "confirmed_date": "2022-08-30",
+      "reason": "The explicit update title is August 30, corroborated by the numbered archive and end-of-summer publisher text; the page publication metadata incorrectly shows April 26 across locales."
     }
   ]
 }
