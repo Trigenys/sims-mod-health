@@ -1,0 +1,102 @@
+import { useEffect, useRef, useState } from "react";
+import brandLogo from "../../assets/brand-logo.svg";
+import { Button } from "../../components/ui/Button";
+import { useI18n } from "../../i18n/i18n";
+import { overviewGateway, type OverviewGateway } from "../overview/overview.gateway";
+import type { OverviewSnapshot } from "../overview/overview.types";
+import { SimsSetupPanel } from "./SimsSetupPanel";
+import { setupGateway, type SetupGateway } from "./setup.gateway";
+
+export const onboardingKey = "smh.onboarding.v1";
+export function onboardingSeen() {
+  try { return localStorage.getItem(onboardingKey) === "seen"; } catch { return false; }
+}
+export function markOnboardingSeen() {
+  try { localStorage.setItem(onboardingKey, "seen"); } catch { /* optional UI preference */ }
+}
+
+export function Onboarding({ onClose, onFinish, gateway = overviewGateway, setup = setupGateway }: {
+  onClose: () => void;
+  onFinish: (destination: "Overview" | "Health" | "Updates") => void;
+  gateway?: OverviewGateway;
+  setup?: SetupGateway;
+}) {
+  const { t } = useI18n();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [step, setStep] = useState(1);
+  const [snapshot, setSnapshot] = useState<OverviewSnapshot | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  const [setupBusy, setSetupBusy] = useState(false);
+  useEffect(() => {
+    const node = dialog.current;
+    if (node && !node.open) node.showModal();
+    return () => { if (node?.open) node.close(); };
+  }, []);
+  const start = async () => {
+    setBusy(true); setError(false);
+    try {
+      const current = await gateway.load();
+      setSnapshot(current);
+      // A completed, versioned inventory does not need to be scanned again just for a tour.
+      setStep(current.hasInstallation && current.gameVersion && current.scan.status === "completed" ? 3 : 2);
+    } catch { setError(true); }
+    finally { setBusy(false); }
+  };
+  const scanned = async () => {
+    const current = await gateway.load();
+    if (!current.hasInstallation || current.scan.status !== "completed") {
+      throw new Error(t("The scan has not completed yet."));
+    }
+    setSnapshot(current);
+    setStep(3);
+  };
+  return (
+    <dialog ref={dialog} className="onboarding-dialog" aria-labelledby="onboarding-title"
+      onCancel={(event) => { event.preventDefault(); if (!busy && !setupBusy) onClose(); }}>
+      <header className="onboarding-header">
+        <strong>{t("Step {{step}} of 4", { step })}</strong>
+        <div className="onboarding-dots" aria-hidden="true">{[1,2,3,4].map(n => <span key={n} className={n <= step ? "done" : ""} />)}</div>
+        <Button variant="text" disabled={busy || setupBusy} aria-label={t("Close guide")} onClick={onClose}>×</Button>
+      </header>
+      {step === 1 && <div className="onboarding-welcome">
+        <div className="onboarding-art" aria-hidden="true"><img src={brandLogo} alt="" /><span>▰</span></div>
+        <div>
+          <h1 id="onboarding-title">{t("Welcome to Sims Mod Health")}</h1>
+          <p>{t("Connect your game, scan your files and prepare mod updates.")}</p>
+          <ul className="onboarding-benefits">
+            <li><span aria-hidden="true">⌂</span>{t("Detect The Sims 4")}</li>
+            <li><span aria-hidden="true">▦</span>{t("Scan your library")}</li>
+            <li><span aria-hidden="true">↻</span>{t("Prepare updates")}</li>
+          </ul>
+          {error && <p role="alert">{t("Could not load your library. Try again.")}</p>}
+          <div className="onboarding-actions"><Button variant="primary" disabled={busy} onClick={() => void start()}>{busy ? t("Detecting…") : t("Get started")}</Button><Button disabled={busy} onClick={onClose}>{t("Skip for now")}</Button></div>
+        </div>
+      </div>}
+      {step === 2 && <div>
+        <h1 id="onboarding-title">{t("Connect and scan")}</h1>
+        <SimsSetupPanel gateway={setup} onScanComplete={scanned} onBusyChange={setSetupBusy} />
+        <Button variant="text" disabled={setupBusy} onClick={onClose}>{t("Skip for now")}</Button>
+      </div>}
+      {step === 3 && snapshot && <div>
+        <h1 id="onboarding-title">{t("Your library is ready to review")}</h1>
+        <div className="onboarding-metrics">
+          <div><small>{t("Indexed files")}</small><strong>{snapshot.indexedCount.toLocaleString()}</strong></div>
+          <div><small>{t("Needs attention")}</small><strong>{snapshot.attentionCount.toLocaleString()}</strong></div>
+          <div><small>{t("Game version")}</small><strong>{snapshot.gameVersion ?? t("Not detected")}</strong></div>
+        </div>
+        <p>{snapshot.registryState === "ready" ? t("Review the findings before changing any files.") : t("Online checks are incomplete. Your local results are still available.")}</p>
+        <div className="onboarding-actions"><Button variant="primary" onClick={() => setStep(4)}>{t("Continue guide")}</Button><Button onClick={() => onFinish("Health")}>{t("Review findings")}</Button></div>
+      </div>}
+      {step === 4 && <div>
+        <h1 id="onboarding-title">{t("Choose your next action")}</h1>
+        <p>{t("Review problems or prepare compatible updates. Nothing is replaced without your confirmation.")}</p>
+        <div className="onboarding-next">
+          <Button variant="primary" onClick={() => onFinish("Updates")}>{t("Prepare updates")}</Button>
+          <Button onClick={() => onFinish("Health")}>{t("Review findings")}</Button>
+          <Button variant="text" onClick={() => onFinish("Overview")}>{t("Back to overview")}</Button>
+        </div>
+      </div>}
+    </dialog>
+  );
+}

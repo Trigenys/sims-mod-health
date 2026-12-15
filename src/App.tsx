@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { isTauri } from "@tauri-apps/api/core";
+import { Onboarding, markOnboardingSeen, onboardingSeen } from "./features/setup/Onboarding";
 import { AppShell } from "./components/layout/AppShell";
 import { DiscoverPage } from "./features/discover/DiscoverPage";
 import { HealthPage, type HealthTab } from "./features/health/HealthPage";
@@ -61,6 +63,16 @@ function App() {
       : null
   );
   const registryState = initialRegistryState();
+  const [healthTab, setHealthTab] = useState(initialHealthTab);
+  const [overviewRevision, setOverviewRevision] = useState(0);
+  const [guide, setGuide] = useState(() => params.get("visual") === "onboarding" || (isTauri() && !onboardingSeen()));
+  const closeGuide = () => { markOnboardingSeen(); setGuide(false); setOverviewRevision(n => n + 1); };
+  const openHealth = (tab: HealthTab = "all") => { setHealthTab(tab); setSurface("Health"); };
+  const finishGuide = (destination: "Overview" | "Health" | "Updates") => {
+    closeGuide();
+    if (destination === "Overview") setSurface("Overview");
+    else openHealth(destination === "Updates" ? "updates" : "all");
+  };
 
   const navigate = (label: string) => {
     if (
@@ -83,10 +95,11 @@ function App() {
 
   return (
     <AppShell activeItem={activeItem} onNavigate={navigate}>
-      {surface === "Overview" && <OverviewPage onOpenSettings={() => setSurface("Settings")} />}
+      {surface === "Overview" && <OverviewPage key={overviewRevision} onOpenSettings={() => setSurface("Settings")} onStartGuide={() => setGuide(true)} onOpenHealth={openHealth} onOpenDiscover={() => setSurface("Discover")} />}
       {surface === "Health" && (
         <HealthPage
-          initialTab={initialHealthTab()}
+          key={healthTab}
+          initialTab={healthTab}
           onOpenLibrary={() => setSurface("Library")}
         />
       )}
@@ -97,7 +110,7 @@ function App() {
           onOpenSettings={() => setSurface("Settings")}
         />
       )}
-      {surface === "Settings" && <SettingsPage />}
+      {surface === "Settings" && <SettingsPage onStartGuide={() => setGuide(true)} />}
       {surface === "Library" && (
         <LibraryPage
           onOpenItem={openItem}
@@ -116,6 +129,7 @@ function App() {
           registryState={registryState}
         />
       )}
+      {guide && <Onboarding onClose={closeGuide} onFinish={finishGuide} />}
     </AppShell>
   );
 }

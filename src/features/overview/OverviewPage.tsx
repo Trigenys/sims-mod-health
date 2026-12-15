@@ -25,12 +25,15 @@ type OverviewPageProps = {
   gateway?: OverviewGateway;
   contentGateway?: GameContentGateway;
   onOpenSettings?: () => void;
+  onStartGuide?: () => void;
+  onOpenHealth?: (tab: "all" | "updates" | "conflicts") => void;
+  onOpenDiscover?: () => void;
 };
 
 export function OverviewPage({
   gateway = overviewGateway,
   contentGateway = gameContentGateway,
-  onOpenSettings
+  onOpenSettings, onStartGuide, onOpenHealth, onOpenDiscover
 }: OverviewPageProps) {
   const { t, tx } = useI18n();
   const [data, setData] = useState<OverviewSnapshot | null>(null);
@@ -142,6 +145,12 @@ export function OverviewPage({
         scanDisabled={!data.hasInstallation}
       />
 
+      {onStartGuide && <section className="overview-quick-start" aria-label={t("Quick actions")}>
+        <div><h2>{t("Overview")}</h2><p>{t("Scan your library and prepare updates.")}</p></div>
+        <Button variant="primary" onClick={onStartGuide}>{t("Restart setup guide")}</Button>
+        <Button onClick={() => onOpenHealth?.("updates")}>{t("Prepare updates")}</Button>
+        <Button onClick={() => onOpenHealth?.("all")}>{t("Review findings")}</Button>
+      </section>}
       <OverviewStateBanner data={data} scanning={scanning} scanError={scanError} />
 
       {!data.hasInstallation ? (
@@ -191,7 +200,7 @@ export function OverviewPage({
           {!measurement.compatibilityReady && (
             <MeasurementNotice
               reason={measurement.reason}
-              onOpenSettings={onOpenSettings}
+              onOpenSettings={onStartGuide ?? onOpenSettings}
             />
           )}
 
@@ -241,7 +250,7 @@ export function OverviewPage({
                   <span className="section-kicker">{t("Needs attention")}</span>
                   <h2>{t("Start with the most important items")}</h2>
                 </div>
-                <Button variant="text">{t("View all")}</Button>
+                <Button variant="text" disabled={!onOpenHealth} onClick={() => onOpenHealth?.("all")}>{t("View all")}</Button>
               </div>
 
               {data.attention.length === 0 ? (
@@ -255,7 +264,7 @@ export function OverviewPage({
               ) : (
                 <div className="attention-list">
                   {data.attention.map((item, index) => (
-                    <button className="attention-row" key={item.name + "-" + item.badge + "-" + index}>
+                    <button className="attention-row" disabled={!onOpenHealth} onClick={() => onOpenHealth?.("all")} key={item.name + "-" + item.badge + "-" + index}>
                       <div className={"item-avatar item-avatar--" + item.tone} aria-hidden="true">
                         {item.name.slice(0, 2).toUpperCase()}
                       </div>
@@ -332,7 +341,7 @@ export function OverviewPage({
                 {t("Recommendations appear only when we have enough information about your game and installed mods.")}
               </p>
             </div>
-            <Button>{t("Open Discover")}</Button>
+            <Button disabled={!onOpenDiscover} onClick={onOpenDiscover}>{t("Open Discover")}</Button>
           </Panel>
         </>
       )}

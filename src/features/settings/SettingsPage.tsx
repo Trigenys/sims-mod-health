@@ -42,7 +42,7 @@ const sections: { value: SettingsSection; label: string; icon: string }[] = [
   { value: "appearance", label: "Appearance", icon: "◐" }
 ];
 
-export function SettingsPage() {
+export function SettingsPage({ onStartGuide }: { onStartGuide?: () => void } = {}) {
   const { t, tx } = useI18n();
   const [section, setSection] = useState<SettingsSection>("paths");
   const [installations, setInstallations] = useState<InstallationCandidate[]>([]);
@@ -121,6 +121,7 @@ export function SettingsPage() {
             {t("Choose where your Sims files are, how scans behave and what the app may send.")}
           </p>
         </div>
+        {onStartGuide && <Button onClick={onStartGuide}>{t("Restart setup guide")}</Button>}
         <div className="settings-engine-state">
           <span className="status-dot" aria-hidden="true" />
           <div>

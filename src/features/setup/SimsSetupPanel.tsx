@@ -9,11 +9,13 @@ import type { UserInstallationCandidate } from "./setup.types";
 type SimsSetupPanelProps = {
   gateway?: SetupGateway;
   onScanComplete: () => Promise<void> | void;
+  onBusyChange?: (busy: boolean) => void;
 };
 
 export function SimsSetupPanel({
   gateway = setupGateway,
-  onScanComplete
+  onScanComplete,
+  onBusyChange
 }: SimsSetupPanelProps) {
   const { t } = useI18n();
   const [game, setGame] = useState<GameContentInstallation | null>(null);
@@ -43,6 +45,8 @@ export function SimsSetupPanel({
   useEffect(() => {
     void detect();
   }, [gateway]);
+
+  useEffect(() => { onBusyChange?.(detecting || working !== null); }, [detecting, working, onBusyChange]);
 
   const gameVersion = game?.build.version?.normalized ?? null;
   const modsReady = userRoot?.modsAvailable === true;

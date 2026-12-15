@@ -4183,3 +4183,30 @@ body {
     width: fit-content;
   }
 }
+
+/* Guided setup: native modal keeps the underlying workspace inert. */
+.onboarding-dialog { width: min(880px, 92vw); max-height: 90vh; overflow: auto; padding: 28px; border: 1px solid var(--color-line); border-radius: 22px; background: #fff; color: var(--color-text); box-shadow: 0 24px 80px #132a4940; }
+.onboarding-dialog::backdrop { background: #20304766; }
+.onboarding-header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px; }
+.onboarding-dots { display:flex; gap:8px; }
+.onboarding-dots span { width:11px; height:11px; background:#dce2e7; border-radius:50%; }
+.onboarding-dots span.done { background:#119568; }
+.onboarding-welcome { display:grid; grid-template-columns: 220px minmax(0,1fr); align-items:center; gap:28px; }
+.onboarding-art { min-height:250px; display:grid; place-content:center; justify-items:center; background:radial-gradient(ellipse,#d8f6e8,transparent 72%); }
+.onboarding-art img { width:120px; height:120px; object-fit:contain; }
+.onboarding-art span { font-size:84px; line-height:1; color:#5bbf96; transform:rotate(-8deg); }
+.onboarding-dialog h1 { font-size:clamp(24px, 2.8vw, 36px); line-height:1.15; margin:0 0 14px; letter-spacing:-.04em; }
+.onboarding-dialog p { line-height:1.5; color:var(--color-muted); }
+.onboarding-benefits { list-style:none; padding:0; display:grid; gap:12px; }
+.onboarding-benefits li { display:flex; gap:12px; align-items:center; font-weight:650; }
+.onboarding-benefits li span { display:grid; place-items:center; width:36px; height:36px; background:#e4f6ed; color:#087f5b; border-radius:12px; }
+.onboarding-actions,.onboarding-next { display:flex; flex-wrap:wrap; gap:12px; margin-top:24px; }
+.onboarding-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.onboarding-metrics > div { background:#f3f7f6; border-radius:12px; padding:16px; display:grid; gap:8px; }
+.onboarding-metrics strong { overflow-wrap:anywhere; font-size:1.2rem; }
+.onboarding-dialog .setup-panel { margin:12px 0; }
+.overview-quick-start { display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:linear-gradient(120deg,#e1f3eb,#f5faf7); padding:18px; border:1px solid var(--color-line); border-radius:16px; margin:12px 0; }
+.overview-quick-start > div { flex:1 1 190px; }
+.overview-quick-start h2,.overview-quick-start p { margin:0; }
+.overview-quick-start p { margin-top:4px; font-size:.86rem; }
+.page-heading h1 { font-size:clamp(25px, 3vw, 38px); line-height:1.15; }
