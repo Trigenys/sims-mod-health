@@ -1,4 +1,5 @@
 import type { ChangeEventHandler } from "react";
+import { LineIcon } from "./LineIcon";
 
 type SearchFieldProps = {
   label: string;
@@ -10,7 +11,7 @@ type SearchFieldProps = {
 export function SearchField({ label, placeholder, value, onChange }: SearchFieldProps) {
   return (
     <label className="search-field">
-      <span className="search-field__icon" aria-hidden="true">⌕</span>
+      <LineIcon name="search" className="search-field__icon line-icon" />
       <span className="sr-only">{label}</span>
       <input
         aria-label={label}

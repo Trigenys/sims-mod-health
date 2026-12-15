@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Topbar } from "../../components/layout/Topbar";
+import { LineIcon } from "../../components/ui/LineIcon";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { LibraryStateNotice, type LibraryRegistryState } from "./LibraryStateNotice";
 import {
@@ -155,20 +156,20 @@ export function LibraryPage({
 
       <section className="library-heading" aria-labelledby="library-title">
         <div>
-          <p className="eyebrow">{t("LOCAL INVENTORY")}</p>
+          <p className="eyebrow"><LineIcon name="folder" />{t("LOCAL INVENTORY")}</p>
           <h1 id="library-title">{t("Library")}</h1>
           {snapshot?.modsRoot && (
             <div className="library-path">
-              <span aria-hidden="true">▱</span>
+              <LineIcon name="folder" />
               <code title={snapshot.modsRoot}>{snapshot.modsRoot}</code>
-              <button type="button" className="path-copy" onClick={() => void copyPath()} aria-label={t("Copy Mods path")} title={t("Copy Mods path")}>{copyState === "copied" ? "✓" : "▣"}</button>
+              <button type="button" className="path-copy" onClick={() => void copyPath()} aria-label={t("Copy Mods path")} title={t("Copy Mods path")}><LineIcon name={copyState === "copied" ? "check" : "copy"} /></button>
               <span className="sr-only" role="status">{copyState === "copied" ? t("Path copied") : copyState === "failed" ? t("Could not copy path") : ""}</span>
             </div>
           )}
           {copyState === "failed" && <small className="path-copy-error">{t("Could not copy path")}</small>}
         </div>
         <div className="library-summary" aria-label={t("{{count}} visible items", { count: visibleItems.length })}>
-          <span className="library-summary-icon" aria-hidden="true">▱</span>
+          <LineIcon name="layers" className="library-summary-icon line-icon" />
           <div><strong>{formattedCount}</strong><span>{t("visible items")}</span></div>
         </div>
       </section>
@@ -209,7 +210,7 @@ export function LibraryPage({
         <>
           <section className="library-toolbar" aria-label={t("Library search and filters")}>
             <label className="library-search">
-              <span aria-hidden="true">⌕</span>
+              <LineIcon name="search" />
               <span className="sr-only">{t("Search local filename")}</span>
               <input
                 aria-label={t("Search local filename")}

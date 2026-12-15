@@ -83,3 +83,8 @@ button:focus-visible,input:focus-visible,select:focus-visible { outline:2px soli
  .settings-hero {flex-wrap:wrap;}
 }
 @media(prefers-reduced-motion:reduce) { .nav-item,.button,.library-row {transition:none;} }
+
+.settings-link .line-icon { margin-inline:3px; }
+.library-summary .library-summary-icon { width:30px; height:30px; }
+.library-search .line-icon { color:var(--color-accent); }
+@media(max-width:1120px) {.library-summary .library-summary-icon {width:23px;height:23px;}}
