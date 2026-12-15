@@ -19,6 +19,10 @@ def test_history_preserves_reported_precision_and_official_sources():
     assert len(history["official_builds"]) == 44
     assert all(len(row["version"].split(".")) == 4 for row in history["official_builds"])
     assert len(history["community_builds"]) == 179
+    assert {row["patch_number"] for row in history["numbered_patches"]} == set(range(1, 211))
+    assert len(history["numbered_builds"]) == 401
+    assert all(row["status"] == "community_reported" for row in history["numbered_builds"])
+    assert all(row["source_url"].endswith(str(row["patch_number"])) for row in history["numbered_builds"])
     assert all(row["status"] == "community_reported" for row in history["community_builds"])
     assert any(row["version"] == "1.7.65.1020" for row in history["community_builds"])
     assert TestClient(app).get("/v1/game-content/patch-history").json() == history

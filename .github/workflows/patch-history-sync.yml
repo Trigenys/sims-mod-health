@@ -33,6 +33,28 @@ jobs:
       - run: pip install -e ".[dev]"
       # The existing global conftest expects PostgreSQL; isolate parser tests.
       - run: pytest --noconftest tests/test_ea_patch_notes.py -q
+  historical-backfill:
+    if: github.event_name == 'pull_request'
+    needs: qualify-collector
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: services/registry-api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e .
+      - run: python -m app.sources.ea_patch_notes --mode historical --output patch-backfill.json
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: ea-patch-backfill
+          path: services/registry-api/patch-backfill.json
+          if-no-files-found: warn
+          retention-days: 30
   collect:
     needs: qualify-collector
     runs-on: ubuntu-latest

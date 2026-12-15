@@ -1,12 +1,13 @@
 {
   "schema_version": 1,
-  "catalog_version": "2026-12-15.3",
+  "catalog_version": "2026-12-15.4",
   "retrieved_on": "2026-12-15",
   "coverage": "partial",
   "sources": {
     "crinrict": "https://sims4.crinrict.com/eng/extras-2/list-of-patches/",
     "ea": "https://www.ea.com/games/the-sims/the-sims-4/news",
-    "simpedia": "https://sims.fandom.com/fr/wiki/Les_Sims_4/Patchs"
+    "simpedia": "https://sims.fandom.com/fr/wiki/Les_Sims_4/Patchs",
+    "sims_wiki": "https://sims.fandom.com/wiki/The_Sims_4/Patch"
   },
   "archive": [
     {
@@ -2646,5 +2647,4273 @@
       "source_url": "https://sims.fandom.com/fr/wiki/Les_Sims_4/Patchs",
       "status": "community_reported"
     }
-  ]
+  ],
+  "numbered_patches": [
+    {
+      "patch_number": 210,
+      "reported_on": "2026-12-10",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_210"
+    },
+    {
+      "patch_number": 209,
+      "reported_on": "2026-12-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_209"
+    },
+    {
+      "patch_number": 208,
+      "reported_on": "2026-10-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_208"
+    },
+    {
+      "patch_number": 207,
+      "reported_on": "2026-09-22",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_207"
+    },
+    {
+      "patch_number": 206,
+      "reported_on": "2026-08-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_206"
+    },
+    {
+      "patch_number": 205,
+      "reported_on": "2026-08-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_205"
+    },
+    {
+      "patch_number": 204,
+      "reported_on": "2026-07-21",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_204"
+    },
+    {
+      "patch_number": 203,
+      "reported_on": "2026-06-30",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_203"
+    },
+    {
+      "patch_number": 202,
+      "reported_on": "2026-05-21",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_202"
+    },
+    {
+      "patch_number": 201,
+      "reported_on": "2026-05-12",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_201"
+    },
+    {
+      "patch_number": 200,
+      "reported_on": "2026-04-28",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_200"
+    },
+    {
+      "patch_number": 199,
+      "reported_on": "2026-04-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_199"
+    },
+    {
+      "patch_number": 198,
+      "reported_on": "2026-03-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_198"
+    },
+    {
+      "patch_number": 197,
+      "reported_on": "2026-03-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_197"
+    },
+    {
+      "patch_number": 196,
+      "reported_on": "2026-03-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_196"
+    },
+    {
+      "patch_number": 195,
+      "reported_on": "2026-02-19",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_195"
+    },
+    {
+      "patch_number": 194,
+      "reported_on": "2026-02-12",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_194"
+    },
+    {
+      "patch_number": 193,
+      "reported_on": "2026-02-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_193"
+    },
+    {
+      "patch_number": 192,
+      "reported_on": "2026-01-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_192"
+    },
+    {
+      "patch_number": 191,
+      "reported_on": "2025-12-02",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_191"
+    },
+    {
+      "patch_number": 190,
+      "reported_on": "2025-11-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_190"
+    },
+    {
+      "patch_number": 189,
+      "reported_on": "2025-10-02",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_189"
+    },
+    {
+      "patch_number": 188,
+      "reported_on": "2025-09-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_188"
+    },
+    {
+      "patch_number": 187,
+      "reported_on": "2025-09-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_187"
+    },
+    {
+      "patch_number": 186,
+      "reported_on": "2025-08-19",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_186"
+    },
+    {
+      "patch_number": 185,
+      "reported_on": "2025-07-29",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_185"
+    },
+    {
+      "patch_number": 184,
+      "reported_on": "2025-07-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_184"
+    },
+    {
+      "patch_number": 183,
+      "reported_on": "2025-07-10",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_183"
+    },
+    {
+      "patch_number": 182,
+      "reported_on": "2025-07-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_182"
+    },
+    {
+      "patch_number": 181,
+      "reported_on": "2025-06-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_181"
+    },
+    {
+      "patch_number": 180,
+      "reported_on": "2025-05-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_180"
+    },
+    {
+      "patch_number": 179,
+      "reported_on": "2025-04-29",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_179"
+    },
+    {
+      "patch_number": 178,
+      "reported_on": "2025-03-20",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_178"
+    },
+    {
+      "patch_number": 177,
+      "reported_on": "2025-03-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_177"
+    },
+    {
+      "patch_number": 176,
+      "reported_on": "2025-02-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_176"
+    },
+    {
+      "patch_number": 175,
+      "reported_on": "2025-01-28",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_175"
+    },
+    {
+      "patch_number": 174,
+      "reported_on": "2025-01-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_174"
+    },
+    {
+      "patch_number": 173,
+      "reported_on": "2024-12-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_173"
+    },
+    {
+      "patch_number": 172,
+      "reported_on": "2024-11-07",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_172"
+    },
+    {
+      "patch_number": 171,
+      "reported_on": "2024-10-31",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_171"
+    },
+    {
+      "patch_number": 170,
+      "reported_on": "2024-10-22",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_170"
+    },
+    {
+      "patch_number": 169,
+      "reported_on": "2024-10-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_169"
+    },
+    {
+      "patch_number": 168,
+      "reported_on": "2024-09-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_168"
+    },
+    {
+      "patch_number": 167,
+      "reported_on": "2024-08-08",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_167"
+    },
+    {
+      "patch_number": 166,
+      "reported_on": "2024-07-29",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_166"
+    },
+    {
+      "patch_number": 165,
+      "reported_on": "2024-07-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_165"
+    },
+    {
+      "patch_number": 164,
+      "reported_on": "2024-07-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_164"
+    },
+    {
+      "patch_number": 163,
+      "reported_on": "2024-07-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_163"
+    },
+    {
+      "patch_number": 162,
+      "reported_on": "2024-07-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_162"
+    },
+    {
+      "patch_number": 161,
+      "reported_on": "2024-06-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_161"
+    },
+    {
+      "patch_number": 160,
+      "reported_on": "2024-05-28",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_160"
+    },
+    {
+      "patch_number": 159,
+      "reported_on": "2024-04-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_159"
+    },
+    {
+      "patch_number": 158,
+      "reported_on": "2024-03-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_158"
+    },
+    {
+      "patch_number": 157,
+      "reported_on": "2024-02-28",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_157"
+    },
+    {
+      "patch_number": 156,
+      "reported_on": "2024-02-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_156"
+    },
+    {
+      "patch_number": 155,
+      "reported_on": "2024-01-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_155"
+    },
+    {
+      "patch_number": 154,
+      "reported_on": "2023-12-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_154"
+    },
+    {
+      "patch_number": 153,
+      "reported_on": "2023-12-05",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_153"
+    },
+    {
+      "patch_number": 152,
+      "reported_on": "2023-10-31",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_152"
+    },
+    {
+      "patch_number": 151,
+      "reported_on": "2023-09-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_151"
+    },
+    {
+      "patch_number": 150,
+      "reported_on": "2023-09-05",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_150"
+    },
+    {
+      "patch_number": 149,
+      "reported_on": "2023-08-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_149"
+    },
+    {
+      "patch_number": 148,
+      "reported_on": "2023-07-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_148"
+    },
+    {
+      "patch_number": 147,
+      "reported_on": "2023-06-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_147"
+    },
+    {
+      "patch_number": 146,
+      "reported_on": "2023-05-30",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_146"
+    },
+    {
+      "patch_number": 145,
+      "reported_on": "2023-04-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_145"
+    },
+    {
+      "patch_number": 144,
+      "reported_on": "2023-04-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_144"
+    },
+    {
+      "patch_number": 143,
+      "reported_on": "2023-03-24",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_143"
+    },
+    {
+      "patch_number": 142,
+      "reported_on": "2023-03-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_142"
+    },
+    {
+      "patch_number": 141,
+      "reported_on": "2023-02-07",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_141"
+    },
+    {
+      "patch_number": 140,
+      "reported_on": "2023-01-31",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_140"
+    },
+    {
+      "patch_number": 139,
+      "reported_on": "2023-01-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_139"
+    },
+    {
+      "patch_number": 138,
+      "reported_on": "2022-11-22",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_138"
+    },
+    {
+      "patch_number": 137,
+      "reported_on": "2022-11-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_137"
+    },
+    {
+      "patch_number": 136,
+      "reported_on": "2022-10-11",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_136"
+    },
+    {
+      "patch_number": 135,
+      "reported_on": "2022-09-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_135"
+    },
+    {
+      "patch_number": 134,
+      "reported_on": "2022-08-30",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_134"
+    },
+    {
+      "patch_number": 133,
+      "reported_on": "2022-08-02",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_133"
+    },
+    {
+      "patch_number": 132,
+      "reported_on": "2022-07-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_132"
+    },
+    {
+      "patch_number": 131,
+      "reported_on": "2022-06-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_131"
+    },
+    {
+      "patch_number": 130,
+      "reported_on": "2022-05-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_130"
+    },
+    {
+      "patch_number": 129,
+      "reported_on": "2022-05-24",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_129"
+    },
+    {
+      "patch_number": 128,
+      "reported_on": "2022-04-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_128"
+    },
+    {
+      "patch_number": 127,
+      "reported_on": "2022-04-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_127"
+    },
+    {
+      "patch_number": 126,
+      "reported_on": "2022-03-31",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_126"
+    },
+    {
+      "patch_number": 125,
+      "reported_on": "2022-03-15",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_125"
+    },
+    {
+      "patch_number": 124,
+      "reported_on": "2022-02-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_124"
+    },
+    {
+      "patch_number": 123,
+      "reported_on": "2022-02-15",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_123"
+    },
+    {
+      "patch_number": 122,
+      "reported_on": "2022-01-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_122"
+    },
+    {
+      "patch_number": 121,
+      "reported_on": "2021-11-30",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_121"
+    },
+    {
+      "patch_number": 120,
+      "reported_on": "2021-11-02",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_120"
+    },
+    {
+      "patch_number": 119,
+      "reported_on": "2021-09-21",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_119"
+    },
+    {
+      "patch_number": 118,
+      "reported_on": "2021-09-07",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_118"
+    },
+    {
+      "patch_number": 117,
+      "reported_on": "2021-08-24",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_117"
+    },
+    {
+      "patch_number": 116,
+      "reported_on": "2021-07-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_116"
+    },
+    {
+      "patch_number": 115,
+      "reported_on": "2021-07-20",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_115"
+    },
+    {
+      "patch_number": 114,
+      "reported_on": "2021-06-29",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_114"
+    },
+    {
+      "patch_number": 113,
+      "reported_on": "2021-05-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_113"
+    },
+    {
+      "patch_number": 112,
+      "reported_on": "2021-05-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_112"
+    },
+    {
+      "patch_number": 111,
+      "reported_on": "2021-04-28",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_111"
+    },
+    {
+      "patch_number": 110,
+      "reported_on": "2021-04-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_110"
+    },
+    {
+      "patch_number": 109,
+      "reported_on": "2021-03-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_109"
+    },
+    {
+      "patch_number": 108,
+      "reported_on": "2021-02-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_108"
+    },
+    {
+      "patch_number": 107,
+      "reported_on": "2021-01-21",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_107"
+    },
+    {
+      "patch_number": 106,
+      "reported_on": "2020-12-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_106"
+    },
+    {
+      "patch_number": 105,
+      "reported_on": "2020-12-07",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_105"
+    },
+    {
+      "patch_number": 104,
+      "reported_on": "2020-11-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_104"
+    },
+    {
+      "patch_number": 103,
+      "reported_on": "2020-11-10",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_103"
+    },
+    {
+      "patch_number": 102,
+      "reported_on": "2020-10-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_102"
+    },
+    {
+      "patch_number": 101,
+      "reported_on": "2020-09-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_101"
+    },
+    {
+      "patch_number": 100,
+      "reported_on": "2020-08-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_100"
+    },
+    {
+      "patch_number": 99,
+      "reported_on": "2020-07-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_99"
+    },
+    {
+      "patch_number": 98,
+      "reported_on": "2020-07-08",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_98"
+    },
+    {
+      "patch_number": 97,
+      "reported_on": "2020-06-10",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_97"
+    },
+    {
+      "patch_number": 96,
+      "reported_on": "2020-06-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_96"
+    },
+    {
+      "patch_number": 95,
+      "reported_on": "2020-06-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_95"
+    },
+    {
+      "patch_number": 94,
+      "reported_on": "2020-04-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_94"
+    },
+    {
+      "patch_number": 93,
+      "reported_on": "2020-04-07",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_93"
+    },
+    {
+      "patch_number": 92,
+      "reported_on": "2020-02-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_92"
+    },
+    {
+      "patch_number": 91,
+      "reported_on": "2020-01-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_91"
+    },
+    {
+      "patch_number": 90,
+      "reported_on": "2019-12-12",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_90"
+    },
+    {
+      "patch_number": 89,
+      "reported_on": "2019-11-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_89"
+    },
+    {
+      "patch_number": 88,
+      "reported_on": "2019-11-12",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_88"
+    },
+    {
+      "patch_number": 87,
+      "reported_on": "2019-10-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_87"
+    },
+    {
+      "patch_number": 86,
+      "reported_on": "2019-10-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_86"
+    },
+    {
+      "patch_number": 85,
+      "reported_on": "2019-09-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_85"
+    },
+    {
+      "patch_number": 84,
+      "reported_on": "2019-09-05",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_84"
+    },
+    {
+      "patch_number": 83,
+      "reported_on": "2019-08-08",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_83"
+    },
+    {
+      "patch_number": 82,
+      "reported_on": "2019-07-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_82"
+    },
+    {
+      "patch_number": 81,
+      "reported_on": "2019-06-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_81"
+    },
+    {
+      "patch_number": 80,
+      "reported_on": "2019-04-19",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_80"
+    },
+    {
+      "patch_number": 79,
+      "reported_on": "2019-04-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_79"
+    },
+    {
+      "patch_number": 78,
+      "reported_on": "2019-02-21",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_78"
+    },
+    {
+      "patch_number": 77,
+      "reported_on": "2019-02-05",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_77"
+    },
+    {
+      "patch_number": 76,
+      "reported_on": "2018-12-20",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_76"
+    },
+    {
+      "patch_number": 75,
+      "reported_on": "2018-12-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_75"
+    },
+    {
+      "patch_number": 74,
+      "reported_on": "2018-11-20",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_74"
+    },
+    {
+      "patch_number": 73,
+      "reported_on": "2018-11-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_73"
+    },
+    {
+      "patch_number": 72,
+      "reported_on": "2018-08-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_72"
+    },
+    {
+      "patch_number": 71,
+      "reported_on": "2018-07-31",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_71"
+    },
+    {
+      "patch_number": 70,
+      "reported_on": "2018-07-10",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_70"
+    },
+    {
+      "patch_number": 69,
+      "reported_on": "2018-06-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_69"
+    },
+    {
+      "patch_number": 68,
+      "reported_on": "2018-06-19",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_68"
+    },
+    {
+      "patch_number": 67,
+      "reported_on": "2018-05-24",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_67"
+    },
+    {
+      "patch_number": 66,
+      "reported_on": "2018-04-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_66"
+    },
+    {
+      "patch_number": 65,
+      "reported_on": "2018-03-20",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_65"
+    },
+    {
+      "patch_number": 64,
+      "reported_on": "2018-03-08",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_64"
+    },
+    {
+      "patch_number": 63,
+      "reported_on": "2018-02-22",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_63"
+    },
+    {
+      "patch_number": 62,
+      "reported_on": "2018-02-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_62"
+    },
+    {
+      "patch_number": 61,
+      "reported_on": "2018-01-11",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_61"
+    },
+    {
+      "patch_number": 60,
+      "reported_on": "2017-12-12",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_60"
+    },
+    {
+      "patch_number": 59,
+      "reported_on": "2017-11-15",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_59"
+    },
+    {
+      "patch_number": 58,
+      "reported_on": "2017-11-09",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_58"
+    },
+    {
+      "patch_number": 57,
+      "reported_on": "2017-11-07",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_57"
+    },
+    {
+      "patch_number": 56,
+      "reported_on": "2017-10-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_56"
+    },
+    {
+      "patch_number": 55,
+      "reported_on": "2017-09-12",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_55"
+    },
+    {
+      "patch_number": 54,
+      "reported_on": "2017-08-22",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_54"
+    },
+    {
+      "patch_number": 53,
+      "reported_on": "2017-07-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_53"
+    },
+    {
+      "patch_number": 52,
+      "reported_on": "2017-06-15",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_52"
+    },
+    {
+      "patch_number": 51,
+      "reported_on": "2017-06-15",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_51"
+    },
+    {
+      "patch_number": 50,
+      "reported_on": "2017-05-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_50"
+    },
+    {
+      "patch_number": 49,
+      "reported_on": "2017-04-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_49"
+    },
+    {
+      "patch_number": 48,
+      "reported_on": "2017-03-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_48"
+    },
+    {
+      "patch_number": 47,
+      "reported_on": "2017-02-02",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_47"
+    },
+    {
+      "patch_number": 46,
+      "reported_on": "2017-01-12",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_46"
+    },
+    {
+      "patch_number": 45,
+      "reported_on": "2016-12-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_45"
+    },
+    {
+      "patch_number": 44,
+      "reported_on": "2016-12-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_44"
+    },
+    {
+      "patch_number": 43,
+      "reported_on": "2016-11-15",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_43"
+    },
+    {
+      "patch_number": 42,
+      "reported_on": "2016-10-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_42"
+    },
+    {
+      "patch_number": 41,
+      "reported_on": "2016-09-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_41"
+    },
+    {
+      "patch_number": 40,
+      "reported_on": "2016-08-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_40"
+    },
+    {
+      "patch_number": 39,
+      "reported_on": "2016-07-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_39"
+    },
+    {
+      "patch_number": 38,
+      "reported_on": "2016-07-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_38"
+    },
+    {
+      "patch_number": 37,
+      "reported_on": "2016-07-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_37"
+    },
+    {
+      "patch_number": 36,
+      "reported_on": "2016-06-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_36"
+    },
+    {
+      "patch_number": 35,
+      "reported_on": "2016-06-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_35"
+    },
+    {
+      "patch_number": 34,
+      "reported_on": "2016-06-02",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_34"
+    },
+    {
+      "patch_number": 33,
+      "reported_on": "2016-05-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_33"
+    },
+    {
+      "patch_number": 32,
+      "reported_on": "2016-04-21",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_32"
+    },
+    {
+      "patch_number": 31,
+      "reported_on": "2016-03-22",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_31"
+    },
+    {
+      "patch_number": 30,
+      "reported_on": "2016-02-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_30"
+    },
+    {
+      "patch_number": 29,
+      "reported_on": "2016-01-07",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_29"
+    },
+    {
+      "patch_number": 28,
+      "reported_on": "2015-12-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_28"
+    },
+    {
+      "patch_number": 27,
+      "reported_on": "2015-12-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_27"
+    },
+    {
+      "patch_number": 26,
+      "reported_on": "2015-11-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_26"
+    },
+    {
+      "patch_number": 25,
+      "reported_on": "2015-09-24",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_25"
+    },
+    {
+      "patch_number": 24,
+      "reported_on": "2015-09-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_24"
+    },
+    {
+      "patch_number": 23,
+      "reported_on": "2015-08-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_23"
+    },
+    {
+      "patch_number": 22,
+      "reported_on": "2015-07-28",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_22"
+    },
+    {
+      "patch_number": 21,
+      "reported_on": "2015-07-09",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_21"
+    },
+    {
+      "patch_number": 20,
+      "reported_on": "2015-06-11",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_20"
+    },
+    {
+      "patch_number": 19,
+      "reported_on": "2015-05-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_19"
+    },
+    {
+      "patch_number": 18,
+      "reported_on": "2015-05-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_18"
+    },
+    {
+      "patch_number": 17,
+      "reported_on": "2015-05-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_17"
+    },
+    {
+      "patch_number": 16,
+      "reported_on": "2015-04-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_16"
+    },
+    {
+      "patch_number": 15,
+      "reported_on": "2015-03-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_15"
+    },
+    {
+      "patch_number": 14,
+      "reported_on": "2015-03-10",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_14"
+    },
+    {
+      "patch_number": 13,
+      "reported_on": "2015-02-20",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_13"
+    },
+    {
+      "patch_number": 12,
+      "reported_on": "2015-02-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_12"
+    },
+    {
+      "patch_number": 11,
+      "reported_on": "2015-01-22",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_11"
+    },
+    {
+      "patch_number": 10,
+      "reported_on": "2015-01-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_10"
+    },
+    {
+      "patch_number": 9,
+      "reported_on": "2014-12-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_9"
+    },
+    {
+      "patch_number": 8,
+      "reported_on": "2014-11-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_8"
+    },
+    {
+      "patch_number": 7,
+      "reported_on": "2014-11-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_7"
+    },
+    {
+      "patch_number": 6,
+      "reported_on": "2014-10-21",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_6"
+    },
+    {
+      "patch_number": 5,
+      "reported_on": "2014-10-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_5"
+    },
+    {
+      "patch_number": 4,
+      "reported_on": "2014-09-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_4"
+    },
+    {
+      "patch_number": 3,
+      "reported_on": "2014-09-09",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_3"
+    },
+    {
+      "patch_number": 2,
+      "reported_on": "2014-09-05",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_2"
+    },
+    {
+      "patch_number": 1,
+      "reported_on": "2014-09-02",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_1"
+    }
+  ],
+  "numbered_builds": [
+    {
+      "patch_number": 210,
+      "platform": "windows",
+      "version": "1.130.84.1020",
+      "released_on": "2026-12-10",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_210",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 210,
+      "platform": "mac",
+      "version": "1.130.84.1220",
+      "released_on": "2026-12-10",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_210",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 209,
+      "platform": "windows",
+      "version": "1.130.60.1030",
+      "released_on": "2026-12-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_209",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 209,
+      "platform": "mac",
+      "version": "1.130.60.1230",
+      "released_on": "2026-12-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_209",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 208,
+      "platform": "windows",
+      "version": "1.129.39.1030",
+      "released_on": "2026-10-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_208",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 208,
+      "platform": "mac",
+      "version": "1.129.39.1230",
+      "released_on": "2026-10-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_208",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 207,
+      "platform": "windows",
+      "version": "1.128.90.1030",
+      "released_on": "2026-09-22",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_207",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 207,
+      "platform": "mac",
+      "version": "1.128.90.1230",
+      "released_on": "2026-09-22",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_207",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 206,
+      "platform": "windows",
+      "version": "1.127.41.1030",
+      "released_on": "2026-08-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_206",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 206,
+      "platform": "mac",
+      "version": "1.127.41.1230",
+      "released_on": "2026-08-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_206",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 205,
+      "platform": "windows",
+      "version": "1.126.78.1020",
+      "released_on": "2026-08-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_205",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 205,
+      "platform": "mac",
+      "version": "1.126.78.1220",
+      "released_on": "2026-08-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_205",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 204,
+      "platform": "windows",
+      "version": "1.126.58.1030",
+      "released_on": "2026-07-21",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_204",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 204,
+      "platform": "mac",
+      "version": "1.126.58.1230",
+      "released_on": "2026-07-21",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_204",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 203,
+      "platform": "windows",
+      "version": "1.125.56.1030",
+      "released_on": "2026-06-30",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_203",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 203,
+      "platform": "mac",
+      "version": "1.125.56.1230",
+      "released_on": "2026-06-30",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_203",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 202,
+      "platform": "windows",
+      "version": "1.124.63.1020",
+      "released_on": "2026-05-21",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_202",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 202,
+      "platform": "mac",
+      "version": "1.124.63.1220",
+      "released_on": "2026-05-21",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_202",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 201,
+      "platform": "windows",
+      "version": "1.124.54.1030",
+      "released_on": "2026-05-12",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_201",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 201,
+      "platform": "mac",
+      "version": "1.124.54.1230",
+      "released_on": "2026-05-12",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_201",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 200,
+      "platform": "windows",
+      "version": "1.123.85.1020",
+      "released_on": "2026-04-28",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_200",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 200,
+      "platform": "mac",
+      "version": "1.123.85.1220",
+      "released_on": "2026-04-28",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_200",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 199,
+      "platform": "windows",
+      "version": "1.123.66.1030",
+      "released_on": "2026-04-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_199",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 199,
+      "platform": "mac",
+      "version": "1.123.66.1230",
+      "released_on": "2026-04-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_199",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 198,
+      "platform": "windows",
+      "version": "1.122.218.1030",
+      "released_on": "2026-03-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_198",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 198,
+      "platform": "mac",
+      "version": "1.122.218.1230",
+      "released_on": "2026-03-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_198",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 197,
+      "platform": "windows",
+      "version": "1.122.212.1030",
+      "released_on": "2026-03-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_197",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 197,
+      "platform": "mac",
+      "version": "1.122.212.1230",
+      "released_on": "2026-03-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_197",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 196,
+      "platform": "windows",
+      "version": "1.122.205.1030",
+      "released_on": "2026-03-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_196",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 196,
+      "platform": "mac",
+      "version": "1.122.205.1230",
+      "released_on": "2026-03-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_196",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 195,
+      "platform": "windows",
+      "version": "1.121.372.1020",
+      "released_on": "2026-02-19",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_195",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 195,
+      "platform": "mac",
+      "version": "1.121.372.1220",
+      "released_on": "2026-02-19",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_195",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 194,
+      "platform": "windows",
+      "version": "1.121.361.1020",
+      "released_on": "2026-02-12",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_194",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 194,
+      "platform": "mac",
+      "version": "1.121.361.1220",
+      "released_on": "2026-02-12",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_194",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 193,
+      "platform": "windows",
+      "version": "1.121.342.1030",
+      "released_on": "2026-02-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_193",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 193,
+      "platform": "mac",
+      "version": "1.121.342.1230",
+      "released_on": "2026-02-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_193",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 192,
+      "platform": "windows",
+      "version": "1.120.140.1020",
+      "released_on": "2026-01-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_192",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 192,
+      "platform": "mac",
+      "version": "1.120.140.1220",
+      "released_on": "2026-01-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_192",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 191,
+      "platform": "windows",
+      "version": "1.120.111.1030",
+      "released_on": "2025-12-02",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_191",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 191,
+      "platform": "mac",
+      "version": "1.120.117.1030",
+      "released_on": "2025-12-02",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_191",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 190,
+      "platform": "windows",
+      "version": "1.119.109.1020",
+      "released_on": "2025-11-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_190",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 190,
+      "platform": "mac",
+      "version": "1.119.109.1220",
+      "released_on": "2025-11-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_190",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 189,
+      "platform": "windows",
+      "version": "1.118.257.1020",
+      "released_on": "2025-10-02",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_189",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 189,
+      "platform": "mac",
+      "version": "1.118.257.1220",
+      "released_on": "2025-10-02",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_189",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 188,
+      "platform": "windows",
+      "version": "1.118.242.1030",
+      "released_on": "2025-09-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_188",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 188,
+      "platform": "mac",
+      "version": "1.118.242.1230",
+      "released_on": "2025-09-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_188",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 187,
+      "platform": "windows",
+      "version": "1.117.244.1020",
+      "released_on": "2025-09-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_187",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 187,
+      "platform": "mac",
+      "version": "1.117.244.1220",
+      "released_on": "2025-09-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_187",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 186,
+      "platform": "windows",
+      "version": "1.117.227.1030",
+      "released_on": "2025-08-19",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_186",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 186,
+      "platform": "mac",
+      "version": "1.117.227.1230",
+      "released_on": "2025-08-19",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_186",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 185,
+      "platform": "windows",
+      "version": "1.116.240.1020",
+      "released_on": "2025-07-29",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_185",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 185,
+      "platform": "mac",
+      "version": "1.116.240.1220",
+      "released_on": "2025-07-29",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_185",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 184,
+      "platform": "windows",
+      "version": "1.116.232.1030",
+      "released_on": "2025-07-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_184",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 184,
+      "platform": "mac",
+      "version": "1.116.232.1230",
+      "released_on": "2025-07-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_184",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 183,
+      "platform": "windows",
+      "version": "1.116.223.1030",
+      "released_on": "2025-07-10",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_183",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 183,
+      "platform": "mac",
+      "version": "1.116.223.1230",
+      "released_on": "2025-07-10",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_183",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 182,
+      "platform": "windows",
+      "version": "1.116.202.1030",
+      "released_on": "2025-07-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_182",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 182,
+      "platform": "mac",
+      "version": "1.116.202.1230",
+      "released_on": "2025-07-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_182",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 181,
+      "platform": "windows",
+      "version": "1.115.253.1020",
+      "released_on": "2025-06-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_181",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 181,
+      "platform": "mac",
+      "version": "1.115.253.1220",
+      "released_on": "2025-06-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_181",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 180,
+      "platform": "windows",
+      "version": "1.115.216.1030",
+      "released_on": "2025-05-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_180",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 180,
+      "platform": "mac",
+      "version": "1.115.216.1230",
+      "released_on": "2025-05-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_180",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 179,
+      "platform": "windows",
+      "version": "1.114.46.1030",
+      "released_on": "2025-04-29",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_179",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 179,
+      "platform": "mac",
+      "version": "1.114.46.1230",
+      "released_on": "2025-04-29",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_179",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 178,
+      "platform": "windows",
+      "version": "1.113.297.1020",
+      "released_on": "2025-03-20",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_178",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 178,
+      "platform": "mac",
+      "version": "1.113.297.1220",
+      "released_on": "2025-03-20",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_178",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 177,
+      "platform": "windows",
+      "version": "1.113.288.1020",
+      "released_on": "2025-03-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_177",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 177,
+      "platform": "mac",
+      "version": "1.113.288.1220",
+      "released_on": "2025-03-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_177",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 176,
+      "platform": "windows",
+      "version": "1.113.277.1030",
+      "released_on": "2025-02-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_176",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 176,
+      "platform": "mac",
+      "version": "1.113.277.1230",
+      "released_on": "2025-02-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_176",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 175,
+      "platform": "windows",
+      "version": "1.112.519.1020",
+      "released_on": "2025-01-28",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_175",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 175,
+      "platform": "mac",
+      "version": "1.112.519.1220",
+      "released_on": "2025-01-28",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_175",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 174,
+      "platform": "windows",
+      "version": "1.112.481.1030",
+      "released_on": "2025-01-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_174",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 174,
+      "platform": "mac",
+      "version": "1.112.481.1230",
+      "released_on": "2025-01-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_174",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 173,
+      "platform": "windows",
+      "version": "1.111.102.1030",
+      "released_on": "2024-12-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_173",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 173,
+      "platform": "mac",
+      "version": "1.111.102.1230",
+      "released_on": "2024-12-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_173",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 172,
+      "platform": "windows",
+      "version": "1.110.311.1030",
+      "released_on": "2024-11-07",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_172",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 172,
+      "platform": "mac",
+      "version": "1.110.311.1230",
+      "released_on": "2024-11-07",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_172",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 171,
+      "platform": "windows",
+      "version": "1.110.294.1030",
+      "released_on": "2024-10-31",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_171",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 171,
+      "platform": "mac",
+      "version": "1.110.294.1230",
+      "released_on": "2024-10-31",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_171",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 170,
+      "platform": "windows",
+      "version": "1.110.265.1030",
+      "released_on": "2024-10-22",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_170",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 170,
+      "platform": "mac",
+      "version": "1.110.265.1230",
+      "released_on": "2024-10-22",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_170",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 169,
+      "platform": "windows",
+      "version": "1.109.207.1020",
+      "released_on": "2024-10-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_169",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 169,
+      "platform": "mac",
+      "version": "1.109.207.1220",
+      "released_on": "2024-10-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_169",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 168,
+      "platform": "windows",
+      "version": "1.109.185.1030",
+      "released_on": "2024-09-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_168",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 168,
+      "platform": "mac",
+      "version": "1.109.185.1230",
+      "released_on": "2024-09-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_168",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 167,
+      "platform": "windows",
+      "version": "1.108.349.1020",
+      "released_on": "2024-08-08",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_167",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 167,
+      "platform": "mac",
+      "version": "1.108.349.1220",
+      "released_on": "2024-08-08",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_167",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 165,
+      "platform": "windows",
+      "version": "1.108.335.1020",
+      "released_on": "2024-07-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_165",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 165,
+      "platform": "mac",
+      "version": "1.108.335.1220",
+      "released_on": "2024-07-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_165",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 164,
+      "platform": "windows",
+      "version": "1.108.329.1020",
+      "released_on": "2024-07-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_164",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 164,
+      "platform": "mac",
+      "version": "1.108.329.1220",
+      "released_on": "2024-07-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_164",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 163,
+      "platform": "windows",
+      "version": "1.108.318.1020",
+      "released_on": "2024-07-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_163",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 163,
+      "platform": "mac",
+      "version": "1.108.318.1220",
+      "released_on": "2024-07-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_163",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 162,
+      "platform": "windows",
+      "version": "1.108.289.1030",
+      "released_on": "2024-07-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_162",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 162,
+      "platform": "mac",
+      "version": "1.108.289.1230",
+      "released_on": "2024-07-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_162",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 161,
+      "platform": "windows",
+      "version": "1.107.151.1020",
+      "released_on": "2024-06-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_161",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 161,
+      "platform": "mac",
+      "version": "1.107.151.1230",
+      "released_on": "2024-06-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_161",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 160,
+      "platform": "windows",
+      "version": "1.107.112.1030",
+      "released_on": "2024-05-28",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_160",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 160,
+      "platform": "mac",
+      "version": "1.107.112.1230",
+      "released_on": "2024-05-28",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_160",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 159,
+      "platform": "windows",
+      "version": "1.106.148.1030",
+      "released_on": "2024-04-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_159",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 159,
+      "platform": "mac",
+      "version": "1.106.148.1230",
+      "released_on": "2024-04-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_159",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 158,
+      "platform": "windows",
+      "version": "1.105.345.1020",
+      "released_on": "2024-03-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_158",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 158,
+      "platform": "mac",
+      "version": "1.105.345.1220",
+      "released_on": "2024-03-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_158",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 157,
+      "platform": "windows",
+      "version": "1.105.332.1020",
+      "released_on": "2024-02-28",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_157",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 157,
+      "platform": "mac",
+      "version": "1.105.332.1220",
+      "released_on": "2024-02-28",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_157",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 156,
+      "platform": "windows",
+      "version": "1.105.297.1030",
+      "released_on": "2024-02-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_156",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 156,
+      "platform": "mac",
+      "version": "1.105.297.1230",
+      "released_on": "2024-02-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_156",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 155,
+      "platform": "windows",
+      "version": "1.104.58.1030",
+      "released_on": "2024-01-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_155",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 155,
+      "platform": "mac",
+      "version": "1.104.58.1230",
+      "released_on": "2024-01-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_155",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 154,
+      "platform": "windows",
+      "version": "1.103.315.1020",
+      "released_on": "2023-12-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_154",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 154,
+      "platform": "mac",
+      "version": "1.103.315.1220",
+      "released_on": "2023-12-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_154",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 153,
+      "platform": "windows",
+      "version": "1.103.250.1020",
+      "released_on": "2023-12-05",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_153",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 153,
+      "platform": "mac",
+      "version": "1.103.250.1220",
+      "released_on": "2023-12-05",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_153",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 152,
+      "platform": "windows",
+      "version": "1.102.190.1030",
+      "released_on": "2023-10-31",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_152",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 152,
+      "platform": "mac",
+      "version": "1.102.190.1230",
+      "released_on": "2023-10-31",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_152",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 151,
+      "platform": "windows",
+      "version": "1.101.290.1030",
+      "released_on": "2023-09-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_151",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 151,
+      "platform": "mac",
+      "version": "1.101.290.1230",
+      "released_on": "2023-09-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_151",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 150,
+      "platform": "windows",
+      "version": "1.100.147.1030",
+      "released_on": "2023-09-05",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_150",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 150,
+      "platform": "mac",
+      "version": "1.100.147.1230",
+      "released_on": "2023-09-05",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_150",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 149,
+      "platform": "windows",
+      "version": "1.99.305.1020",
+      "released_on": "2023-08-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_149",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 149,
+      "platform": "mac",
+      "version": "1.99.305.1220",
+      "released_on": "2023-08-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_149",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 148,
+      "platform": "windows",
+      "version": "1.99.264.1030",
+      "released_on": "2023-07-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_148",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 148,
+      "platform": "mac",
+      "version": "1.99.264.1230",
+      "released_on": "2023-07-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_148",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 147,
+      "platform": "windows",
+      "version": "1.98.158.1020",
+      "released_on": "2023-06-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_147",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 147,
+      "platform": "mac",
+      "version": "1.98.158.1220",
+      "released_on": "2023-06-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_147",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 146,
+      "platform": "windows",
+      "version": "1.98.127.1030",
+      "released_on": "2023-05-30",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_146",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 146,
+      "platform": "mac",
+      "version": "1.98.127.1030",
+      "released_on": "2023-05-30",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_146",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 145,
+      "platform": "windows",
+      "version": "1.97.62.1020",
+      "released_on": "2023-04-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_145",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 145,
+      "platform": "mac",
+      "version": "1.97.62.1220",
+      "released_on": "2023-04-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_145",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 144,
+      "platform": "windows",
+      "version": "1.97.42.1030",
+      "released_on": "2023-04-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_144",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 144,
+      "platform": "mac",
+      "version": "1.97.42.1230",
+      "released_on": "2023-04-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_144",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 143,
+      "platform": "windows",
+      "version": "1.96.397.1020",
+      "released_on": "2023-03-24",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_143",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 143,
+      "platform": "mac",
+      "version": "1.96.397.1220",
+      "released_on": "2023-03-24",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_143",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 142,
+      "platform": "windows",
+      "version": "1.96.365.1030",
+      "released_on": "2023-03-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_142",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 142,
+      "platform": "mac",
+      "version": "1.96.365.1230",
+      "released_on": "2023-03-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_142",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 140,
+      "platform": "windows",
+      "version": "1.95.207.1030",
+      "released_on": "2023-01-31",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_140",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 140,
+      "platform": "mac",
+      "version": "1.95.207.1230",
+      "released_on": "2023-01-31",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_140",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 139,
+      "platform": "windows",
+      "version": "1.94.147.1030",
+      "released_on": "2023-01-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_139",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 139,
+      "platform": "mac",
+      "version": "1.94.147.1230",
+      "released_on": "2023-01-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_139",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 138,
+      "platform": "windows",
+      "version": "1.93.146.1020",
+      "released_on": "2022-11-22",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_138",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 138,
+      "platform": "mac",
+      "version": "1.93.146.1220",
+      "released_on": "2022-11-22",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_138",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 137,
+      "platform": "windows",
+      "version": "1.93.129.1030",
+      "released_on": "2022-11-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_137",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 137,
+      "platform": "mac",
+      "version": "1.93.129.1230",
+      "released_on": "2022-11-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_137",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 136,
+      "platform": "windows",
+      "version": "1.92.145.1030",
+      "released_on": "2022-10-11",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_136",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 136,
+      "platform": "mac",
+      "version": "1.92.145.1230",
+      "released_on": "2022-10-11",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_136",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 135,
+      "platform": "windows",
+      "version": "1.91.205.1020",
+      "released_on": "2022-09-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_135",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 135,
+      "platform": "mac",
+      "version": "1.91.205.1220",
+      "released_on": "2022-09-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_135",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 134,
+      "platform": "windows",
+      "version": "1.91.186.1030",
+      "released_on": "2022-08-30",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_134",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 134,
+      "platform": "mac",
+      "version": "1.91.186.1230",
+      "released_on": "2022-08-30",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_134",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 133,
+      "platform": "windows",
+      "version": "1.90.375.1020",
+      "released_on": "2022-08-02",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_133",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 133,
+      "platform": "mac",
+      "version": "1.90.375.1220",
+      "released_on": "2022-08-02",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_133",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 132,
+      "platform": "windows",
+      "version": "1.90.358.1030",
+      "released_on": "2022-07-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_132",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 132,
+      "platform": "mac",
+      "version": "1.90.358.1230",
+      "released_on": "2022-07-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_132",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 131,
+      "platform": "windows",
+      "version": "1.89.214.1030",
+      "released_on": "2022-06-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_131",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 131,
+      "platform": "mac",
+      "version": "1.89.214.1230",
+      "released_on": "2022-06-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_131",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 130,
+      "platform": "windows",
+      "version": "1.88.228.1020",
+      "released_on": "2022-05-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_130",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 130,
+      "platform": "mac",
+      "version": "1.88.228.1220",
+      "released_on": "2022-05-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_130",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 129,
+      "platform": "windows",
+      "version": "1.88.213.1030",
+      "released_on": "2022-05-24",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_129",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 129,
+      "platform": "mac",
+      "version": "1.88.213.1230",
+      "released_on": "2022-05-24",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_129",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 128,
+      "platform": "windows",
+      "version": "1.87.40.1030",
+      "released_on": "2022-04-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_128",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 128,
+      "platform": "mac",
+      "version": "1.87.40.1230",
+      "released_on": "2022-04-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_128",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 127,
+      "platform": "windows",
+      "version": "1.86.166.1030",
+      "released_on": "2022-04-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_127",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 127,
+      "platform": "mac",
+      "version": "1.86.166.1230",
+      "released_on": "2022-04-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_127",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 126,
+      "platform": "windows",
+      "version": "1.86.157.1030",
+      "released_on": "2022-03-31",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_126",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 126,
+      "platform": "mac",
+      "version": "1.86.157.1230",
+      "released_on": "2022-03-31",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_126",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 125,
+      "platform": "windows",
+      "version": "1.85.203.1030",
+      "released_on": "2022-03-15",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_125",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 125,
+      "platform": "mac",
+      "version": "1.85.203.1230",
+      "released_on": "2022-03-15",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_125",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 124,
+      "platform": "windows",
+      "version": "1.84.197.1030",
+      "released_on": "2022-02-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_124",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 124,
+      "platform": "mac",
+      "version": "1.84.197.1230",
+      "released_on": "2022-02-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_124",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 123,
+      "platform": "windows",
+      "version": "1.84.171.1030",
+      "released_on": "2022-02-15",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_123",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 123,
+      "platform": "mac",
+      "version": "1.84.171.1230",
+      "released_on": "2022-02-15",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_123",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 122,
+      "platform": "windows",
+      "version": "1.83.24.1030",
+      "released_on": "2022-01-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_122",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 122,
+      "platform": "mac",
+      "version": "1.83.24.1230",
+      "released_on": "2022-01-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_122",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 121,
+      "platform": "windows",
+      "version": "1.82.99.1030",
+      "released_on": "2021-11-30",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_121",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 121,
+      "platform": "mac",
+      "version": "1.82.99.1230",
+      "released_on": "2021-11-30",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_121",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 120,
+      "platform": "windows",
+      "version": "1.81.72.1030",
+      "released_on": "2021-11-02",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_120",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 120,
+      "platform": "mac",
+      "version": "1.81.72.1230",
+      "released_on": "2021-11-02",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_120",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 119,
+      "platform": "windows",
+      "version": "1.80.69.1030",
+      "released_on": "2021-09-21",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_119",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 119,
+      "platform": "mac",
+      "version": "1.80.69.1230",
+      "released_on": "2021-09-21",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_119",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 118,
+      "platform": "windows",
+      "version": "1.79.93.1030",
+      "released_on": "2021-09-07",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_118",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 118,
+      "platform": "mac",
+      "version": "1.79.93.1230",
+      "released_on": "2021-09-07",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_118",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 117,
+      "platform": "windows",
+      "version": "1.78.58.1030",
+      "released_on": "2021-08-24",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_117",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 117,
+      "platform": "mac",
+      "version": "1.78.58.1230",
+      "released_on": "2021-08-24",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_117",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 116,
+      "platform": "windows",
+      "version": "1.77.146.1030",
+      "released_on": "2021-07-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_116",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 116,
+      "platform": "mac",
+      "version": "1.77.146.1230",
+      "released_on": "2021-07-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_116",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 115,
+      "platform": "windows",
+      "version": "1.77.131.1030",
+      "released_on": "2021-07-20",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_115",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 115,
+      "platform": "mac",
+      "version": "1.77.131.1230",
+      "released_on": "2021-07-20",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_115",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 114,
+      "platform": "windows",
+      "version": "1.76.81.1020",
+      "released_on": "2021-06-29",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_114",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 114,
+      "platform": "mac",
+      "version": "1.76.81.1220",
+      "released_on": "2021-06-29",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_114",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 113,
+      "platform": "windows",
+      "version": "1.75.125.1030",
+      "released_on": "2021-05-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_113",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 113,
+      "platform": "mac",
+      "version": "1.75.125.1230",
+      "released_on": "2021-05-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_113",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 112,
+      "platform": "windows",
+      "version": "1.74.59.1030",
+      "released_on": "2021-05-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_112",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 112,
+      "platform": "mac",
+      "version": "1.74.59.1230",
+      "released_on": "2021-05-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_112",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 111,
+      "platform": "windows",
+      "version": "1.73.57.1030",
+      "released_on": "2021-04-28",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_111",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 111,
+      "platform": "mac",
+      "version": "1.73.57.1230",
+      "released_on": "2021-04-28",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_111",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 110,
+      "platform": "windows",
+      "version": "1.73.48.1030",
+      "released_on": "2021-04-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_110",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 110,
+      "platform": "mac",
+      "version": "1.73.48.1230",
+      "released_on": "2021-04-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_110",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 109,
+      "platform": "windows",
+      "version": "1.72.28.1030",
+      "released_on": "2021-03-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_109",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 109,
+      "platform": "mac",
+      "version": "1.72.28.1230",
+      "released_on": "2021-03-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_109",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 108,
+      "platform": "windows",
+      "version": "1.71.86.1020",
+      "released_on": "2021-02-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_108",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 108,
+      "platform": "mac",
+      "version": "1.71.86.1220",
+      "released_on": "2021-02-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_108",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 107,
+      "platform": "windows",
+      "version": "1.70.84.1020",
+      "released_on": "2021-01-21",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_107",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 107,
+      "platform": "mac",
+      "version": "1.70.84.1220",
+      "released_on": "2021-01-21",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_107",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 106,
+      "platform": "windows",
+      "version": "1.69.59.1020",
+      "released_on": "2020-12-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_106",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 106,
+      "platform": "mac",
+      "version": "1.69.59.1220",
+      "released_on": "2020-12-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_106",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 105,
+      "platform": "windows",
+      "version": "1.69.57.1020",
+      "released_on": "2020-12-07",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_105",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 105,
+      "platform": "mac",
+      "version": "1.69.57.1220",
+      "released_on": "2020-12-07",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_105",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 104,
+      "platform": "windows",
+      "version": "1.68.156.1020",
+      "released_on": "2020-11-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_104",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 104,
+      "platform": "mac",
+      "version": "1.68.156.1220",
+      "released_on": "2020-11-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_104",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 103,
+      "platform": "windows",
+      "version": "1.68.154.1020",
+      "released_on": "2020-11-10",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_103",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 103,
+      "platform": "mac",
+      "version": "1.68.154.1220",
+      "released_on": "2020-11-10",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_103",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 102,
+      "platform": "windows",
+      "version": "1.67.45.1020",
+      "released_on": "2020-10-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_102",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 102,
+      "platform": "mac",
+      "version": "1.67.45.1220",
+      "released_on": "2020-10-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_102",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 101,
+      "platform": "windows",
+      "version": "1.66.139.1020",
+      "released_on": "2020-09-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_101",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 101,
+      "platform": "mac",
+      "version": "1.66.139.1220",
+      "released_on": "2020-09-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_101",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 100,
+      "platform": "windows",
+      "version": "1.65.77.1020",
+      "released_on": "2020-08-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_100",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 100,
+      "platform": "mac",
+      "version": "1.65.77.1220",
+      "released_on": "2020-08-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_100",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 99,
+      "platform": "windows",
+      "version": "1.65.70.1020",
+      "released_on": "2020-07-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_99",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 99,
+      "platform": "mac",
+      "version": "1.65.70.1220",
+      "released_on": "2020-07-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_99",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 98,
+      "platform": "windows",
+      "version": "1.64.84.1020",
+      "released_on": "2020-07-08",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_98",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 98,
+      "platform": "mac",
+      "version": "1.64.84.1220",
+      "released_on": "2020-07-08",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_98",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 97,
+      "platform": "windows",
+      "version": "1.63.136.1010",
+      "released_on": "2020-06-10",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_97",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 97,
+      "platform": "mac",
+      "version": "1.63.136.1210",
+      "released_on": "2020-06-10",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_97",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 96,
+      "platform": "windows",
+      "version": "1.63.134.1020",
+      "released_on": "2020-06-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_96",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 96,
+      "platform": "mac",
+      "version": "1.63.134.1220",
+      "released_on": "2020-06-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_96",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 95,
+      "platform": "windows",
+      "version": "1.63.133.1020",
+      "released_on": "2020-06-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_95",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 95,
+      "platform": "mac",
+      "version": "1.63.133.1220",
+      "released_on": "2020-06-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_95",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 94,
+      "platform": "mac",
+      "version": "1.62.69.1220",
+      "released_on": "2020-04-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_94",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 93,
+      "platform": "windows",
+      "version": "1.62.67.1020",
+      "released_on": "2020-04-07",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_93",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 93,
+      "platform": "mac",
+      "version": "1.62.67.1220",
+      "released_on": "2020-04-07",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_93",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 92,
+      "platform": "windows",
+      "version": "1.61.15.1020",
+      "released_on": "2020-02-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_92",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 92,
+      "platform": "mac",
+      "version": "1.61.15.1220",
+      "released_on": "2020-02-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_92",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 91,
+      "platform": "windows",
+      "version": "1.60.54.1020",
+      "released_on": "2020-01-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_91",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 91,
+      "platform": "mac",
+      "version": "1.60.54.1220",
+      "released_on": "2020-01-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_91",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 90,
+      "platform": "windows",
+      "version": "1.59.73.1020",
+      "released_on": "2019-12-12",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_90",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 90,
+      "platform": "mac",
+      "version": "1.59.73.1220",
+      "released_on": "2019-12-12",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_90",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 89,
+      "platform": "windows",
+      "version": "1.58.69.1010",
+      "released_on": "2019-11-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_89",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 89,
+      "platform": "mac",
+      "version": "1.58.69.1210",
+      "released_on": "2019-11-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_89",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 88,
+      "platform": "windows",
+      "version": "1.58.63.1010",
+      "released_on": "2019-11-12",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_88",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 88,
+      "platform": "mac",
+      "version": "1.58.63.1210",
+      "released_on": "2019-11-12",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_88",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 87,
+      "platform": "mac",
+      "version": "1.56.55.1220",
+      "released_on": "2019-10-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_87",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 86,
+      "platform": "windows",
+      "version": "1.56.52.1020",
+      "released_on": "2019-10-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_86",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 86,
+      "platform": "mac",
+      "version": "1.56.52.1220",
+      "released_on": "2019-10-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_86",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 85,
+      "platform": "windows",
+      "version": "1.55.108.1020",
+      "released_on": "2019-09-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_85",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 85,
+      "platform": "mac",
+      "version": "1.55.108.1220",
+      "released_on": "2019-09-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_85",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 84,
+      "platform": "windows",
+      "version": "1.55.105.1020",
+      "released_on": "2019-09-05",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_84",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 84,
+      "platform": "mac",
+      "version": "1.55.105.1220",
+      "released_on": "2019-09-05",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_84",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 83,
+      "platform": "windows",
+      "version": "1.54.120.1020",
+      "released_on": "2019-08-08",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_83",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 83,
+      "platform": "mac",
+      "version": "1.54.120.1220",
+      "released_on": "2019-08-08",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_83",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 82,
+      "platform": "windows",
+      "version": "1.53.115.1020",
+      "released_on": "2019-07-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_82",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 82,
+      "platform": "mac",
+      "version": "1.53.115.1220",
+      "released_on": "2019-07-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_82",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 81,
+      "platform": "windows",
+      "version": "1.52.100.1020",
+      "released_on": "2019-06-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_81",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 81,
+      "platform": "mac",
+      "version": "1.52.100.1220",
+      "released_on": "2019-06-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_81",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 80,
+      "platform": "windows",
+      "version": "1.51.77.1020",
+      "released_on": "2019-04-19",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_80",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 80,
+      "platform": "mac",
+      "version": "1.51.77.1220",
+      "released_on": "2019-04-19",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_80",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 79,
+      "platform": "windows",
+      "version": "1.51.75.1020",
+      "released_on": "2019-04-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_79",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 79,
+      "platform": "mac",
+      "version": "1.51.75.1220",
+      "released_on": "2019-04-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_79",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 78,
+      "platform": "windows",
+      "version": "1.50.67.1020",
+      "released_on": "2019-02-21",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_78",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 78,
+      "platform": "mac",
+      "version": "1.50.67.1220",
+      "released_on": "2019-02-21",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_78",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 77,
+      "platform": "windows",
+      "version": "1.49.65.1020",
+      "released_on": "2019-02-05",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_77",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 77,
+      "platform": "mac",
+      "version": "1.49.65.1220",
+      "released_on": "2019-02-05",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_77",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 76,
+      "platform": "windows",
+      "version": "1.48.94.1020",
+      "released_on": "2018-12-20",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_76",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 76,
+      "platform": "mac",
+      "version": "1.48.94.1220",
+      "released_on": "2018-12-20",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_76",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 75,
+      "platform": "windows",
+      "version": "1.48.90.1020",
+      "released_on": "2018-12-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_75",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 75,
+      "platform": "mac",
+      "version": "1.48.90.1220",
+      "released_on": "2018-12-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_75",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 74,
+      "platform": "windows",
+      "version": "1.47.51.1020",
+      "released_on": "2018-11-20",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_74",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 74,
+      "platform": "mac",
+      "version": "1.47.51.1220",
+      "released_on": "2018-11-20",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_74",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 73,
+      "platform": "windows",
+      "version": "1.47.49.1020",
+      "released_on": "2018-11-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_73",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 73,
+      "platform": "mac",
+      "version": "1.47.49.1220",
+      "released_on": "2018-11-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_73",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 72,
+      "platform": "windows",
+      "version": "1.46.18.1020",
+      "released_on": "2018-08-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_72",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 72,
+      "platform": "mac",
+      "version": "1.46.18.1220",
+      "released_on": "2018-08-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_72",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 71,
+      "platform": "windows",
+      "version": "1.45.62.1020",
+      "released_on": "2018-07-31",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_71",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 71,
+      "platform": "mac",
+      "version": "1.45.62.1220",
+      "released_on": "2018-07-31",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_71",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 70,
+      "platform": "windows",
+      "version": "1.44.88.1020",
+      "released_on": "2018-07-10",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_70",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 70,
+      "platform": "mac",
+      "version": "1.44.88.1220",
+      "released_on": "2018-07-10",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_70",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 69,
+      "platform": "windows",
+      "version": "1.44.83.1020",
+      "released_on": "2018-06-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_69",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 69,
+      "platform": "mac",
+      "version": "1.44.83.1220",
+      "released_on": "2018-06-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_69",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 68,
+      "platform": "windows",
+      "version": "1.44.77.1020",
+      "released_on": "2018-06-19",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_68",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 68,
+      "platform": "mac",
+      "version": "1.44.77.1220",
+      "released_on": "2018-06-19",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_68",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 67,
+      "platform": "windows",
+      "version": "1.43.14.1020",
+      "released_on": "2018-05-24",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_67",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 67,
+      "platform": "mac",
+      "version": "1.43.14.1220",
+      "released_on": "2018-05-24",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_67",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 66,
+      "platform": "windows",
+      "version": "1.42.30.1020",
+      "released_on": "2018-04-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_66",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 66,
+      "platform": "mac",
+      "version": "1.42.30.1220",
+      "released_on": "2018-04-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_66",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 65,
+      "platform": "windows",
+      "version": "1.41.42.1020",
+      "released_on": "2018-03-20",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_65",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 65,
+      "platform": "mac",
+      "version": "1.41.42.1220",
+      "released_on": "2018-03-20",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_65",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 64,
+      "platform": "windows",
+      "version": "1.41.38.1020",
+      "released_on": "2018-03-08",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_64",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 64,
+      "platform": "mac",
+      "version": "1.41.38.1220",
+      "released_on": "2018-03-08",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_64",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 63,
+      "platform": "windows",
+      "version": "1.40.61.1020",
+      "released_on": "2018-02-22",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_63",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 63,
+      "platform": "mac",
+      "version": "1.40.61.1220",
+      "released_on": "2018-02-22",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_63",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 62,
+      "platform": "windows",
+      "version": "1.39.74.1020",
+      "released_on": "2018-02-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_62",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 62,
+      "platform": "mac",
+      "version": "1.39.74.1220",
+      "released_on": "2018-02-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_62",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 61,
+      "platform": "windows",
+      "version": "1.38.49.1020",
+      "released_on": "2018-01-11",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_61",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 61,
+      "platform": "mac",
+      "version": "1.38.49.1220",
+      "released_on": "2018-01-11",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_61",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 60,
+      "platform": "windows",
+      "version": "1.37.35.1010",
+      "released_on": "2017-12-12",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_60",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 60,
+      "platform": "mac",
+      "version": "1.37.35.1210",
+      "released_on": "2017-12-12",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_60",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 59,
+      "platform": "windows",
+      "version": "1.36.104.1020",
+      "released_on": "2017-11-15",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_59",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 59,
+      "platform": "mac",
+      "version": "1.36.104.1220",
+      "released_on": "2017-11-15",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_59",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 58,
+      "platform": "windows",
+      "version": "1.36.102.1020",
+      "released_on": "2017-11-09",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_58",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 58,
+      "platform": "mac",
+      "version": "1.36.102.1220",
+      "released_on": "2017-11-09",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_58",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 57,
+      "platform": "windows",
+      "version": "1.36.99.1020",
+      "released_on": "2017-11-07",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_57",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 57,
+      "platform": "mac",
+      "version": "1.36.99.1220",
+      "released_on": "2017-11-07",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_57",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 56,
+      "platform": "windows",
+      "version": "1.35.10.1010",
+      "released_on": "2017-10-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_56",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 56,
+      "platform": "mac",
+      "version": "1.35.10.1210",
+      "released_on": "2017-10-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_56",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 55,
+      "platform": "windows",
+      "version": "1.34.18.1020",
+      "released_on": "2017-09-12",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_55",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 55,
+      "platform": "mac",
+      "version": "1.34.18.1220",
+      "released_on": "2017-09-12",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_55",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 54,
+      "platform": "windows",
+      "version": "1.33.38.1020",
+      "released_on": "2017-08-22",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_54",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 54,
+      "platform": "mac",
+      "version": "1.33.38.1220",
+      "released_on": "2017-08-22",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_54",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 53,
+      "platform": "windows",
+      "version": "1.32.1.1020",
+      "released_on": "2017-07-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_53",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 53,
+      "platform": "mac",
+      "version": "1.32.1.1220",
+      "released_on": "2017-07-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_53",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 52,
+      "platform": "windows",
+      "version": "1.31.37.1010",
+      "released_on": "2017-06-15",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_52",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 52,
+      "platform": "mac",
+      "version": "1.31.37.1220",
+      "released_on": "2017-06-15",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_52",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 51,
+      "platform": "windows",
+      "version": "1.30.105.1010",
+      "released_on": "2017-06-15",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_51",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 51,
+      "platform": "mac",
+      "version": "1.30.105.1210",
+      "released_on": "2017-06-15",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_51",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 50,
+      "platform": "windows",
+      "version": "1.30.103.1010",
+      "released_on": "2017-05-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_50",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 50,
+      "platform": "mac",
+      "version": "1.30.103.1210",
+      "released_on": "2017-05-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_50",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 49,
+      "platform": "windows",
+      "version": "1.29.69.1020",
+      "released_on": "2017-04-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_49",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 49,
+      "platform": "mac",
+      "version": "1.29.39.1220",
+      "released_on": "2017-04-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_49",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 48,
+      "platform": "windows",
+      "version": "1.28.25.1020",
+      "released_on": "2017-03-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_48",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 48,
+      "platform": "mac",
+      "version": "1.28.25.1220",
+      "released_on": "2017-03-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_48",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 47,
+      "platform": "windows",
+      "version": "1.27.80.1020",
+      "released_on": "2017-02-02",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_47",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 47,
+      "platform": "mac",
+      "version": "1.27.80.1220",
+      "released_on": "2017-02-02",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_47",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 46,
+      "platform": "windows",
+      "version": "1.26.96.1010",
+      "released_on": "2017-01-12",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_46",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 46,
+      "platform": "mac",
+      "version": "1.26.96.1210",
+      "released_on": "2017-01-12",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_46",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 45,
+      "platform": "windows",
+      "version": "1.25.136.1020",
+      "released_on": "2016-12-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_45",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 45,
+      "platform": "mac",
+      "version": "1.25.136.1220",
+      "released_on": "2016-12-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_45",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 44,
+      "platform": "windows",
+      "version": "1.25.135.1020",
+      "released_on": "2016-12-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_44",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 44,
+      "platform": "mac",
+      "version": "1.25.135.1220",
+      "released_on": "2016-12-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_44",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 43,
+      "platform": "windows",
+      "version": "1.24.112.1010",
+      "released_on": "2016-11-15",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_43",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 43,
+      "platform": "mac",
+      "version": "1.24.112.1210",
+      "released_on": "2016-11-15",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_43",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 42,
+      "platform": "windows",
+      "version": "1.24.102.1020",
+      "released_on": "2016-10-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_42",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 42,
+      "platform": "mac",
+      "version": "1.24.102.1220",
+      "released_on": "2016-10-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_42",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 41,
+      "platform": "windows",
+      "version": "1.23.24.1010",
+      "released_on": "2016-09-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_41",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 41,
+      "platform": "mac",
+      "version": "1.23.24.1210",
+      "released_on": "2016-09-27",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_41",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 40,
+      "platform": "windows",
+      "version": "1.22.22.1020",
+      "released_on": "2016-08-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_40",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 40,
+      "platform": "mac",
+      "version": "1.22.22.1220",
+      "released_on": "2016-08-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_40",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 39,
+      "platform": "windows",
+      "version": "1.21.40.1020",
+      "released_on": "2016-07-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_39",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 39,
+      "platform": "mac",
+      "version": "1.21.40.1220",
+      "released_on": "2016-07-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_39",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 38,
+      "platform": "windows",
+      "version": "1.21.37.1020",
+      "released_on": "2016-07-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_38",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 38,
+      "platform": "mac",
+      "version": "1.21.37.1220",
+      "released_on": "2016-07-18",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_38",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 37,
+      "platform": "windows",
+      "version": "1.21.32.1020",
+      "released_on": "2016-07-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_37",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 37,
+      "platform": "mac",
+      "version": "1.21.32.1220",
+      "released_on": "2016-07-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_37",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 36,
+      "platform": "windows",
+      "version": "1.20.60.1020",
+      "released_on": "2016-06-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_36",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 36,
+      "platform": "mac",
+      "version": "1.20.60.1220",
+      "released_on": "2016-06-23",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_36",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 35,
+      "platform": "windows",
+      "version": "1.19.31.1010",
+      "released_on": "2016-06-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_35",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 35,
+      "platform": "mac",
+      "version": "1.19.21.1210",
+      "released_on": "2016-06-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_35",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 34,
+      "platform": "windows",
+      "version": "1.19.28.1010",
+      "released_on": "2016-06-02",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_34",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 34,
+      "platform": "mac",
+      "version": "1.19.28.1210",
+      "released_on": "2016-06-02",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_34",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 33,
+      "platform": "windows",
+      "version": "1.18.64.1020",
+      "released_on": "2016-05-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_33",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 33,
+      "platform": "mac",
+      "version": "1.18.64.1220",
+      "released_on": "2016-05-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_33",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 32,
+      "platform": "windows",
+      "version": "1.17.7.1020",
+      "released_on": "2016-04-21",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_32",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 32,
+      "platform": "mac",
+      "version": "1.17.7.1220",
+      "released_on": "2016-04-21",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_32",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 31,
+      "platform": "windows",
+      "version": "1.16.61.1020",
+      "released_on": "2016-03-22",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_31",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 31,
+      "platform": "mac",
+      "version": "1.16.61.1220",
+      "released_on": "2016-03-22",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_31",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 30,
+      "platform": "windows",
+      "version": "1.15.55.1020",
+      "released_on": "2016-02-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_30",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 30,
+      "platform": "mac",
+      "version": "1.15.55.1220",
+      "released_on": "2016-02-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_30",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 29,
+      "platform": "windows",
+      "version": "1.14.49.1020",
+      "released_on": "2016-01-07",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_29",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 29,
+      "platform": "mac",
+      "version": "1.14.49.1220",
+      "released_on": "2016-01-07",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_29",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 28,
+      "platform": "windows",
+      "version": "1.13.106.1010",
+      "released_on": "2015-12-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_28",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 28,
+      "platform": "mac",
+      "version": "1.13.106.1210",
+      "released_on": "2015-12-17",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_28",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 27,
+      "platform": "windows",
+      "version": "1.13.104.1010",
+      "released_on": "2015-12-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_27",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 27,
+      "platform": "mac",
+      "version": "1.13.104.1220",
+      "released_on": "2015-12-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_27",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 26,
+      "platform": "windows",
+      "version": "1.12.118.1020",
+      "released_on": "2015-11-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_26",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 26,
+      "platform": "mac",
+      "version": "1.12.118.1220",
+      "released_on": "2015-11-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_26",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 25,
+      "platform": "windows",
+      "version": "1.11.64.1020",
+      "released_on": "2015-09-24",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_25",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 25,
+      "platform": "mac",
+      "version": "1.11.64.1120",
+      "released_on": "2015-09-24",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_25",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 24,
+      "platform": "windows",
+      "version": "1.10.63.1020",
+      "released_on": "2015-09-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_24",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 24,
+      "platform": "mac",
+      "version": "1.10.63.1220",
+      "released_on": "2015-09-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_24",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 23,
+      "platform": "windows",
+      "version": "1.10.57.1020",
+      "released_on": "2015-08-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_23",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 23,
+      "platform": "mac",
+      "version": "1.10.57.1220",
+      "released_on": "2015-08-06",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_23",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 22,
+      "platform": "windows",
+      "version": "1.9.83.1010",
+      "released_on": "2015-07-28",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_22",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 22,
+      "platform": "mac",
+      "version": "1.9.83.1210",
+      "released_on": "2015-07-28",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_22",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 21,
+      "platform": "windows",
+      "version": "1.9.80.1020",
+      "released_on": "2015-07-09",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_21",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 21,
+      "platform": "mac",
+      "version": "1.9.80.1220",
+      "released_on": "2015-07-09",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_21",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 20,
+      "platform": "windows",
+      "version": "1.8.61.1020",
+      "released_on": "2015-06-11",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_20",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 20,
+      "platform": "mac",
+      "version": "1.8.61.1220",
+      "released_on": "2015-06-11",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_20",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 19,
+      "platform": "windows",
+      "version": "1.7.65.1020",
+      "released_on": "2015-05-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_19",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 19,
+      "platform": "mac",
+      "version": "1.7.65.1220",
+      "released_on": "2015-05-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_19",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 18,
+      "platform": "windows",
+      "version": "1.7.62.1020",
+      "released_on": "2015-05-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_18",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 18,
+      "platform": "mac",
+      "version": "1.7.62.1220",
+      "released_on": "2015-05-14",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_18",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 17,
+      "platform": "windows",
+      "version": "1.6.69.1020",
+      "released_on": "2015-05-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_17",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 17,
+      "platform": "mac",
+      "version": "1.6.69.1220",
+      "released_on": "2015-05-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_17",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 16,
+      "platform": "windows",
+      "version": "1.5.149.1020",
+      "released_on": "2015-04-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_16",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 16,
+      "platform": "mac",
+      "version": "1.5.149.1220",
+      "released_on": "2015-04-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_16",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 15,
+      "platform": "windows",
+      "version": "1.5.139.1020",
+      "released_on": "2015-03-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_15",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 15,
+      "platform": "mac",
+      "version": "1.5.139.1210",
+      "released_on": "2015-03-26",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_15",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 14,
+      "platform": "windows",
+      "version": "1.4.114.1010",
+      "released_on": "2015-03-10",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_14",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 14,
+      "platform": "mac",
+      "version": "1.4.114.1210",
+      "released_on": "2015-03-10",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_14",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 13,
+      "platform": "mac",
+      "version": "1.4.103.1210",
+      "released_on": "2015-02-20",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_13",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 12,
+      "platform": "windows",
+      "version": "1.4.83.1010",
+      "released_on": "2015-02-03",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_12",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 11,
+      "platform": "windows",
+      "version": "1.3.33.1010",
+      "released_on": "2015-01-22",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_11",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 10,
+      "platform": "windows",
+      "version": "1.3.32.1010",
+      "released_on": "2015-01-13",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_10",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 9,
+      "platform": "windows",
+      "version": "1.3.18.1010",
+      "released_on": "2014-12-16",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_9",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 8,
+      "platform": "windows",
+      "version": "1.2.24.20",
+      "released_on": "2014-11-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_8",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 7,
+      "platform": "windows",
+      "version": "1.2.16.10",
+      "released_on": "2014-11-04",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_7",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 6,
+      "platform": "windows",
+      "version": "1.0.797.20",
+      "released_on": "2014-10-21",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_6",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 5,
+      "platform": "windows",
+      "version": "1.0.732.20",
+      "released_on": "2014-10-01",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_5",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 4,
+      "platform": "windows",
+      "version": "1.0.728.20",
+      "released_on": "2014-09-25",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_4",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 3,
+      "platform": "windows",
+      "version": "1.0.677.20",
+      "released_on": "2014-09-09",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_3",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 2,
+      "platform": "windows",
+      "version": "1.0.671.10",
+      "released_on": "2014-09-05",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_2",
+      "status": "community_reported"
+    },
+    {
+      "patch_number": 1,
+      "platform": "windows",
+      "version": "1.0.625.10",
+      "released_on": "2014-09-02",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_1",
+      "status": "community_reported"
+    }
+  ],
+  "numbered_archive_coverage": {
+    "first": 1,
+    "last": 210,
+    "count": 210,
+    "scope": "numbered community archive only; not exhaustive publisher certification"
+  }
 }

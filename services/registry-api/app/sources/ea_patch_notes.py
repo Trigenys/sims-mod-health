@@ -97,7 +97,7 @@ def date_urls(history: dict) -> set[str]:
     for entry in history["archive"]:
         day = date.fromisoformat(entry["reported_date"])
         result.add(f"{ROOT}/update-{day.month}-{day.day}-{day.year}")
-    for entry in history.get("community_builds", []):
+    for entry in [*history.get("community_builds", []), *history.get("numbered_builds", [])]:
         day = date.fromisoformat(entry["released_on"])
         result.add(f"{ROOT}/update-{day.month}-{day.day}-{day.year}")
     return result
@@ -165,7 +165,7 @@ def collect(client: httpx.Client, history: dict, mode: str = "recent") -> dict:
     exact = {r["version"] for r in [*known.values(), *candidates]}
     prefixes = {v.rsplit(".", 1)[0] for v in exact}
     unresolved = [r for r in history["archive"] if r["reported_version"] not in (exact if r["reported_version"].count(".") == 3 else prefixes)]
-    unresolved_community = [r for r in history.get("community_builds", []) if (r["platform"], r["version"]) not in known and (r["platform"], r["version"]) not in observed]
+    unresolved_community = [r for r in [*history.get("community_builds", []), *history.get("numbered_builds", [])] if (r["platform"], r["version"]) not in known and (r["platform"], r["version"]) not in observed]
     return {"schema_version": 1, "mode": mode, "catalog_version": history["catalog_version"],
             "retrieved_at": datetime.now(timezone.utc).isoformat(), "coverage": "partial",
             "requested_pages": min(len(urls), MAX_PAGES), "page_limit_reached": len(urls) > MAX_PAGES,
