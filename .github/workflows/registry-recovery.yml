@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - "services/registry-api/scripts/backup-registry.sh"
+      - "services/registry-api/scripts/preflight-registry.py"
       - ".github/workflows/registry-recovery.yml"
   workflow_dispatch:
 permissions:
@@ -26,7 +27,23 @@ jobs:
           backup="$(mktemp -d)"
           chmod 700 "$backup"
           trap 'docker rm -f "$recovery" >/dev/null 2>&1 || true; docker compose down -v --remove-orphans; rm -rf "$backup"' EXIT
+          umask 077
+          printf 'REGISTRY_DB_PASSWORD=%s\nREGISTRY_PORT=18080\n' "$REGISTRY_DB_PASSWORD" > .env
+          chmod 600 .env
+          # Disposable runner budgets; production budgets are operator-owned.
+          python scripts/preflight-registry.py --min-memory-mib 256 --min-disk-mib 512
+          chmod 644 .env
+          if python scripts/preflight-registry.py --min-memory-mib 256 --min-disk-mib 512; then
+            echo "Unsafe private environment accepted"; exit 1
+          fi
+          chmod 600 .env
+          if python scripts/preflight-registry.py --min-memory-mib 2147483647 --min-disk-mib 512; then
+            echo "Impossible memory budget accepted"; exit 1
+          fi
           docker compose up -d --build --wait --wait-timeout 240
+          if python scripts/preflight-registry.py --min-memory-mib 256 --min-disk-mib 512; then
+            echo "Existing occupied port accepted for initial deployment"; exit 1
+          fi
           bash scripts/backup-registry.sh "$backup"
           (cd "$backup" && sha256sum --check -- *.sha256)
           dump="$(find "$backup" -maxdepth 1 -name '*.dump' -print -quit)"
