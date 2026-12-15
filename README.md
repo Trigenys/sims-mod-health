@@ -151,6 +151,12 @@ cargo check --manifest-path src-tauri/Cargo.toml
 - [Windows Beta validation](docs/releases/WINDOWS_BETA_VALIDATION.md)
 - [Beta 1 release notes](docs/releases/0.1.0-beta.1.md)
 
+## License
+
+Sims Mod Health is free and open-source software licensed under the **GNU General Public License v3.0 only (`GPL-3.0-only`)**. See [LICENSE](LICENSE) for the full license text and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party attributions.
+
+All components in this repository are published exclusively under `GPL-3.0-only` without proprietary code or commercial dual-licensing.
+
 ## Disclaimer
 
 Sims Mod Health is an unofficial community tool. It is not affiliated with or endorsed by Electronic Arts, Maxis, CurseForge or any mod creator. Product names and trademarks belong to their respective owners.
