@@ -19,6 +19,7 @@ on:
   pull_request:
     paths:
       - "services/registry-api/app/sources/ea_patch_notes.py"
+      - "services/registry-api/app/sources/review_patch_candidates.py"
       - "services/registry-api/tests/test_ea_patch_notes.py"
       - "services/registry-api/app/data/game_patch_history.json"
       - "services/registry-api/app/services/game_patch_history.py"
