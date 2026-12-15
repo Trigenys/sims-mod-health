@@ -6,8 +6,16 @@ on:
     inputs:
       mode:
         type: choice
-        options: [recent, historical]
+        options: [recent, historical, gaps]
         default: recent
+      year:
+        description: Optional year for gaps mode (0 means all years)
+        type: number
+        default: 0
+      batch:
+        description: Gap batch index (rotates modulo current plan)
+        type: number
+        default: 0
   pull_request:
     paths:
       - "services/registry-api/app/sources/ea_patch_notes.py"
@@ -54,7 +62,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -e .
-      - run: python -m app.sources.ea_patch_notes --mode historical --output patch-backfill.json
+      # On PR, collect a bounded gap batch. Full historical crawl remains available via workflow_dispatch.
+      - run: python -m app.sources.ea_patch_notes --mode gaps --max-pages 24 --batch "$GITHUB_RUN_NUMBER" --output patch-backfill.json
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -111,7 +120,15 @@ jobs:
       - name: Stage publisher observations
         env:
           MODE: ${{ github.event_name == 'pull_request' && 'sample' || inputs.mode || 'recent' }}
-        run: python -m app.sources.ea_patch_notes --mode "$MODE" --output patch-candidates.json
+          YEAR: ${{ inputs.year || 0 }}
+          BATCH: ${{ inputs.batch || 0 }}
+        run: |
+          args=(--mode "$MODE" --output patch-candidates.json)
+          if [[ "$MODE" == gaps ]]; then
+            args+=(--max-pages 24 --batch "$BATCH")
+            if [[ "$YEAR" != 0 ]]; then args+=(--year "$YEAR"); fi
+          fi
+          python -m app.sources.ea_patch_notes "${args[@]}"
       - uses: actions/upload-artifact@v6
         if: always()
         with:

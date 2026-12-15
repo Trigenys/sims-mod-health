@@ -97,3 +97,70 @@ def test_two_digit_publisher_year_from_real_header():
     assert {row["released_on"] for row in rows} == {"2025-06-17"}
     with pytest.raises(ValueError, match="outside supported"):
         parse_article(URL, "<p>Update 6/17/13 PC: 1.115.253.1020</p>")
+
+
+def test_french_publisher_date_and_reviewed_alias_scope():
+    from app.sources.ea_patch_notes import allowed_article, article_variants
+
+    url = "https://www.ea.com/fr-fr/news/update-11-30-2021"
+    rows = parse_article(url, "<h1>Mise à jour du 30/11/2021</h1><p>PC : 1.82.99.1030 / Mac : 1.82.99.1230</p>")
+    assert {row["released_on"] for row in rows} == {"2021-11-30"}
+    assert {row["version"] for row in rows} == {"1.82.99.1030", "1.82.99.1230"}
+    assert article_variants(url) == [url]
+    assert not allowed_article("https://www.ea.com/games/battlefield/news/update-1-1-2021")
+    assert not allowed_article(url + "?redirect=evil")
+    assert not allowed_article(url.replace("www.ea.com", "example.com"))
+
+
+def test_separate_desktop_and_console_dates_are_not_confused():
+    url = ROOT + "/update-9-18-2025"
+    html = "<p>PC/Mac Update 9/18/2025</p><p>Console Update 9/23/2025</p><p>PC: 1.118.242.1030 / Mac: 1.118.242.1230</p>"
+    rows = parse_article(url, html)
+    assert len(rows) == 2
+    assert {row["released_on"] for row in rows} == {"2025-09-18"}
+    with pytest.raises(ValueError, match="without explicit desktop"):
+        parse_article(url, "<p>Console Update 9/23/2025</p><p>PC: 1.118.242.1030</p>")
+
+
+def test_gap_plan_only_requests_missing_platforms_and_respects_budget():
+    from app.sources.ea_patch_notes import gap_urls
+
+    history = {"catalog_version": "test", "archive": [], "official_builds": [
+        {"platform": "windows", "version": "1.1.1.1", "released_on": "2021-01-02", "source_url": URL}
+    ], "numbered_builds": [
+        {"platform": "windows", "version": "1.1.1.1", "released_on": "2021-01-02"},
+        {"platform": "mac", "version": "1.1.1.2", "released_on": "2021-10-02"},
+        {"platform": "windows", "version": "1.1.1.3", "released_on": "2021-02-02"},
+        {"platform": "windows", "version": "1.1.1.4", "released_on": "2020-01-02"}
+    ]}
+    assert gap_urls(history, 2021) == [ROOT + "/update-10-2-2021", ROOT + "/update-2-2-2021"]
+    requests = []
+    def handler(request):
+        requests.append(str(request.url))
+        return httpx.Response(200, text="<p>Update 10/2/2021 Mac: 1.1.1.2</p>", headers={"content-type":"text/html"})
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        report = collect(client, history, "gaps", year=2021, max_pages=1)
+    assert requests == [ROOT + "/update-10-2-2021"]
+    assert report["requested_pages"] == 1
+    assert report["remaining_unrequested_pages"] == 1
+    assert report["candidates"][0]["version"] == "1.1.1.2"
+    assert report["year_filter"] == 2021
+
+
+def test_gap_batches_cover_all_dates_before_rotating():
+    history = {"catalog_version": "test", "archive": [], "official_builds": [],
+               "numbered_builds": [{"platform": "windows", "version": f"1.1.1.{day}",
+                                    "released_on": f"2021-01-{day:02d}"} for day in range(1, 6)]}
+    requested = []
+    def handler(request):
+        requested.append(str(request.url))
+        return httpx.Response(404)
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        reports = [collect(client, history, "gaps", max_pages=2, batch=index) for index in range(4)]
+    assert [r["batch_index"] for r in reports] == [0, 1, 2, 0]
+    assert [r["requested_pages"] for r in reports] == [2, 2, 1, 2]
+    assert [r["next_batch_index"] for r in reports] == [1, 2, 0, 1]
+    urls = [url for report in reports[:3] for url in report["requested_urls"]]
+    assert len(set(urls)) == len(urls) == 5
+    assert reports[0]["requested_urls"] == reports[3]["requested_urls"]
+    assert all(r["coverage"] == "partial" and not r["candidates"] for r in reports)
