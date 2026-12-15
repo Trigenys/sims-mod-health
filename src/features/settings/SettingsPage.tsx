@@ -16,6 +16,7 @@ import type {
 } from "../game-content/gameContent.types";
 import { useI18n } from "../../i18n/i18n";
 import { RegistrySettings } from "./RegistrySettings";
+import { latestCatalogBuild, lookupOfficialBuild } from "../../data/sims4-patch-history";
 
 type SettingsSection =
   | "paths"
@@ -210,6 +211,8 @@ function PathsSettings({
 }) {
   const { t, tx } = useI18n();
   const programInstallation = gameInventory.installations[0];
+  const localBuild = lookupOfficialBuild(programInstallation?.build.version?.normalized ?? (active?.version.status === "available" ? active.version.version.normalized : null), "windows");
+  const latestBuild = latestCatalogBuild("windows");
 
   return (
     <>
@@ -253,6 +256,8 @@ function PathsSettings({
               : versionLabel(active, t)
           }
         />
+        {localBuild && <PathRow label={t("Patch release date")} value={localBuild.released_on} />}
+        {latestBuild && <PathRow label={t("Latest build in offline catalog")} value={latestBuild.version + " · " + latestBuild.released_on} />}
         <PathRow
           label={t("Game program folder")}
           value={programInstallation?.installRoot ?? t("No program installation detected")}

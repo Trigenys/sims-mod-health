@@ -1,0 +1,12 @@
+# Game version history — baseline 2026-12-15
+
+Refs #124. The existing `GamePatch` model and exact/range compatibility engine remain authoritative for compatibility evidence. No new DB table and no compatibility claims are inferred from this dataset.
+
+- 186 reported archive entries across 2014–2026 from https://sims4.crinrict.com/eng/extras-2/list-of-patches/.
+- 20 exact platform builds directly cross-checked against the linked official EA patch notes, including March 2025 and December 2026.
+- The archive preserves its reported precision and dates; e.g. 1.124.55 and 1.123.80 conflict with EA 1.124.54 and 1.123.85 respectively and are not promoted to exact builds. Source coverage is explicitly partial; launch-date discrepancies, missing hotfixes, legacy editions and full old platform builds require further reconciliation.
+- Shared JSON ships with registry and desktop; read endpoint GET /v1/game-content/patch-history. Settings exposes date of exact local build (if known) and latest build in the bundled snapshot, not an assertion of current live availability.
+- Optional transactional ingestion after review: from registry service directory, `python -m app.services.game_patch_history`. Imports only exact official builds into existing GamePatch rows with provenance; existing rows are preserved, conflicts counted. No production ingestion performed by this change.
+- Next stage: ingest and reconcile the remaining publisher archive including hotfixes, full Windows/macOS builds and platform-specific dates. Scheduled retrieval must stage changes for qualification, never silently change mod compatibility or install the game. A game build does not prove a mod is compatible, nor does the descriptive archive establish DLC integrity.
+
+Related reuse research: https://github.com/BigBadBleuCheese/Sims-4-Tuning (versioned tuning changes, not a complete release catalog); https://github.com/Oops19/TS4-PatchXML (version-specific tuning cache, not a historical release authority). Evaluate licensing and technical evidence before reuse; no external game assets vendored.

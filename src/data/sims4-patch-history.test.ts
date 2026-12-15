@@ -1,0 +1,18 @@
+import { describe, expect, it } from "vitest";
+import { patchHistory, latestCatalogBuild, lookupOfficialBuild } from "./sims4-patch-history";
+
+describe("offline game patch history", () => {
+  it("preserves historical source precision and never guesses a suffix", () => {
+    expect(patchHistory.archive).toHaveLength(186);
+    expect(patchHistory.coverage).toBe("partial");
+    expect(lookupOfficialBuild("1.113.297", "windows")).toBeNull();
+    expect(lookupOfficialBuild("1.113.297.1230", "windows")).toBeNull();
+    expect(lookupOfficialBuild("1.113.297.1020", "windows")?.released_on).toBe("2025-03-20");
+  });
+  it("keeps historical and latest official builds separate by platform", () => {
+    expect(latestCatalogBuild("windows")?.version).toBe("1.130.84.1020");
+    expect(latestCatalogBuild("mac")?.version).toBe("1.130.84.1220");
+    expect(lookupOfficialBuild("1.123.80.1020", "windows")).toBeNull();
+    expect(lookupOfficialBuild("1.123.85.1020", "windows")).not.toBeNull();
+  });
+});

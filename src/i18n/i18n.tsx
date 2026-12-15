@@ -1114,7 +1114,9 @@ const fr = {
   "Files in Mods": "Fichiers dans Mods",
   "Unidentified": "Non identifiés",
   "Scripts": "Scripts",
-  "Packages": "Packages"
+  "Packages": "Packages",
+  "Patch release date": "Date de sortie du patch",
+  "Latest build in offline catalog": "Dernier patch du catalogue hors ligne"
 } as const;
 
 export type TranslationKey = keyof typeof fr;
