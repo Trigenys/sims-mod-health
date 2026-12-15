@@ -200,9 +200,12 @@ def gap_urls(history: dict, year: int | None = None) -> list[str]:
 
 
 def collect(client: httpx.Client, history: dict, mode: str = "recent", *,
-            year: int | None = None, max_pages: int = MAX_PAGES) -> dict:
+            year: int | None = None, max_pages: int = MAX_PAGES,
+            batch: int = 0) -> dict:
     if not 1 <= max_pages <= MAX_PAGES:
         raise ValueError("invalid page budget")
+    if batch < 0 or (batch and mode != "gaps"):
+        raise ValueError("invalid gap batch")
     if year is not None and (mode != "gaps" or not 2014 <= year <= 2100):
         raise ValueError("year filter requires gaps mode and a supported year")
     errors: list[dict] = []
@@ -226,7 +229,13 @@ def collect(client: httpx.Client, history: dict, mode: str = "recent", *,
     candidates, matches, conflicts = [], [], []
     observed: dict[tuple[str, str], dict] = {}
     ordered_urls = gap_urls(history, year) if mode == "gaps" else sorted(urls, reverse=True)
-    for url in ordered_urls[:max_pages]:
+    # Rotate through disjoint slices of the current immutable plan. A failed
+    # first slice must not starve older dates indefinitely.
+    batch_count = max(1, (len(ordered_urls) + max_pages - 1) // max_pages)
+    batch_index = batch % batch_count if mode == "gaps" else 0
+    offset = batch_index * max_pages
+    selected_urls = ordered_urls[offset:offset + max_pages]
+    for url in selected_urls:
         try:
             rows = fetch_article(client, url)
         except (httpx.HTTPError, ValueError) as error:
@@ -257,9 +266,12 @@ def collect(client: httpx.Client, history: dict, mode: str = "recent", *,
     unresolved_community = [r for r in [*history.get("community_builds", []), *history.get("numbered_builds", [])] if (r["platform"], r["version"]) not in known and (r["platform"], r["version"]) not in observed]
     return {"schema_version": 1, "mode": mode, "catalog_version": history["catalog_version"],
             "retrieved_at": datetime.now(timezone.utc).isoformat(), "coverage": "partial",
-            "requested_pages": min(len(urls), max_pages), "page_limit_reached": len(urls) > max_pages,
+            "requested_pages": len(selected_urls), "page_limit_reached": len(urls) > len(selected_urls),
             "year_filter": year, "page_budget": max_pages,
-            "remaining_unrequested_pages": max(0, len(urls) - max_pages),
+            "batch_index": batch_index, "batch_count": batch_count,
+            "next_batch_index": (batch_index + 1) % batch_count,
+            "planned_pages": len(ordered_urls), "requested_urls": selected_urls,
+            "remaining_unrequested_pages": len(ordered_urls) - len(selected_urls),
             "candidates": candidates, "matches": matches, "conflicts": conflicts,
             "unresolved_archive": unresolved, "unresolved_community": unresolved_community, "errors": errors}
 
@@ -269,10 +281,11 @@ def main() -> None:
     parser.add_argument("--mode", choices=["recent", "historical", "sample", "gaps"], default="recent")
     parser.add_argument("--year", type=int)
     parser.add_argument("--max-pages", type=int, default=MAX_PAGES)
+    parser.add_argument("--batch", type=int, default=0)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     with httpx.Client(timeout=12, headers={"User-Agent": "SimsModHealth-PatchHistory/1.0", "Accept": "text/html"}) as client:
-        report = collect(client, load_history(), args.mode, year=args.year, max_pages=args.max_pages)
+        report = collect(client, load_history(), args.mode, year=args.year, max_pages=args.max_pages, batch=args.batch)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({key: len(report[key]) for key in ("candidates", "matches", "conflicts", "unresolved_archive", "errors")}))

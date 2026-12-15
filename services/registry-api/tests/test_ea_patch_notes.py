@@ -145,3 +145,22 @@ def test_gap_plan_only_requests_missing_platforms_and_respects_budget():
     assert report["remaining_unrequested_pages"] == 1
     assert report["candidates"][0]["version"] == "1.1.1.2"
     assert report["year_filter"] == 2021
+
+
+def test_gap_batches_cover_all_dates_before_rotating():
+    history = {"catalog_version": "test", "archive": [], "official_builds": [],
+               "numbered_builds": [{"platform": "windows", "version": f"1.1.1.{day}",
+                                    "released_on": f"2021-01-{day:02d}"} for day in range(1, 6)]}
+    requested = []
+    def handler(request):
+        requested.append(str(request.url))
+        return httpx.Response(404)
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        reports = [collect(client, history, "gaps", max_pages=2, batch=index) for index in range(4)]
+    assert [r["batch_index"] for r in reports] == [0, 1, 2, 0]
+    assert [r["requested_pages"] for r in reports] == [2, 2, 1, 2]
+    assert [r["next_batch_index"] for r in reports] == [1, 2, 0, 1]
+    urls = [url for report in reports[:3] for url in report["requested_urls"]]
+    assert len(set(urls)) == len(urls) == 5
+    assert reports[0]["requested_urls"] == reports[3]["requested_urls"]
+    assert all(r["coverage"] == "partial" and not r["candidates"] for r in reports)
