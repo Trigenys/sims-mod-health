@@ -5,6 +5,7 @@ import { BrandLoader } from "../../components/ui/BrandLoader";
 import { LineIcon } from "../../components/ui/LineIcon";
 import { PaginationBar, type PageSize } from "../../components/ui/PaginationBar";
 import { StatusBadge } from "../../components/ui/StatusBadge";
+import { useToast } from "../../components/ui/Toast";
 import { LibraryStateNotice, type LibraryRegistryState } from "./LibraryStateNotice";
 import {
   libraryGateway,
@@ -62,6 +63,7 @@ export function LibraryPage({
   scanning = false
 }: LibraryPageProps) {
   const { t, tx, locale } = useI18n();
+  const { showToast } = useToast();
   const [snapshot, setSnapshot] = useState<LibrarySnapshot | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
@@ -226,8 +228,10 @@ export function LibraryPage({
     try {
       await navigator.clipboard.writeText(snapshot.modsRoot);
       setCopyState("copied");
+      showToast(t("Path copied"), "healthy");
     } catch {
       setCopyState("failed");
+      showToast(t("Could not copy path"), "danger");
     }
   };
   const patchLabel = snapshot?.gameVersion

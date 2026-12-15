@@ -1128,7 +1128,11 @@ const fr = {
   "Close duplicate details": "Fermer les détails du doublon",
   "Open in Library": "Ouvrir dans la Bibliothèque",
   "Copies found": "Copies trouvées",
-  "SHA-256 fingerprint": "Empreinte SHA-256"
+  "SHA-256 fingerprint": "Empreinte SHA-256",
+  "Open in Explorer": "Ouvrir le dossier",
+  "Opened folder in Explorer": "Dossier ouvert dans l’Explorateur",
+  "Could not open folder in Explorer": "Impossible d’ouvrir le dossier dans l’Explorateur",
+  "File path copied": "Chemin du fichier copié"
 } as const;
 
 export type TranslationKey = keyof typeof fr;

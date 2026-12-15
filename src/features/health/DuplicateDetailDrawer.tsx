@@ -4,6 +4,7 @@ import { Button } from "../../components/ui/Button";
 import { LineIcon } from "../../components/ui/LineIcon";
 import { Panel } from "../../components/ui/Panel";
 import { StatusBadge } from "../../components/ui/StatusBadge";
+import { useToast } from "../../components/ui/Toast";
 import type { LocalLibraryItem, LocalLibrarySnapshot } from "../library/library.gateway";
 import { useI18n } from "../../i18n/i18n";
 
@@ -71,6 +72,7 @@ export function DuplicateDetailDrawer({
   loadLocalSnapshot
 }: DuplicateDetailDrawerProps) {
   const { t } = useI18n();
+  const { showToast } = useToast();
   const closeRef = useRef<HTMLButtonElement>(null);
   const [copies, setCopies] = useState<LocalLibraryItem[] | null>(null);
   const [modsRoot, setModsRoot] = useState<string | null>(null);
@@ -114,9 +116,19 @@ export function DuplicateDetailDrawer({
     try {
       await navigator.clipboard.writeText(fullPath);
       setCopiedPath(relativePath);
+      showToast(t("File path copied"), "healthy");
       window.setTimeout(() => setCopiedPath((current) => (current === relativePath ? null : current)), 2000);
     } catch {
-      /* clipboard may be unavailable */
+      showToast(t("Could not copy path"), "danger");
+    }
+  };
+
+  const revealFile = async (relativePath: string) => {
+    try {
+      await invoke("reveal_mod_file", { relativePath });
+      showToast(t("Opened folder in Explorer"), "healthy");
+    } catch {
+      showToast(t("Could not open folder in Explorer"), "warning");
     }
   };
 
@@ -176,6 +188,15 @@ export function DuplicateDetailDrawer({
                 </span>
                 <span className="smh-file-row__meta">
                   <span>{formatSize(copy.sizeBytes)}</span>
+                  <button
+                    type="button"
+                    className="path-copy"
+                    onClick={() => void revealFile(copy.relativePath)}
+                    aria-label={t("Open in Explorer")}
+                    title={t("Open in Explorer")}
+                  >
+                    <LineIcon name="folder-open" size={15} />
+                  </button>
                   <button
                     type="button"
                     className="path-copy"

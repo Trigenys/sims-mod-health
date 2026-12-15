@@ -29,7 +29,10 @@ mod storage;
 mod ts4script;
 mod work_pool;
 
-use std::{path::PathBuf, sync::Arc};
+use std::{
+    path::{Path, PathBuf},
+    sync::Arc,
+};
 
 use serde::Serialize;
 
@@ -970,6 +973,58 @@ fn analyze_local_conflicts(
         .map_err(|error| error.to_string())
 }
 
+fn resolve_mod_file_path(mods_root: &Path, relative_path: &str) -> Result<PathBuf, String> {
+    let trimmed = relative_path.trim();
+    if trimmed.is_empty() {
+        return Err("invalid_relative_path".into());
+    }
+    let rel = Path::new(trimmed);
+    for component in rel.components() {
+        match component {
+            std::path::Component::Normal(_) => {}
+            _ => return Err("invalid_relative_path".into()),
+        }
+    }
+    let canonical_root =
+        std::fs::canonicalize(mods_root).map_err(|_| "mods_root_unavailable".to_string())?;
+    let canonical_target = std::fs::canonicalize(canonical_root.join(rel))
+        .map_err(|_| "mod_file_not_found".to_string())?;
+    if !canonical_target.starts_with(&canonical_root) {
+        return Err("path_outside_mods".into());
+    }
+    Ok(canonical_target)
+}
+
+#[tauri::command]
+fn reveal_mod_file(state: State<'_, AppState>, relative_path: String) -> Result<(), String> {
+    let connection = storage::open(&state.database_path).map_err(|error| error.to_string())?;
+    let mods_root: String = connection
+        .query_row(
+            "SELECT mods_root FROM installations ORDER BY id DESC LIMIT 1",
+            [],
+            |row| row.get(0),
+        )
+        .map_err(|_| "installation_not_found".to_string())?;
+    let target = resolve_mod_file_path(Path::new(&mods_root), &relative_path)?;
+
+    #[cfg(target_os = "windows")]
+    {
+        let raw = target.to_string_lossy();
+        let clean = raw.strip_prefix(r"\\?\").unwrap_or(&raw);
+        std::process::Command::new("explorer.exe")
+            .arg(format!("/select,{clean}"))
+            .spawn()
+            .map_err(|error| format!("explorer_launch_failed: {error}"))?;
+        Ok(())
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = target;
+        Err("reveal_unsupported_platform".into())
+    }
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -1049,8 +1104,35 @@ pub fn run() {
             change_bulk_preparation,
             get_bulk_preparation_inspection,
             list_exact_duplicates,
-            analyze_local_conflicts
+            analyze_local_conflicts,
+            reveal_mod_file
         ])
         .run(tauri::generate_context!())
         .expect("error while running Tauri application");
+}
+
+#[cfg(test)]
+mod reveal_tests {
+    use super::resolve_mod_file_path;
+
+    #[test]
+    fn resolve_mod_file_rejects_traversal_and_resolves_inside_mods() {
+        let dir = std::env::temp_dir().join(format!(
+            "smh-reveal-test-{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let sub = dir.join("Sub");
+        std::fs::create_dir_all(&sub).unwrap();
+        let file = sub.join("example.package");
+        std::fs::write(&file, b"DBPF").unwrap();
+
+        assert!(resolve_mod_file_path(&dir, "Sub/example.package").is_ok());
+        assert!(resolve_mod_file_path(&dir, "../outside.package").is_err());
+        assert!(resolve_mod_file_path(&dir, "").is_err());
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }
