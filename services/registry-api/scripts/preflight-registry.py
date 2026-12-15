@@ -49,7 +49,9 @@ def check(root, min_memory, min_disk):
     ).strip()
     require(endpoint.startswith("unix://"), "LOCAL_DOCKER_REQUIRED")
     version = run(["docker", "compose", "version", "--short"], root).strip()
-    require(version.lstrip("v").split(".")[0] == "2", "COMPOSE_V2_REQUIRED")
+    # Docker supports both Compose v2 and v5 under the same CLI/spec.
+    major = version.lstrip("v").split(".")[0]
+    require(major in {"2", "5"}, "SUPPORTED_COMPOSE_REQUIRED")
     config = json.loads(run(["docker", "compose", "config", "--format", "json"], root))
     require(config.get("name") == "sims-mod-health-registry", "PROJECT_SCOPE")
     services = config["services"]
@@ -74,7 +76,7 @@ def check(root, min_memory, min_disk):
         raise Blocked("DOCKER_DISK_UNREADABLE") from None
     require(available >= min_memory * 1024**2, "MEMORY_BUDGET")
     require(disk >= min_disk * 1024**2, "DISK_BUDGET")
-    return {"status": "ready_for_initial_local_install", "compose_major": 2,
+    return {"status": "ready_for_initial_local_install", "compose_major": int(major),
             "loopback_only": True, "database_unpublished": True, "port": port,
             "available_memory_mib": available // 1024**2, "docker_free_mib": disk // 1024**2,
             "minimum_memory_mib": min_memory, "minimum_disk_mib": min_disk}

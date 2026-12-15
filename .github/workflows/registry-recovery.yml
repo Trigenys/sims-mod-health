@@ -31,6 +31,7 @@ jobs:
           printf 'REGISTRY_DB_PASSWORD=%s\nREGISTRY_PORT=18080\n' "$REGISTRY_DB_PASSWORD" > .env
           chmod 600 .env
           # Disposable runner budgets; production budgets are operator-owned.
+          docker compose version --short
           python scripts/preflight-registry.py --min-memory-mib 256 --min-disk-mib 512
           chmod 644 .env
           if python scripts/preflight-registry.py --min-memory-mib 256 --min-disk-mib 512; then
