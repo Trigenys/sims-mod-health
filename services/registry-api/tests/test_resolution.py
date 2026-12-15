@@ -154,6 +154,9 @@ def test_exact_fingerprint_is_deterministic_and_selected(
     assert match["score"] == 1.0
     assert match["deterministic"] is True
     assert match["stage"] == "exact_fingerprint"
+    assert match["mod_name"]
+    assert match["creator_name"]
+    assert match["release_version"] is not None
     assert match["evidence"] == [
         {
             "type": "exact_fingerprint",

@@ -64,4 +64,20 @@ assert.ok(
   "PR installer validation must stay release-neutral."
 );
 
+assert.ok(validationWorkflow.includes('$msiVersion = "0.1.$next"'));
+assert.ok(validationWorkflow.includes('$version = "0.1.0-beta.$next"'));
+assert.ok(validationWorkflow.includes('Sims-Mod-Health-v$version-windows-x64.msi'));
+assert.ok(validationWorkflow.includes('-ExpectedMsiVersion'));
+const upgradeScript = await readFile("scripts/release/validate-beta-upgrade.ps1", "utf8");
+assert.ok(!upgradeScript.includes("Invoke-Installer '/x' $old"));
+assert.ok(upgradeScript.includes("BETA6_DIRECT_UPGRADE_OK"));
+assert.ok(upgradeScript.includes("BETA10_DIRECT_UPGRADE_OK"));
+assert.ok(upgradeScript.includes("75444f239e3f0dd95c59ad940d59d18018b11918cf6fa6a826d8070d80ddeafc"));
+assert.ok(validationWorkflow.includes("run-id: 49548163443"));
+assert.ok(validationWorkflow.includes("Sims-Mod-Health-v0.1.0-beta.10-windows-x64.msi"));
+assert.ok(validationWorkflow.includes("$next = 11"));
+assert.ok(validationWorkflow.includes("-PreviousMsi $previous"));
+assert.ok(upgradeScript.includes("UpgradeCode"));
+assert.ok(upgradeScript.includes("PSChildName"));
+
 console.log("Release automation contract is valid.");

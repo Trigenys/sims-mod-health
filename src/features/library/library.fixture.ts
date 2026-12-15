@@ -18,6 +18,34 @@ export type EvidenceItem = {
   source?: string;
 };
 
+export type SourceBindingFile = {
+  installationId: number;
+  fileId: number;
+  relativePath: string;
+  sha256: string;
+  sourceUrl: string | null;
+};
+
+export type LibraryHealth = {
+  release_id: string;
+  mod_id: string;
+  state: string;
+  compatibility_state: string;
+  disputed: boolean;
+  reason: string;
+  update: {
+    available: boolean;
+    target_version: string | null;
+    target_compatibility_state: string | null;
+    target_disputed: boolean;
+    latest_release_id?: string | null;
+    latest_version?: string | null;
+    recommended_release_id?: string | null;
+    recommended_version?: string | null;
+    recommended_action?: string | null;
+  };
+};
+
 export type LibraryItem = {
   id: string;
   canonicalName: string;
@@ -26,6 +54,10 @@ export type LibraryItem = {
   category: string;
   installedVersion: string | null;
   latestVersion: string | null;
+  health?: LibraryHealth | null;
+  recommendedVersion?: string | null;
+  mixedReleases?: boolean;
+  liveInventory?: boolean;
   status: LibraryStatus;
   tone: StatusTone;
   source: LibrarySource;
@@ -37,6 +69,7 @@ export type LibraryItem = {
   whatItDoes: string;
   dependencies: { name: string; state: "Installed" | "Missing" | "Outdated" }[];
   localFiles: string[];
+  sourceBindingFiles?: SourceBindingFile[];
   evidence: EvidenceItem[];
   relatedMods: string[];
   gameVersion?: string | null;

@@ -140,7 +140,7 @@ describe("HealthPage", () => {
   it("combines Game, Pack and Mod findings and filters one update queue", async () => {
     render(<HealthPage gateway={gateway} contentGateway={contentGateway()} />);
 
-    expect(await screen.findByRole("heading", { name: "See what needs your attention." })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Health" })).toBeVisible();
     expect(screen.getByText("The Sims 4")).toBeVisible();
     expect(screen.getByText("EP17")).toBeVisible();
     expect(screen.getByText("A")).toBeVisible();
@@ -158,16 +158,43 @@ describe("HealthPage", () => {
     expect(screen.queryByText("EP17")).not.toBeInTheDocument();
   });
 
-  it("opens pack evidence progressively and keeps provider action contextual", async () => {
+  it("filters and sorts the semantic findings table", async () => {
+    render(<HealthPage gateway={gateway} contentGateway={contentGateway()} />);
+    const table = await screen.findByRole("table", { name: "Health findings" });
+    expect(within(table).getAllByRole("columnheader")).toHaveLength(5);
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search findings" }), { target: { value: "EP17" } });
+    expect(within(table).getByText("EP17")).toBeVisible();
+    expect(within(table).queryByText("A")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search findings" }), { target: { value: "unmatched-xyz" } });
+    expect(screen.getByText("No matching findings")).toBeVisible();
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search findings" }), { target: { value: "" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Sort by" }), { target: { value: "name" } });
+    expect(within(screen.getByRole("table", { name: "Health findings" })).getAllByRole("rowheader")[0]).toHaveTextContent("A");
+  });
+
+  it("keeps Health focused on five action tabs without duplicating Overview", async () => {
+    render(<HealthPage gateway={gateway} contentGateway={contentGateway()} />);
+    await screen.findByRole("table", { name: "Health findings" });
+    expect(screen.queryByRole("button", { name: "Library health" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Everything to review" })).toBeVisible();
+    expect(screen.getByRole("button", { name: /Updates/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: /Conflicts/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Diagnostics" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Recovery" })).toBeVisible();
+  });
+
+  it("opens pack evidence progressively with official catalog metadata and keeps provider action contextual", async () => {
     const content = contentGateway();
     render(<HealthPage gateway={gateway} contentGateway={content} initialTab="updates" />);
 
     const pack = await screen.findByText("EP17");
-    const card = pack.closest("article");
+    const card = pack.closest("tr");
     expect(card).not.toBeNull();
+    expect(within(card as HTMLElement).getByText("Life & Death")).toBeVisible();
     fireEvent.click(within(card as HTMLElement).getByRole("button", { name: "Review details" }));
 
-    const drawer = screen.getByRole("dialog", { name: "EP17" });
+    const drawer = screen.getByRole("dialog", { name: /Life & Death.*EP17/ });
+    expect(within(drawer).getByText("Installed locally")).toBeVisible();
     expect(within(drawer).getByText("Minimum game build")).toBeVisible();
     expect(within(drawer).getByText("1.128.90.1030")).toBeVisible();
 
@@ -189,7 +216,7 @@ describe("HealthPage", () => {
     expect(screen.getByText("Low confidence")).toBeVisible();
 
     const possible = screen.getByText("Possible interaction across 3 files");
-    const card = possible.closest("article");
+    const card = possible.closest("tr");
     expect(card).not.toBeNull();
     fireEvent.click(within(card as HTMLElement).getByRole("button", { name: "Review evidence" }));
 

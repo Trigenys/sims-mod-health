@@ -193,7 +193,9 @@ pub(crate) fn inspect_path(path: &Path) -> Result<ScriptArchiveMetadata, Ts4Scri
     inspect_reader(File::open(path)?)
 }
 
-fn inspect_reader<R: Read + Seek>(mut reader: R) -> Result<ScriptArchiveMetadata, Ts4ScriptError> {
+pub(crate) fn inspect_reader<R: Read + Seek>(
+    mut reader: R,
+) -> Result<ScriptArchiveMetadata, Ts4ScriptError> {
     let declared_entries = preflight_archive(&mut reader)?;
     let mut archive = ZipArchive::new(reader)?;
 

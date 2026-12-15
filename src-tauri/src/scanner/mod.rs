@@ -194,6 +194,7 @@ pub(crate) fn scan_path<F>(
 where
     F: FnMut(&ScanProgress),
 {
+    let _gate = crate::mods_gate::acquire(database_path).map_err(|_| ScanError::AlreadyRunning)?;
     let _running = control.begin()?;
 
     let installation = match game::inspect_manual_path(selected_path) {
@@ -1289,10 +1290,20 @@ mod tests {
     #[test]
     #[ignore = "large-library benchmark; run in dedicated scanner benchmark workflow"]
     fn benchmark_5000_file_full_and_incremental_scan() {
+        benchmark_library_scan(5_000);
+    }
+
+    #[test]
+    #[ignore = "large-library benchmark; run in dedicated scanner benchmark workflow"]
+    fn benchmark_10000_file_full_and_incremental_scan() {
+        benchmark_library_scan(10_000);
+    }
+
+    fn benchmark_library_scan(count: usize) {
         let (_temp, sims_root, database_path) = fixture();
         let mods_root = sims_root.join("Mods");
 
-        for index in 0..5_000 {
+        for index in 0..count {
             let relative = format!("Creator{:02}/item-{index:05}.package", index % 25);
             write_mod(&mods_root, &relative, format!("fixture-{index}").as_bytes());
         }
@@ -1316,7 +1327,7 @@ mod tests {
         let incremental_elapsed = incremental_started.elapsed();
 
         eprintln!(
-            "SCANNER_BENCHMARK files=5000 full_ms={} incremental_ms={} full_hashed={} incremental_hashed={} incremental_skipped={}",
+            "SCANNER_BENCHMARK files={count} full_ms={} incremental_ms={} full_hashed={} incremental_hashed={} incremental_skipped={}",
             full_elapsed.as_millis(),
             incremental_elapsed.as_millis(),
             full.files_hashed,
@@ -1324,8 +1335,8 @@ mod tests {
             incremental.files_skipped
         );
 
-        assert_eq!(full.files_hashed, 5_000);
+        assert_eq!(full.files_hashed as usize, count);
         assert_eq!(incremental.files_hashed, 0);
-        assert_eq!(incremental.files_skipped, 5_000);
+        assert_eq!(incremental.files_skipped as usize, count);
     }
 }

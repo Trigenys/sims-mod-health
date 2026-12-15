@@ -16,14 +16,13 @@ use serde::{Deserialize, Serialize};
 use crate::{
     fingerprint,
     registry::{
-        ArtifactResolution, RegistryArtifactProbe, RegistryClient, RegistryFingerprintProbe,
-        RelationshipResponse,
+        configured_registry_url, ArtifactResolution, RegistryArtifactProbe, RegistryClient,
+        RegistryFingerprintProbe, RelationshipResponse,
     },
     storage::{self, StorageError},
 };
 
 const MAX_DOWNLOAD_BYTES: u64 = 256 * 1024 * 1024;
-const DEFAULT_REGISTRY_URL: &str = "http://127.0.0.1:8000";
 
 pub(crate) const BULK_UPDATE_ENABLED: bool = false;
 
@@ -214,6 +213,7 @@ pub(crate) async fn apply_update(
     app_data_dir: &Path,
     request: ApplyUpdateRequest,
 ) -> Result<UpdateTransactionView, MutationError> {
+    let _gate = crate::mods_gate::acquire(database_path).map_err(MutationError::InvalidTarget)?;
     let prepared = prepare_transaction(database_path, app_data_dir, &request)?;
 
     if let Err(error) = download_and_stage(database_path, &prepared, &request).await {
@@ -247,6 +247,7 @@ pub(crate) fn rollback_update(
     app_data_dir: &Path,
     transaction_id: i64,
 ) -> Result<UpdateTransactionView, MutationError> {
+    let _gate = crate::mods_gate::acquire(database_path).map_err(MutationError::InvalidTarget)?;
     let stored = load_stored_transaction(database_path, transaction_id)?;
     let restore_root = app_data_dir.join("restore-points");
     ensure_existing_directory_within(&restore_root, &stored.backup_root)?;
@@ -667,43 +668,8 @@ async fn download_and_stage(
         None,
     )?;
 
-    let source_url = validate_source_url(&request.source_kind, &request.source_url)?;
-    let source_kind = request.source_kind.clone();
-    let client = Client::builder()
-        .timeout(std::time::Duration::from_secs(60))
-        .redirect(Policy::custom(move |attempt| {
-            if source_url_allowed(&source_kind, attempt.url()) {
-                attempt.follow()
-            } else {
-                attempt.error("redirect target is not allowlisted for this source adapter")
-            }
-        }))
-        .build()?;
-
-    let mut response = client.get(source_url).send().await?.error_for_status()?;
-    if response
-        .content_length()
-        .map(|size| size > MAX_DOWNLOAD_BYTES)
-        .unwrap_or(false)
-    {
-        return Err(MutationError::DownloadTooLarge);
-    }
-
     let download_path = prepared.staging_root.join("replacement.download");
-    let mut file = File::create(&download_path)?;
-    let mut written = 0_u64;
-
-    while let Some(chunk) = response.chunk().await? {
-        written = written.saturating_add(chunk.len() as u64);
-        if written > MAX_DOWNLOAD_BYTES {
-            drop(file);
-            let _ = fs::remove_file(&download_path);
-            return Err(MutationError::DownloadTooLarge);
-        }
-        file.write_all(&chunk)?;
-    }
-    file.flush()?;
-    drop(file);
+    download_to_file(&request.source_kind, &request.source_url, &download_path).await?;
 
     let observed_sha256 = hash_file(&download_path)?;
     if let Some(expected) = prepared.expected_sha256.as_ref() {
@@ -746,6 +712,55 @@ async fn download_and_stage(
         &detail,
         None,
     )?;
+
+    Ok(())
+}
+
+// Shared by the legacy single-file transaction and the new inbox.
+// Only the caller's private staging path is written.
+pub(crate) async fn download_to_file(
+    source_kind: &str,
+    source_url: &str,
+    download_path: &Path,
+) -> Result<(), MutationError> {
+    let source_url = validate_source_url(source_kind, source_url)?;
+    let source_kind = source_kind.to_owned();
+    let client = Client::builder()
+        .connect_timeout(std::time::Duration::from_secs(15))
+        .timeout(std::time::Duration::from_secs(600))
+        .redirect(Policy::custom(move |attempt| {
+            if attempt.previous().len() < 5 && source_url_allowed(&source_kind, attempt.url()) {
+                attempt.follow()
+            } else {
+                attempt.error("redirect target is not allowlisted for this source adapter")
+            }
+        }))
+        .build()?;
+
+    let mut response = client.get(source_url).send().await?.error_for_status()?;
+    if response
+        .content_length()
+        .map(|size| size > MAX_DOWNLOAD_BYTES)
+        .unwrap_or(false)
+    {
+        return Err(MutationError::DownloadTooLarge);
+    }
+
+    let mut file = File::create(download_path)?;
+    let mut written = 0_u64;
+
+    while let Some(chunk) = response.chunk().await? {
+        written = written.saturating_add(chunk.len() as u64);
+        if written > MAX_DOWNLOAD_BYTES {
+            drop(file);
+            let _ = fs::remove_file(download_path);
+            return Err(MutationError::DownloadTooLarge);
+        }
+        file.write_all(&chunk)?;
+    }
+    file.flush()?;
+    file.sync_all()?;
+    drop(file);
 
     Ok(())
 }
@@ -1305,29 +1320,6 @@ fn operation_key() -> String {
         .unwrap_or_default()
         .as_nanos();
     format!("{}-{nanos}", process::id())
-}
-
-fn configured_registry_url(connection: &Connection) -> String {
-    if let Ok(value) = std::env::var("SIMS_MOD_HEALTH_REGISTRY_URL") {
-        if !value.trim().is_empty() {
-            return value;
-        }
-    }
-
-    let preference = connection
-        .query_row(
-            "SELECT value_json FROM preferences WHERE key = 'registry.base_url'",
-            [],
-            |row| row.get::<_, String>(0),
-        )
-        .optional()
-        .ok()
-        .flatten();
-
-    preference
-        .and_then(|value| serde_json::from_str::<String>(&value).ok())
-        .filter(|value| !value.trim().is_empty())
-        .unwrap_or_else(|| DEFAULT_REGISTRY_URL.to_string())
 }
 
 fn observed_sha(

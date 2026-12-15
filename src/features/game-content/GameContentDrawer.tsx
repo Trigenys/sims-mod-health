@@ -1,6 +1,14 @@
 import { useEffect, useRef } from "react";
 import { Button } from "../../components/ui/Button";
+import { LineIcon } from "../../components/ui/LineIcon";
 import { StatusBadge } from "../../components/ui/StatusBadge";
+import {
+  formatPackDisplayName,
+  formatPackSummary,
+  inferPackCategoryFromCode,
+  lookupSims4Pack,
+  packCategoryLabelKey
+} from "../../data/sims4-packs.catalog";
 import {
   formatProvider,
   gameContentBadge,
@@ -37,12 +45,22 @@ export function GameContentDrawer({
   onUpdate: () => void;
   onVerify: () => void;
 }) {
-  const { t, tx } = useI18n();
+  const { t, tx, locale } = useI18n();
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     closeRef.current?.focus();
   }, [finding.targetId]);
+
+  const isPack = finding.kind === "pack";
+  const packMeta = isPack ? lookupSims4Pack(finding.targetId) : null;
+  const packCategory = isPack
+    ? packMeta?.category ?? inferPackCategoryFromCode(finding.targetId)
+    : null;
+  const displayName = isPack
+    ? formatPackDisplayName(finding.targetId, locale)
+    : "The Sims 4";
+  const packSummary = isPack ? formatPackSummary(finding.targetId, locale) : null;
 
   const updateEligible = isUpdateGameContent(finding);
   const sessionWaiting =
@@ -58,10 +76,11 @@ export function GameContentDrawer({
       <div className="game-content-drawer__header">
         <div>
           <span className="section-kicker">
-            {finding.kind === "game" ? t("GAME STATUS") : t("PACK STATUS")}
+            {isPack ? t(packCategoryLabelKey(packCategory)) : t("GAME STATUS")}
           </span>
           <h2 id="game-content-detail-title">
-            {finding.kind === "game" ? "The Sims 4" : finding.targetId}
+            {displayName}
+            {isPack && packMeta && <span className="smh-pack-code">{finding.targetId}</span>}
           </h2>
         </div>
         <button
@@ -71,7 +90,7 @@ export function GameContentDrawer({
           aria-label={t("Close game content details")}
           onClick={onClose}
         >
-          ×
+          <LineIcon name="x" />
         </button>
       </div>
 
@@ -81,7 +100,36 @@ export function GameContentDrawer({
 
       <p className="game-content-drawer__reason">{localizedGameContentReason(finding, t)}</p>
 
+      {isPack && packSummary && (
+        <section className="game-content-evidence" aria-label={t("Catalog info")}>
+          <span className="section-kicker">
+            {t("Catalog info")}
+            {packMeta ? " · " + t("Released {{year}}", { year: packMeta.releaseYear }) : ""}
+          </span>
+          <p>{packSummary}</p>
+          <small>
+            {t("Catalog metadata is descriptive only and does not prove integrity or patch compatibility.")}
+          </small>
+        </section>
+      )}
+
       <dl className="game-content-drawer__facts">
+        {isPack && (
+          <>
+            <div>
+              <dt>{t("Local presence")}</dt>
+              <dd>{t("Installed locally")}</dd>
+            </div>
+            <div>
+              <dt>{t("Integrity")}</dt>
+              <dd>
+                {finding.state === "local_integrity_uncertain"
+                  ? t("Needs check")
+                  : t("Verified")}
+              </dd>
+            </div>
+          </>
+        )}
         <div>
           <dt>{t("Installed build")}</dt>
           <dd>{finding.currentVersion ?? t("Unknown")}</dd>
@@ -92,7 +140,15 @@ export function GameContentDrawer({
         </div>
         <div>
           <dt>{t("Check status")}</dt>
-          <dd>{finding.disputed ? t("Sources disagree") : finding.manifestStale ? t("Info may be outdated") : t("Current")}</dd>
+          <dd>
+            {finding.disputed
+              ? t("Sources disagree")
+              : finding.manifestStale
+                ? t("Info may be outdated")
+                : finding.state === "unknown"
+                  ? t("Not verified online")
+                  : t("Current")}
+          </dd>
         </div>
       </dl>
 
@@ -116,7 +172,11 @@ export function GameContentDrawer({
         <section className="game-content-provider-action">
           <span className="section-kicker">{t("UPDATE WITH")}</span>
           <strong>{formatProvider(capability?.provider ?? "unknown")}</strong>
-          <p>{capability ? providerCapabilityDetail(capability.provider, capability.supported, t) : t("Checking which app should handle the update…")}</p>
+          <p>
+            {capability
+              ? providerCapabilityDetail(capability.provider, capability.supported, t)
+              : t("Checking which app should handle the update…")}
+          </p>
 
           {sessionWaiting ? (
             <Button onClick={onVerify} disabled={busy}>
@@ -127,7 +187,11 @@ export function GameContentDrawer({
               onClick={onUpdate}
               disabled={busy || capability === null || !capability.supported}
             >
-              {busy ? t("Opening…") : capability ? providerActionLabel(capability.provider, t) : t("Find update app")}
+              {busy
+                ? t("Opening…")
+                : capability
+                  ? providerActionLabel(capability.provider, t)
+                  : t("Find update app")}
             </Button>
           )}
 

@@ -16,7 +16,8 @@ export type SetupGateway = {
 };
 
 function isVisualHarness() {
-  return new URLSearchParams(window.location.search).get("visual") === "setup";
+  const visual = new URLSearchParams(window.location.search).get("visual");
+  return visual === "setup" || visual === "onboarding";
 }
 
 const visualUser: UserInstallationCandidate = {
@@ -63,7 +64,7 @@ async function pickDirectory(title: string) {
 }
 
 async function inspectUserPath(path: string): Promise<UserInstallationCandidate> {
-  const result = await invoke<ManualUserInspection>("inspect_sims_installation", { path });
+  const result = await invoke<ManualUserInspection>("select_sims_installation", { path });
   if (result.status === "unavailable") {
     throw new Error(result.reason);
   }

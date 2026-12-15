@@ -45,3 +45,20 @@ jobs:
       - name: Run registry tests
         working-directory: services/registry-api
         run: pytest -q
+  deployment-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build registry, migrate and verify private HTTP readiness
+        working-directory: services/registry-api
+        shell: bash
+        run: |
+          set -euo pipefail
+          export REGISTRY_DB_PASSWORD="$(openssl rand -hex 32)"
+          export REGISTRY_PORT=18080
+          trap 'docker compose down -v --remove-orphans' EXIT
+          docker compose config --quiet
+          docker compose up -d --build --wait --wait-timeout 180
+          curl --fail --silent --show-error http://127.0.0.1:18080/ready
+          curl --fail --silent --show-error http://127.0.0.1:18080/catalog/status | python -c 'import json,sys; d=json.load(sys.stdin); assert d["status"]=="incomplete" and d["counts"]["mods"]==0 and d["coverage"]=="unknown"'
+          docker compose run --rm sync python -m app.sync_catalog --help

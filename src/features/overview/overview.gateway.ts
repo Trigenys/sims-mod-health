@@ -15,7 +15,7 @@ export type OverviewGateway = {
 
 function isVisualHarness() {
   const visual = new URLSearchParams(window.location.search).get("visual");
-  return visual?.startsWith("overview") === true || visual?.startsWith("health") === true;
+  return visual === "onboarding" || visual?.startsWith("overview") === true || visual?.startsWith("health") === true;
 }
 
 function browserEmptySnapshot(): OverviewSnapshot {
@@ -71,7 +71,7 @@ export const overviewGateway: OverviewGateway = {
   async load() {
     if (isVisualHarness()) {
       const visual = new URLSearchParams(window.location.search).get("visual");
-      return visual === "overview-partial"
+      return (visual === "overview-partial" || visual === "onboarding")
         ? overviewPartialVisualFixture
         : overviewVisualFixture;
     }

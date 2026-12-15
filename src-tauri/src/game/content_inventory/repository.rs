@@ -155,14 +155,15 @@ mod tests {
 pub(crate) fn latest_game_content_version(
     connection: &Connection,
 ) -> rusqlite::Result<Option<String>> {
+    let selected = crate::setup_state::selected_program_root(connection)?;
     connection
         .query_row(
             "SELECT game_version
              FROM game_content_installations
-             WHERE game_version IS NOT NULL
-             ORDER BY last_seen_at DESC, id DESC
+             WHERE game_version IS NOT NULL AND (?1 IS NULL OR install_root = ?1)
+             ORDER BY (provider_evidence = 'manual') DESC, last_seen_at DESC, id DESC
              LIMIT 1",
-            [],
+            [selected],
             |row| row.get::<_, String>(0),
         )
         .optional()

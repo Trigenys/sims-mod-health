@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   scanner:
-    name: 5k-file scanner
+    name: 5k and 10k-file scanner
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -28,6 +28,12 @@ jobs:
           cargo test
           --manifest-path src-tauri/Cargo.toml
           scanner::tests::benchmark_5000_file_full_and_incremental_scan
+          -- --ignored --nocapture
+      - name: Run 10k-file scanner benchmark
+        run: >
+          cargo test
+          --manifest-path src-tauri/Cargo.toml
+          scanner::tests::benchmark_10000_file_full_and_incremental_scan
           -- --ignored --nocapture
 
   duplicates:

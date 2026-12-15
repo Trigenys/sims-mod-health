@@ -27,7 +27,7 @@ export type GameContentGateway = {
 
 function isVisualHarness() {
   const visual = new URLSearchParams(window.location.search).get("visual");
-  return visual?.startsWith("health") === true || visual?.startsWith("overview") === true;
+  return visual === "onboarding" || visual?.startsWith("health") === true || visual?.startsWith("overview") === true;
 }
 
 function browserHealthFallback(): GameContentHealthSnapshot {
@@ -46,7 +46,7 @@ export const gameContentGateway: GameContentGateway = {
   async loadHealth() {
     if (isVisualHarness()) {
       const visual = new URLSearchParams(window.location.search).get("visual");
-      return visual === "overview-partial"
+      return (visual === "overview-partial" || visual === "onboarding")
         ? gameContentPartialVisualHealth
         : gameContentVisualHealth;
     }

@@ -1,5 +1,9 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import { Topbar } from "../../components/layout/Topbar";
+import { BrandLoader } from "../../components/ui/BrandLoader";
+import { LineIcon } from "../../components/ui/LineIcon";
+import { PaginationBar, type PageSize } from "../../components/ui/PaginationBar";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { LibraryStateNotice, type LibraryRegistryState } from "./LibraryStateNotice";
 import {
@@ -9,34 +13,27 @@ import {
 } from "./library.gateway";
 import type {
   IdentificationConfidence,
-  LibraryItem
+  LibraryItem,
+  LibraryStatus
 } from "./library.fixture";
+import {
+  initialLibraryFilters,
+  initialLibraryViewState,
+  type LibraryFilters,
+  type LibrarySortKey,
+  type LibraryViewState
+} from "./libraryViewState";
 import { useI18n } from "../../i18n/i18n";
 
 type LibraryPageProps = {
   onOpenItem: (item: LibraryItem) => void;
   registryState?: LibraryRegistryState;
   gateway?: LibraryGateway;
-};
-
-type Filters = {
-  status: string;
-  category: string;
-  creator: string;
-  source: string;
-  kind: string;
-  identification: string;
-  enabled: string;
-};
-
-const initialFilters: Filters = {
-  status: "All",
-  category: "All",
-  creator: "All",
-  source: "All",
-  kind: "All",
-  identification: "All",
-  enabled: "All"
+  viewState?: LibraryViewState;
+  onViewStateChange?: (next: LibraryViewState) => void;
+  onGlobalSearch?: (query: string) => void;
+  onScan?: () => void | Promise<void>;
+  scanning?: boolean;
 };
 
 const confidenceLabel: Record<IdentificationConfidence, string> = {
@@ -46,16 +43,42 @@ const confidenceLabel: Record<IdentificationConfidence, string> = {
   unresolved: "Not identified yet"
 };
 
+const statusRank: Record<LibraryStatus, number> = {
+  Broken: 0,
+  "Potential conflict": 1,
+  "Update available": 2,
+  Unknown: 3,
+  Compatible: 4
+};
+
 export function LibraryPage({
   onOpenItem,
   registryState = "ready",
-  gateway = libraryGateway
+  gateway = libraryGateway,
+  viewState,
+  onViewStateChange,
+  onGlobalSearch,
+  onScan,
+  scanning = false
 }: LibraryPageProps) {
-  const { t, tx } = useI18n();
+  const { t, tx, locale } = useI18n();
   const [snapshot, setSnapshot] = useState<LibrarySnapshot | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
-  const [filters, setFilters] = useState<Filters>(initialFilters);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const [localViewState, setLocalViewState] = useState<LibraryViewState>(
+    viewState ?? initialLibraryViewState
+  );
+  const virtualParentRef = useRef<HTMLDivElement | null>(null);
+
+  const state = viewState ?? localViewState;
+  const setState = (updater: (current: LibraryViewState) => LibraryViewState) => {
+    const next = updater(state);
+    if (onViewStateChange) {
+      onViewStateChange(next);
+    } else {
+      setLocalViewState(next);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -86,6 +109,13 @@ export function LibraryPage({
     };
   }, [gateway]);
 
+  // Restore window scroll position when returning from Mod Detail
+  useEffect(() => {
+    if (snapshot && state.scrollY > 0) {
+      window.scrollTo(0, state.scrollY);
+    }
+  }, [snapshot]);
+
   const items = snapshot?.items ?? [];
 
   const facets = useMemo(
@@ -99,9 +129,10 @@ export function LibraryPage({
   );
 
   const visibleItems = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase();
+    const needle = state.query.trim().toLocaleLowerCase();
+    const { filters, sort } = state;
 
-    return items.filter((item) => {
+    const filtered = items.filter((item) => {
       const searchable = [
         item.canonicalName,
         item.creator,
@@ -122,17 +153,83 @@ export function LibraryPage({
       if (filters.enabled === "Disabled" && item.enabled) return false;
       return true;
     });
-  }, [filters, items, query]);
 
-  const updateFilter = (key: keyof Filters, value: string) => {
-    setFilters((currentFilters) => ({ ...currentFilters, [key]: value }));
+    const sorted = [...filtered];
+    sorted.sort((left, right) => {
+      if (sort === "name_desc") {
+        return right.canonicalName.localeCompare(left.canonicalName, locale);
+      }
+      if (sort === "status_priority") {
+        return (
+          statusRank[left.status] - statusRank[right.status] ||
+          left.canonicalName.localeCompare(right.canonicalName, locale)
+        );
+      }
+      if (sort === "creator_asc") {
+        return (
+          left.creator.localeCompare(right.creator, locale) ||
+          left.canonicalName.localeCompare(right.canonicalName, locale)
+        );
+      }
+      if (sort === "kind_script_first") {
+        const leftScore = left.kind === "Script mod" ? 0 : 1;
+        const rightScore = right.kind === "Script mod" ? 0 : 1;
+        return leftScore - rightScore || left.canonicalName.localeCompare(right.canonicalName, locale);
+      }
+      return left.canonicalName.localeCompare(right.canonicalName, locale);
+    });
+
+    return sorted;
+  }, [items, state.filters, state.query, state.sort, locale]);
+
+  const totalPages = Math.max(1, Math.ceil(visibleItems.length / state.pageSize));
+  const safePage = Math.min(Math.max(1, state.page), totalPages);
+  const pagedItems = useMemo(() => {
+    if (state.virtualized) return visibleItems;
+    const start = (safePage - 1) * state.pageSize;
+    return visibleItems.slice(start, start + state.pageSize);
+  }, [visibleItems, safePage, state.pageSize, state.virtualized]);
+
+  const rowVirtualizer = useVirtualizer({
+    count: state.virtualized ? visibleItems.length : 0,
+    getScrollElement: () => virtualParentRef.current,
+    estimateSize: () => 64,
+    overscan: 10
+  });
+
+  const updateFilter = (key: keyof LibraryFilters, value: string) => {
+    setState((current) => ({
+      ...current,
+      page: 1,
+      filters: { ...current.filters, [key]: value }
+    }));
   };
 
   const resetFilters = () => {
-    setQuery("");
-    setFilters(initialFilters);
+    setState((current) => ({
+      ...current,
+      query: "",
+      page: 1,
+      filters: initialLibraryFilters
+    }));
   };
 
+  const handleOpenItem = (item: LibraryItem) => {
+    setState((current) => ({ ...current, scrollY: window.scrollY }));
+    onOpenItem(item);
+  };
+
+  const activeFilters = Object.values(state.filters).filter((value) => value !== "All").length;
+  const formattedCount = visibleItems.length.toLocaleString(locale === "fr" ? "fr-FR" : "en-US");
+  const copyPath = async () => {
+    if (!snapshot?.modsRoot) return;
+    try {
+      await navigator.clipboard.writeText(snapshot.modsRoot);
+      setCopyState("copied");
+    } catch {
+      setCopyState("failed");
+    }
+  };
   const patchLabel = snapshot?.gameVersion
     ? t("Patch {{version}}", { version: snapshot.gameVersion })
     : t("Game version not detected yet");
@@ -143,28 +240,62 @@ export function LibraryPage({
         gameVersion={patchLabel}
         platform="Windows"
         indexedCount={snapshot?.indexedCount ?? 0}
+        searchValue={state.query}
+        onSearchSubmit={(nextQuery) => {
+          setState((current) => ({ ...current, query: nextQuery, page: 1 }));
+          onGlobalSearch?.(nextQuery);
+        }}
+        onScan={onScan}
+        scanning={scanning}
+        scanDisabled={!snapshot?.hasInstallation}
       />
 
       <section className="library-heading" aria-labelledby="library-title">
         <div>
-          <p className="eyebrow">{t("LOCAL INVENTORY")}</p>
-          <h1 id="library-title">{t("Library")}</h1>
-          <p className="lede">
-            {t("These are the files found in your Mods folder. If we cannot identify a mod yet, we say so instead of guessing.")}
+          <p className="eyebrow">
+            <LineIcon name="folder" />
+            {t("LOCAL INVENTORY")}
           </p>
+          <h1 id="library-title">{t("Library")}</h1>
           {snapshot?.modsRoot && (
-            <p className="detail-muted">
-              <code>{snapshot.modsRoot}</code>
-            </p>
+            <div className="library-path">
+              <LineIcon name="folder" />
+              <code title={snapshot.modsRoot}>{snapshot.modsRoot}</code>
+              <button
+                type="button"
+                className="path-copy"
+                onClick={() => void copyPath()}
+                aria-label={t("Copy Mods path")}
+                title={t("Copy Mods path")}
+              >
+                <LineIcon name={copyState === "copied" ? "check" : "copy"} />
+              </button>
+              <span className="sr-only" role="status">
+                {copyState === "copied"
+                  ? t("Path copied")
+                  : copyState === "failed"
+                    ? t("Could not copy path")
+                    : ""}
+              </span>
+            </div>
+          )}
+          {copyState === "failed" && (
+            <small className="path-copy-error">{t("Could not copy path")}</small>
           )}
         </div>
-        <div className="library-summary" aria-label={t("{{count}} visible items", { count: visibleItems.length })}>
-          <strong>{visibleItems.length}</strong>
-          <span>{t("visible items")}</span>
+        <div
+          className="library-summary"
+          aria-label={t("{{count}} visible items", { count: visibleItems.length })}
+        >
+          <LineIcon name="layers" className="library-summary-icon line-icon" />
+          <div>
+            <strong>{formattedCount}</strong>
+            <span>{t("visible items")}</span>
+          </div>
         </div>
       </section>
 
-      <LibraryStateNotice state={registryState} />
+      <LibraryStateNotice state={snapshot?.registryState ?? registryState} />
 
       {loadError && (
         <section className="library-empty" role="alert">
@@ -175,14 +306,16 @@ export function LibraryPage({
       )}
 
       {!snapshot ? (
-        <section className="library-empty" role="status">
-          <div className="library-empty__icon" aria-hidden="true">…</div>
-          <h2>{t("Loading local inventory")}</h2>
-          <p>{t("Reading the latest scan from local storage.")}</p>
-        </section>
+        <BrandLoader
+          compact
+          label={t("Loading local inventory")}
+          detail={t("Reading the latest scan from local storage.")}
+        />
       ) : !snapshot.hasInstallation ? (
         <section className="library-empty">
-          <div className="library-empty__icon" aria-hidden="true">⌂</div>
+          <div className="library-empty__icon" aria-hidden="true">
+            <LineIcon name="folder" />
+          </div>
           <h2>{t("No Mods folder scanned yet")}</h2>
           <p>
             {t("Go to Overview, choose your real Sims 4 Mods folder, and run the first scan. This page will not invent sample mods.")}
@@ -199,115 +332,259 @@ export function LibraryPage({
       ) : (
         <>
           <section className="library-toolbar" aria-label={t("Library search and filters")}>
-            <label className="library-search">
-              <span aria-hidden="true">⌕</span>
-              <span className="sr-only">{t("Search local filename")}</span>
-              <input
-                aria-label={t("Search local filename")}
-                placeholder={t("Search filename or folder…")}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-              />
-            </label>
+            <div className="library-search-row">
+              <label className="library-search">
+                <LineIcon name="search" />
+                <span className="sr-only">{t("Search local filename")}</span>
+                <input
+                  type="search"
+                  aria-label={t("Search local filename")}
+                  placeholder={t("Search filename or folder…")}
+                  value={state.query}
+                  onChange={(event) =>
+                    setState((current) => ({ ...current, query: event.target.value, page: 1 }))
+                  }
+                />
+              </label>
+
+              <label className="library-sort">
+                <LineIcon name="arrow-up-down" />
+                <span>{t("Sort by")}</span>
+                <select
+                  aria-label={t("Sort library")}
+                  value={state.sort}
+                  onChange={(event) =>
+                    setState((current) => ({
+                      ...current,
+                      sort: event.target.value as LibrarySortKey,
+                      page: 1
+                    }))
+                  }
+                >
+                  <option value="name_asc">{t("Name (A–Z)")}</option>
+                  <option value="name_desc">{t("Name (Z–A)")}</option>
+                  <option value="status_priority">{t("Status priority")}</option>
+                  <option value="creator_asc">{t("Creator (A–Z)")}</option>
+                  <option value="kind_script_first">{t("Type (Script first)")}</option>
+                </select>
+              </label>
+            </div>
 
             <div className="filter-strip">
-              <Filter label={t("Status")} value={filters.status} onChange={(value) => updateFilter("status", value)}>
-                {facets.statuses.map((value) => <option key={value} value={value}>{tx(value)}</option>)}
+              <Filter
+                label={t("Status")}
+                value={state.filters.status}
+                onChange={(value) => updateFilter("status", value)}
+              >
+                {facets.statuses.map((value) => (
+                  <option key={value} value={value}>
+                    {tx(value)}
+                  </option>
+                ))}
               </Filter>
-              <Filter label={t("Category")} value={filters.category} onChange={(value) => updateFilter("category", value)}>
-                {facets.categories.map((value) => <option key={value} value={value}>{tx(value)}</option>)}
+              <Filter
+                label={t("Category")}
+                value={state.filters.category}
+                onChange={(value) => updateFilter("category", value)}
+              >
+                {facets.categories.map((value) => (
+                  <option key={value} value={value}>
+                    {tx(value)}
+                  </option>
+                ))}
               </Filter>
-              <Filter label={t("Creator")} value={filters.creator} onChange={(value) => updateFilter("creator", value)}>
-                {facets.creators.map((value) => <option key={value} value={value}>{value}</option>)}
+              <Filter
+                label={t("Creator")}
+                value={state.filters.creator}
+                onChange={(value) => updateFilter("creator", value)}
+              >
+                {facets.creators.map((value) => (
+                  <option key={value} value={value}>
+                    {value}
+                  </option>
+                ))}
               </Filter>
-              <Filter label={t("Source")} value={filters.source} onChange={(value) => updateFilter("source", value)}>
-                {facets.sources.map((value) => <option key={value} value={value}>{tx(value)}</option>)}
+              <Filter
+                label={t("Source")}
+                value={state.filters.source}
+                onChange={(value) => updateFilter("source", value)}
+              >
+                {facets.sources.map((value) => (
+                  <option key={value} value={value}>
+                    {tx(value)}
+                  </option>
+                ))}
               </Filter>
-              <Filter label={t("Type")} value={filters.kind} onChange={(value) => updateFilter("kind", value)}>
+              <Filter
+                label={t("Type")}
+                value={state.filters.kind}
+                onChange={(value) => updateFilter("kind", value)}
+              >
                 <option value="Script mod">{t("Script mod")}</option>
                 <option value="Package only">{t("Package only")}</option>
               </Filter>
               <Filter
                 label={t("Identification")}
-                value={filters.identification}
+                value={state.filters.identification}
                 onChange={(value) => updateFilter("identification", value)}
               >
                 <option value="Identified">{t("Identified")}</option>
                 <option value="Unknown">{t("Unknown")}</option>
               </Filter>
-              <Filter label={t("State")} value={filters.enabled} onChange={(value) => updateFilter("enabled", value)}>
+              <Filter
+                label={t("State")}
+                value={state.filters.enabled}
+                onChange={(value) => updateFilter("enabled", value)}
+              >
                 <option value="Enabled">{t("Enabled")}</option>
                 <option value="Disabled">{t("Disabled")}</option>
               </Filter>
             </div>
+
+            {(activeFilters > 0 || state.query.trim()) && visibleItems.length > 0 && (
+              <div className="library-filter-actions">
+                <button type="button" className="button button--text" onClick={resetFilters}>
+                  {t("Clear filters")}
+                </button>
+              </div>
+            )}
           </section>
 
           {visibleItems.length === 0 ? (
             <section className="library-empty" aria-live="polite">
-              <div className="library-empty__icon" aria-hidden="true">⌕</div>
+              <div className="library-empty__icon" aria-hidden="true">
+                <LineIcon name="search" />
+              </div>
               <h2>{t("No matching items")}</h2>
-              <p>
-                {t("Try a filename or folder name, or clear the active filters.")}
-              </p>
-              <button className="button button--secondary" onClick={resetFilters}>
+              <p>{t("Try a filename or folder name, or clear the active filters.")}</p>
+              <button type="button" className="button button--secondary" onClick={resetFilters}>
                 {t("Clear filters")}
               </button>
             </section>
           ) : (
-            <section className="library-table" aria-label={t("Installed library")}>
-              <div className="library-table__header" aria-hidden="true">
-                <span>{t("Mod / CC")}</span>
-                <span>{t("Installed")}</span>
-                <span>{t("Status")}</span>
-                <span>{t("Source")}</span>
-                <span>{t("Identity")}</span>
-                <span />
-              </div>
+            <>
+              <section className="library-table" aria-label={t("Installed library")}>
+                <div className="library-table__header" aria-hidden="true">
+                  <span>{t("Mod / CC")}</span>
+                  <span>{t("Installed")}</span>
+                  <span>{t("Status")}</span>
+                  <span>{t("Source")}</span>
+                  <span>{t("Identity")}</span>
+                  <span />
+                </div>
 
-              <div className="library-table__body">
-                {visibleItems.map((item) => (
-                  <button
-                    className="library-row"
-                    key={item.id}
-                    onClick={() => onOpenItem(item)}
-                    aria-label={t("Open {{name}}", { name: item.canonicalName })}
-                  >
-                    <span className="library-row__identity">
-                      <span className="library-avatar" aria-hidden="true">
-                        {item.canonicalName.slice(0, 2).toUpperCase()}
-                      </span>
-                      <span>
-                        <strong>{item.canonicalName}</strong>
-                        <small>
-                          {tx(item.creator)} · {tx(item.category)}
-                          {!item.enabled && " · " + t("Disabled")}
-                        </small>
-                        {!item.identified && (
-                          <em>{t("Local file")} · {item.filenameAliases[0]}</em>
-                        )}
-                      </span>
-                    </span>
-                    <span className="library-version">{item.installedVersion ?? "—"}</span>
-                    <span><StatusBadge tone={item.tone}>{tx(item.status)}</StatusBadge></span>
-                    <span className="library-source">{tx(item.source)}</span>
-                    <span>
-                      {item.confidence === "exact" ? (
-                        <span className="identity-exact">{t("Exact")}</span>
-                      ) : (
-                        <span className={"identity-confidence identity-confidence--" + item.confidence}>
-                          {tx(confidenceLabel[item.confidence])}
-                        </span>
-                      )}
-                    </span>
-                    <span className="row-arrow" aria-hidden="true">›</span>
-                  </button>
-                ))}
-              </div>
-            </section>
+                {state.virtualized ? (
+                  <div ref={virtualParentRef} className="library-virtual-viewport">
+                    <div
+                      style={{
+                        height: rowVirtualizer.getTotalSize() + "px",
+                        width: "100%",
+                        position: "relative"
+                      }}
+                    >
+                      {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+                        const item = visibleItems[virtualRow.index];
+                        return (
+                          <div
+                            key={item.id}
+                            data-index={virtualRow.index}
+                            ref={rowVirtualizer.measureElement}
+                            style={{
+                              position: "absolute",
+                              top: 0,
+                              left: 0,
+                              width: "100%",
+                              transform: `translateY(${virtualRow.start}px)`
+                            }}
+                          >
+                            <LibraryRow item={item} onOpen={handleOpenItem} />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="library-table__body">
+                    {pagedItems.map((item) => (
+                      <LibraryRow key={item.id} item={item} onOpen={handleOpenItem} />
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              <PaginationBar
+                totalItems={visibleItems.length}
+                page={safePage}
+                pageSize={state.pageSize}
+                onPageChange={(nextPage) =>
+                  setState((current) => ({ ...current, page: nextPage, scrollY: 0 }))
+                }
+                onPageSizeChange={(nextSize: PageSize) =>
+                  setState((current) => ({ ...current, pageSize: nextSize, page: 1, scrollY: 0 }))
+                }
+                virtualized={state.virtualized}
+                onToggleVirtualized={(enabled) =>
+                  setState((current) => ({ ...current, virtualized: enabled, page: 1 }))
+                }
+              />
+            </>
           )}
         </>
       )}
     </>
+  );
+}
+
+function LibraryRow({
+  item,
+  onOpen
+}: {
+  item: LibraryItem;
+  onOpen: (item: LibraryItem) => void;
+}) {
+  const { t, tx } = useI18n();
+  return (
+    <button
+      type="button"
+      className="library-row"
+      onClick={() => onOpen(item)}
+      aria-label={t("Open {{name}}", { name: item.canonicalName })}
+    >
+      <span className="library-row__identity">
+        <span className="library-avatar" aria-hidden="true">
+          {item.canonicalName.slice(0, 2).toUpperCase()}
+        </span>
+        <span>
+          <strong>{item.canonicalName}</strong>
+          <small>
+            {tx(item.creator)} · {tx(item.category)}
+            {!item.enabled && " · " + t("Disabled")}
+          </small>
+          {!item.identified && (
+            <em>
+              {t("Local file")} · {item.filenameAliases[0]}
+            </em>
+          )}
+        </span>
+      </span>
+      <span className="library-version">{item.installedVersion ?? "—"}</span>
+      <span>
+        <StatusBadge tone={item.tone}>{tx(item.status)}</StatusBadge>
+      </span>
+      <span className="library-source">{tx(item.source)}</span>
+      <span>
+        {item.confidence === "exact" ? (
+          <span className="identity-exact">{t("Exact")}</span>
+        ) : (
+          <span className={"identity-confidence identity-confidence--" + item.confidence}>
+            {tx(confidenceLabel[item.confidence])}
+          </span>
+        )}
+      </span>
+      <span className="row-arrow" aria-hidden="true">
+        <LineIcon name="chevron-right" />
+      </span>
+    </button>
   );
 }
 
@@ -321,7 +598,7 @@ type FilterProps = {
 function Filter({ label, value, onChange, children }: FilterProps) {
   const { t } = useI18n();
   return (
-    <label className="filter-control">
+    <label className={"filter-control" + (value !== "All" ? " filter-control--active" : "")}>
       <span>{label}</span>
       <select
         aria-label={t("Filter by {{label}}", { label: label.toLocaleLowerCase() })}

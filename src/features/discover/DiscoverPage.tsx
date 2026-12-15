@@ -1,9 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { Topbar } from "../../components/layout/Topbar";
+import { BrandLoader } from "../../components/ui/BrandLoader";
+import { LineIcon } from "../../components/ui/LineIcon";
 import { Panel } from "../../components/ui/Panel";
 import { Button } from "../../components/ui/Button";
 import { discoverGateway, type DiscoverGateway } from "./discover.gateway";
-import type { DiscoveryBlocker, DiscoveryRecommendation, DiscoverySnapshot } from "./discover.types";
+import type {
+  DiscoveryBlocker,
+  DiscoveryRecommendation,
+  DiscoverySnapshot
+} from "./discover.types";
 import { useI18n } from "../../i18n/i18n";
 
 type DiscoverPageProps = {
@@ -11,13 +17,15 @@ type DiscoverPageProps = {
   onOpenOverview?: () => void;
   onOpenLibrary?: () => void;
   onOpenSettings?: () => void;
+  onGlobalSearch?: (query: string) => void;
 };
 
 export function DiscoverPage({
   gateway = discoverGateway,
   onOpenOverview,
   onOpenLibrary,
-  onOpenSettings
+  onOpenSettings,
+  onGlobalSearch
 }: DiscoverPageProps) {
   const { t, tx } = useI18n();
   const [snapshot, setSnapshot] = useState<DiscoverySnapshot | null>(null);
@@ -57,18 +65,13 @@ export function DiscoverPage({
           .join(" ")
           .toLocaleLowerCase()
           .includes(needle);
-      const matchesCategory =
-        category === "All" || item.categories.includes(category);
+      const matchesCategory = category === "All" || item.categories.includes(category);
       return matchesQuery && matchesCategory;
     });
   }, [category, query, snapshot]);
 
   if (!snapshot) {
-    return (
-      <section className="discover-loading" role="status">
-        {t("Building safe recommendations…")}
-      </section>
-    );
+    return <BrandLoader label={t("Building safe recommendations…")} />;
   }
 
   const retry = async () => {
@@ -94,18 +97,23 @@ export function DiscoverPage({
   return (
     <>
       <Topbar
-        gameVersion={snapshot.patchVersion ? t("Patch {{version}}", { version: snapshot.patchVersion }) : t("Game version not detected yet")}
+        gameVersion={
+          snapshot.patchVersion
+            ? t("Patch {{version}}", { version: snapshot.patchVersion })
+            : t("Game version not detected yet")
+        }
         platform="Windows"
         indexedCount={snapshot.recommendations.length}
+        onSearchSubmit={onGlobalSearch}
       />
 
       <section className="discover-hero" aria-labelledby="discover-title">
         <div>
-          <p className="eyebrow">{t("RECOMMENDATIONS")}</p>
-          <h1 id="discover-title">{t("Mods you can consider")}</h1>
-          <p className="lede">
-            {t("We only show suggestions that fit your current game version and do not conflict with what we already know.")}
+          <p className="eyebrow">
+            <LineIcon name="sparkles" />
+            {t("RECOMMENDATIONS")}
           </p>
+          <h1 id="discover-title">{t("Mods you can consider")}</h1>
         </div>
         <div className="discover-count">
           <span>{t("Suggestions")}</span>
@@ -115,9 +123,10 @@ export function DiscoverPage({
 
       <section className="discover-toolbar" aria-label={t("Discover filters")}>
         <label className="discover-search">
-          <span aria-hidden="true">⌕</span>
+          <LineIcon name="search" />
           <span className="sr-only">{t("Search recommendations")}</span>
           <input
+            type="search"
             aria-label={t("Search recommendations")}
             placeholder={t("Search curated recommendations…")}
             value={query}
@@ -125,89 +134,78 @@ export function DiscoverPage({
           />
         </label>
 
-        <div className="discover-categories" aria-label={t("Recommendation categories")}>
-          {categories.map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={category === value}
-              className={
-                category === value
-                  ? "discover-chip discover-chip--active"
-                  : "discover-chip"
-              }
-              onClick={() => setCategory(value)}
-            >
-              {value === "All" ? t("All") : tx(humanize(value))}
-            </button>
-          ))}
-        </div>
+        {categories.length > 1 && (
+          <div className="discover-categories" aria-label={t("Recommendation categories")}>
+            {categories.map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={category === value}
+                className={
+                  category === value ? "discover-chip discover-chip--active" : "discover-chip"
+                }
+                onClick={() => setCategory(value)}
+              >
+                {value === "All" ? t("All") : tx(humanize(value))}
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
-      <DiscoverReadiness snapshot={snapshot} />
+      <DiscoverReadiness
+        snapshot={snapshot}
+        blockerAction={blockerAction}
+        retrying={retrying}
+      />
 
-      {snapshot.state !== "ready" && (
-        <section className="discover-state" role="status">
-          <span aria-hidden="true">!</span>
-          <div>
-            <strong>{blockerTitle(snapshot.blocker, t)}</strong>
-            <p>{blockerDetail(snapshot.blocker, snapshot, t)}</p>
-          </div>
-          {blockerAction && (
-            <Button
-              variant="secondary"
-              onClick={blockerAction.run}
-              disabled={retrying}
-            >
-              {retrying && snapshot.blocker === "registry"
-                ? t("Checking again…")
-                : blockerAction.label}
-            </Button>
-          )}
-        </section>
-      )}
-
-      {visible.length === 0 ? (
+      {snapshot.state === "ready" && visible.length === 0 ? (
         <Panel className="discover-empty">
-          <div className="discover-empty__icon" aria-hidden="true">✦</div>
+          <div className="discover-empty__icon" aria-hidden="true">
+            <LineIcon name="sparkles" />
+          </div>
           <div>
             <h2>
               {snapshot.recommendations.length === 0
-                ? snapshot.state === "ready"
-                  ? t("Your setup is ready, but there is nothing safe to suggest right now")
-                  : t("Recommendations will appear when the missing steps are complete")
+                ? t("Your setup is ready, but there is nothing safe to suggest right now")
                 : t("No recommendation matches these filters")}
             </h2>
             <p>
-              {snapshot.state === "ready"
-                ? t("Every available candidate was filtered out because it is already installed, incompatible, conflicting or not verified for your current game version.")
-                : t("Complete the readiness steps above and Discover will try again without inventing suggestions.")}
+              {t(
+                "Every available candidate was filtered out because it is already installed, incompatible, conflicting or not verified for your current game version."
+              )}
             </p>
           </div>
         </Panel>
-      ) : (
+      ) : visible.length > 0 ? (
         <section className="discover-grid" aria-label={t("Recommendations")}>
           {visible.map((item) => (
             <RecommendationCard item={item} key={item.releaseId} />
           ))}
         </section>
-      )}
+      ) : null}
 
-      <Panel className="discover-principle">
-        <div className="discover-principle__icon" aria-hidden="true">♡</div>
-        <div>
-          <span className="section-kicker">{t("HOW RECOMMENDATIONS WORK")}</span>
-          <h2>{t("We will not recommend something that may break your setup.")}</h2>
-          <p>
-            {t("We leave out mods you already have and anything we cannot verify as compatible with your setup.")}
-          </p>
-        </div>
-      </Panel>
+      <details className="discover-principle-accordion">
+        <summary>{t("We will not recommend something that may break your setup.")}</summary>
+        <p>
+          {t(
+            "We leave out mods you already have and anything we cannot verify as compatible with your setup."
+          )}
+        </p>
+      </details>
     </>
   );
 }
 
-function DiscoverReadiness({ snapshot }: { snapshot: DiscoverySnapshot }) {
+function DiscoverReadiness({
+  snapshot,
+  blockerAction,
+  retrying
+}: {
+  snapshot: DiscoverySnapshot;
+  blockerAction: { label: string; run: () => void } | null;
+  retrying: boolean;
+}) {
   const { t } = useI18n();
   const prerequisites = snapshot.prerequisites;
 
@@ -219,10 +217,16 @@ function DiscoverReadiness({ snapshot }: { snapshot: DiscoverySnapshot }) {
           <h2>
             {snapshot.state === "ready"
               ? t("Everything needed for recommendations is ready")
-              : t("Finish these checks to unlock recommendations")}
+              : blockerTitle(snapshot.blocker, t)}
           </h2>
         </div>
-        <span className={snapshot.state === "ready" ? "discover-readiness__state discover-readiness__state--ready" : "discover-readiness__state"}>
+        <span
+          className={
+            snapshot.state === "ready"
+              ? "discover-readiness__state discover-readiness__state--ready"
+              : "discover-readiness__state"
+          }
+        >
           {snapshot.state === "ready" ? t("Ready") : t("Needs setup")}
         </span>
       </div>
@@ -250,7 +254,9 @@ function DiscoverReadiness({ snapshot }: { snapshot: DiscoverySnapshot }) {
               ? t("Packs not checked")
               : prerequisites.installedPackCount === 0
                 ? t("Pack check complete · base game only")
-                : t("{{count}} installed packs found", { count: prerequisites.installedPackCount ?? 0 })
+                : t("{{count}} installed packs found", {
+                    count: prerequisites.installedPackCount ?? 0
+                  })
           }
         />
         <Prerequisite
@@ -262,7 +268,9 @@ function DiscoverReadiness({ snapshot }: { snapshot: DiscoverySnapshot }) {
               : prerequisites.identifiedMods === null
                 ? t("Mod identification not checked yet")
                 : prerequisites.identifiedMods > 0
-                  ? t("{{count}} installed mods identified", { count: prerequisites.identifiedMods })
+                  ? t("{{count}} installed mods identified", {
+                      count: prerequisites.identifiedMods
+                    })
                   : prerequisites.installedModFiles === 0
                     ? t("No enabled mod files found")
                     : t("No installed mod identified yet")
@@ -285,6 +293,22 @@ function DiscoverReadiness({ snapshot }: { snapshot: DiscoverySnapshot }) {
           }
         />
       </div>
+
+      {snapshot.state !== "ready" && (
+        <div className="discover-blocker-bar" role="status">
+          <div>
+            <strong>{t("Recommendations will appear when the missing steps are complete")}</strong>
+            <p>{blockerDetail(snapshot.blocker, snapshot, t)}</p>
+          </div>
+          {blockerAction && (
+            <Button variant="primary" onClick={blockerAction.run} disabled={retrying}>
+              {retrying && snapshot.blocker === "registry"
+                ? t("Checking again…")
+                : blockerAction.label}
+            </Button>
+          )}
+        </div>
+      )}
     </Panel>
   );
 }
@@ -301,8 +325,14 @@ function Prerequisite({
   secondary?: string | null;
 }) {
   return (
-    <div className={ready ? "discover-prerequisite discover-prerequisite--ready" : "discover-prerequisite"}>
-      <span className="discover-prerequisite__icon" aria-hidden="true">{ready ? "✓" : "!"}</span>
+    <div
+      className={
+        ready ? "discover-prerequisite discover-prerequisite--ready" : "discover-prerequisite"
+      }
+    >
+      <span className="discover-prerequisite__icon" aria-hidden="true">
+        <LineIcon name={ready ? "check" : "alert-triangle"} />
+      </span>
       <div>
         <strong>{label}</strong>
         <span>{detail}</span>
@@ -331,28 +361,45 @@ function blockerDetail(
   t: ReturnType<typeof useI18n>["t"]
 ) {
   if (blocker === "game") {
-    return t("Your Mods can still be scanned, but recommendations need the installed game so we can check compatibility.");
+    return t(
+      "Your Mods can still be scanned, but recommendations need the installed game so we can check compatibility."
+    );
   }
   if (blocker === "patch") {
-    return t("We found the game, but not its version. Recommendations stay locked until the version is known.");
+    return t(
+      "We found the game, but not its version. Recommendations stay locked until the version is known."
+    );
   }
   if (blocker === "packs") {
-    return t("We need the pack inventory so we do not recommend a mod that depends on content you do not have.");
+    return t(
+      "We need the pack inventory so we do not recommend a mod that depends on content you do not have."
+    );
   }
   if (blocker === "mods_scan") {
-    return t("Discover uses your installed mods to understand what you already use and avoid suggesting duplicates.");
+    return t(
+      "Discover uses your installed mods to understand what you already use and avoid suggesting duplicates."
+    );
   }
   if (blocker === "identified_mods") {
     return snapshot.prerequisites.installedModFiles
-      ? t("{{count}} mod files were scanned, but none are identified well enough to seed recommendations yet.", {
-          count: snapshot.prerequisites.installedModFiles
-        })
-      : t("We need to identify at least one installed mod before we can suggest similar compatible options.");
+      ? t(
+          "{{count}} mod files were scanned, but none are identified well enough to seed recommendations yet.",
+          {
+            count: snapshot.prerequisites.installedModFiles
+          }
+        )
+      : t(
+          "We need to identify at least one installed mod before we can suggest similar compatible options."
+        );
   }
   if (blocker === "registry") {
-    return t("Your local library still works. Retry when online compatibility data is available again.");
+    return t(
+      "Your local library still works. Retry when online compatibility data is available again."
+    );
   }
-  return t("Your local data is safe. Try the check again; if it keeps failing, review the setup on Overview.");
+  return t(
+    "Your local data is safe. Try the check again; if it keeps failing, review the setup on Overview."
+  );
 }
 
 function blockerActionFor(
@@ -395,11 +442,14 @@ function recommendationReason(
   const categories = item.reason.sharedCategories.map((value) => tx(humanize(value))).join(", ");
 
   if (features && categories) {
-    return t("Because you use {{anchor}}, this mod shares features like {{features}} and categories like {{categories}}.", {
-      anchor: item.reason.becauseModName,
-      features,
-      categories
-    });
+    return t(
+      "Because you use {{anchor}}, this mod shares features like {{features}} and categories like {{categories}}.",
+      {
+        anchor: item.reason.becauseModName,
+        features,
+        categories
+      }
+    );
   }
   if (features) {
     return t("Because you use {{anchor}}, this mod shares features like {{features}}.", {
@@ -420,6 +470,8 @@ function recommendationReason(
 
 function RecommendationCard({ item }: { item: DiscoveryRecommendation }) {
   const { t, tx } = useI18n();
+  const [expanded, setExpanded] = useState(false);
+
   return (
     <Panel as="article" className="recommendation-card">
       <div className="recommendation-card__top">
@@ -449,10 +501,20 @@ function RecommendationCard({ item }: { item: DiscoveryRecommendation }) {
         <strong>{item.reason.becauseModName}</strong>
       </div>
 
+      {expanded && (
+        <div className="smh-notice" role="region" aria-label={t("Why this was suggested")}>
+          <p>{recommendationReason(item, t, tx)}</p>
+        </div>
+      )}
+
       <div className="recommendation-card__footer">
         <span>{t("Match score {{score}}", { score: item.score })}</span>
-        <button type="button">
-          {t("See why this was suggested")}
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((open) => !open)}
+        >
+          {expanded ? t("Close details") : t("See why this was suggested")}
           <span aria-hidden="true">→</span>
         </button>
       </div>

@@ -7,7 +7,7 @@ use std::{
 
 use rusqlite::Connection;
 
-pub(crate) const LATEST_SCHEMA_VERSION: u32 = 9;
+pub(crate) const LATEST_SCHEMA_VERSION: u32 = 14;
 
 struct Migration {
     version: u32,
@@ -50,6 +50,26 @@ const MIGRATIONS: &[Migration] = &[
     Migration {
         version: 9,
         sql: include_str!("../../migrations/0009_provider_update_sessions.sql"),
+    },
+    Migration {
+        version: 10,
+        sql: include_str!("../../migrations/0010_source_bindings.sql"),
+    },
+    Migration {
+        version: 11,
+        sql: include_str!("../../migrations/0011_ownership_manifests.sql"),
+    },
+    Migration {
+        version: 12,
+        sql: include_str!("../../migrations/0012_mod_install_journal.sql"),
+    },
+    Migration {
+        version: 13,
+        sql: include_str!("../../migrations/0013_bulk_prepare_jobs.sql"),
+    },
+    Migration {
+        version: 14,
+        sql: include_str!("../../migrations/0014_bulk_target_patch.sql"),
     },
 ];
 
@@ -101,7 +121,57 @@ impl From<rusqlite::Error> for StorageError {
 }
 
 pub(crate) fn initialize(path: &Path) -> Result<(), StorageError> {
-    let _ = open(path)?;
+    let _gate = crate::mods_gate::acquire(path)
+        .map_err(|error| StorageError::Io(std::io::Error::other(error)))?;
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    let mut connection = Connection::open(path)?;
+    configure_connection(&connection)?;
+    let current = schema_version(&connection)?;
+    if current > 0 && current < LATEST_SCHEMA_VERSION {
+        backup_before_upgrade(&connection, path, current)?;
+    }
+    migrate(&mut connection)?;
+    Ok(())
+}
+
+fn backup_before_upgrade(
+    connection: &Connection,
+    path: &Path,
+    version: u32,
+) -> Result<(), StorageError> {
+    let parent = path
+        .parent()
+        .ok_or_else(|| std::io::Error::other("missing database parent"))?;
+    let backup_root = parent.join("database-upgrade-backups");
+    fs::create_dir_all(&backup_root)?;
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_err(std::io::Error::other)?
+        .as_nanos();
+    let backup = backup_root.join(format!(
+        "schema-{version}-{now}-{}.sqlite3",
+        std::process::id()
+    ));
+    // SQLite builds a consistent snapshot including committed WAL content.
+    // VACUUM INTO will refuse a nonempty destination. No migration starts if
+    // backup creation, integrity checking, or durability checks fail.
+    let name = backup
+        .to_str()
+        .ok_or_else(|| std::io::Error::other("backup path is not UTF-8"))?;
+    connection.execute("VACUUM INTO ?1", [name])?;
+    let check = Connection::open_with_flags(&backup, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    let integrity: String = check.query_row("PRAGMA quick_check", [], |row| row.get(0))?;
+    if integrity != "ok" || schema_version(&check)? != version {
+        return Err(std::io::Error::other("pre-upgrade backup integrity check failed").into());
+    }
+    drop(check);
+    fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(&backup)?
+        .sync_all()?;
     Ok(())
 }
 
@@ -226,6 +296,7 @@ mod tests {
         );
 
         let expected = BTreeSet::from([
+            "bulk_prepare_jobs".to_string(),
             "conflict_observations".to_string(),
             "diagnostics".to_string(),
             "fingerprints".to_string(),
@@ -235,12 +306,17 @@ mod tests {
             "installed_packs".to_string(),
             "local_artifacts".to_string(),
             "local_files".to_string(),
+            "mod_install_journal".to_string(),
+            "mod_install_steps".to_string(),
             "preferences".to_string(),
+            "ownership_manifests".to_string(),
+            "ownership_members".to_string(),
             "provider_update_events".to_string(),
             "provider_update_sessions".to_string(),
             "restore_points".to_string(),
             "scan_observations".to_string(),
             "scan_sessions".to_string(),
+            "source_bindings".to_string(),
             "update_events".to_string(),
             "update_transactions".to_string(),
         ]);
@@ -442,5 +518,59 @@ mod tests {
                 latest: LATEST_SCHEMA_VERSION
             }
         ));
+    }
+
+    #[test]
+    fn beta_six_upgrade_preserves_populated_database_and_verified_backup() {
+        let temp = tempfile::TempDir::new().unwrap();
+        let db = temp.path().join("sims-mod-health.sqlite3");
+        let mut connection = Connection::open(&db).unwrap();
+        configure_connection(&connection).unwrap();
+        apply_migrations_through(&mut connection, 9).unwrap();
+        connection.execute_batch(
+            "INSERT INTO installations(id,game_root,mods_root,platform,game_version,discovered_at,last_seen_at)
+                VALUES(1,'game','mods','windows','1.119.0.0','now','now');
+             INSERT INTO local_files(id,installation_id,relative_path,file_kind)
+                VALUES(1,1,'example.package','package');
+             INSERT INTO fingerprints(local_file_id,kind,value,algorithm_version,computed_at)
+                VALUES(1,'sha256','old-hash','sha256-v1','now');
+             INSERT INTO preferences(key,value_json,updated_at)
+                VALUES('migration-fixture','true','now');"
+        ).unwrap();
+        drop(connection);
+        initialize(&db).unwrap();
+        let current = open(&db).unwrap();
+        assert_eq!(schema_version(&current).unwrap(), LATEST_SCHEMA_VERSION);
+        assert_eq!(
+            current
+                .query_row("SELECT value FROM fingerprints", [], |row| row
+                    .get::<_, String>(0))
+                .unwrap(),
+            "old-hash"
+        );
+        let backups = fs::read_dir(temp.path().join("database-upgrade-backups"))
+            .unwrap()
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap();
+        assert_eq!(backups.len(), 1);
+        let original = Connection::open(backups[0].path()).unwrap();
+        assert_eq!(schema_version(&original).unwrap(), 9);
+        assert_eq!(
+            original
+                .query_row(
+                    "SELECT value_json FROM preferences WHERE key='migration-fixture'",
+                    [],
+                    |row| row.get::<_, String>(0)
+                )
+                .unwrap(),
+            "true"
+        );
+        initialize(&db).unwrap();
+        assert_eq!(
+            fs::read_dir(temp.path().join("database-upgrade-backups"))
+                .unwrap()
+                .count(),
+            1
+        );
     }
 }

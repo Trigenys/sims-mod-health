@@ -1,4 +1,7 @@
+import { useEffect, useState } from "react";
+import { getVersion } from "@tauri-apps/api/app";
 import brandLogo from "../../assets/brand-logo.svg";
+import { LineIcon } from "../ui/LineIcon";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { useI18n } from "../../i18n/i18n";
 
@@ -8,10 +11,10 @@ type NavItem = {
 };
 
 const navItems: NavItem[] = [
-  { label: "Overview", icon: "⌂" },
-  { label: "Library", icon: "▦" },
-  { label: "Health", icon: "♥" },
-  { label: "Discover", icon: "✦" }
+  { label: "Overview", icon: "house" },
+  { label: "Library", icon: "layers" },
+  { label: "Health", icon: "heart-pulse" },
+  { label: "Discover", icon: "sparkles" }
 ];
 
 type SidebarProps = {
@@ -26,6 +29,8 @@ export function Sidebar({
   onNavigate
 }: SidebarProps) {
   const { t } = useI18n();
+  const [version, setVersion] = useState<string | null>(null);
+  useEffect(() => { let active = true; getVersion().then(v => { if (active) setVersion(v); }).catch(() => undefined); return () => { active = false; }; }, []);
 
   return (
     <aside className="sidebar">
@@ -33,7 +38,7 @@ export function Sidebar({
         <img className="brand-logo" src={brandLogo} alt="" aria-hidden="true" />
         <div className="brand-copy">
           <strong>Sims Mod Health</strong>
-          <span>{t("Offline desktop engine")}</span>
+          <span>{version ? "v" + version : t("Offline desktop engine")}</span>
         </div>
       </div>
 
@@ -53,7 +58,7 @@ export function Sidebar({
               key={item.label}
               onClick={() => onNavigate?.(item.label)}
             >
-              <span className="nav-icon" aria-hidden="true">{item.icon}</span>
+              <span className="nav-icon" aria-hidden="true"><LineIcon name={item.icon} /></span>
               <span className="nav-label">{t(item.label)}</span>
               {count !== undefined && (
                 <span
@@ -71,8 +76,7 @@ export function Sidebar({
       <div className="sidebar-footer">
         <LanguageSwitcher />
         <div className="sync-state" role="status">
-          <span className="status-dot" aria-hidden="true" />
-          <span>{t("Registry available")}</span>
+          <span>{t("Online status in Health")}</span>
         </div>
         <button
           aria-current={activeItem === "Settings" ? "page" : undefined}
@@ -84,7 +88,7 @@ export function Sidebar({
           aria-label={t("Settings")}
           onClick={() => onNavigate?.("Settings")}
         >
-          <span aria-hidden="true">⚙</span>
+          <LineIcon name="settings" />
           <span>{t("Settings")}</span>
         </button>
       </div>

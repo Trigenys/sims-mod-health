@@ -1,0 +1,51 @@
+# Registry operational candidate
+
+Run from services/registry-api on a Docker Compose v2 host. Generate a unique
+random hexadecimal database password and set it in a private .env file based
+on .env.example (permissions 0600 on Linux). Never commit provider keys.
+
+    docker compose up -d --build --wait
+    curl -fsS http://127.0.0.1:8000/ready
+    curl -fsS http://127.0.0.1:8000/catalog/status
+
+Only the API loopback port is published. PostgreSQL has a persistent volume,
+no host port. Migration is a separate one-shot service; API waits for successful
+migration. Application image runs non-root; provider tokens are passed only
+to the explicit operator service. Do not publish this directly to the internet.
+For a remote deployment use an existing authenticated or rate-limited HTTPS
+reverse proxy and firewall; select a host and validate its capacity first.
+No new VPS, account or external resources are provisioned by this change.
+
+## Ingestion
+
+Operator supplies an explicitly reviewed public creator repository name or
+official CurseForge project ID. The CLI accepts repeatable --github and
+--curseforge options (up to 100 unique sources). No source identifiers are
+guessed or scraped. Set provider credentials in a private operator environment
+where applicable, then run e.g.:
+
+    docker compose run --rm sync python -m app.sync_catalog --github OWNER/REPO
+
+    docker compose run --rm sync python -m app.sync_catalog --curseforge PROJECT_ID
+
+The CurseForge example requires a valid official API key. The commands ingest
+metadata only, not mod binaries; official download authorization remains a
+separate problem. Provider requests reuse existing retry handling. The CLI
+reports each source result and a nonzero exit if any failed. It stops that
+provider's remaining batch after a reported retry window. Ingestion is serial
+to avoid source identity write conflicts; desktop download workers are unchanged.
+Review actual catalog counts and compatibility evidence; readiness alone is
+not proof that any of the user's mods are covered. No periodic sync is installed.
+
+## Backup and update
+
+Before upgrading, create a protected database dump with the existing Postgres
+tools (pg_dump), verify it by restoring to a separate disposable instance,
+then run the new migration and readiness checks. Never remove the production
+volume with docker compose down -v. This package is not a tested production
+backup/restore solution; exact host, TLS, rate limits, credentials, data
+retention, resource caps and operational ownership remain to be configured.
+
+CI must verify container startup, migrations and HTTP readiness; no provider
+requests or real data are necessary in the smoke job. No deployment or
+production catalog population is claimed.

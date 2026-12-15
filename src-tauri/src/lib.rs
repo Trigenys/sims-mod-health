@@ -1,18 +1,33 @@
+mod archive_engine;
+mod bulk_install;
+mod bulk_prepare;
 mod conflicts;
 mod dbpf;
 mod delta;
 mod diagnostics;
 mod discovery;
+mod download_inbox;
 mod fingerprint;
 mod game;
+mod game_process;
+mod installation_plan;
+mod installation_rehearsal;
 mod library;
+mod live_installation;
+mod mod_install_transaction;
+mod mods_gate;
 mod mutation;
 mod overview;
+mod ownership;
 mod privacy;
 mod registry;
+mod registry_downloads;
 mod scanner;
+mod setup_state;
+mod source_bindings;
 mod storage;
 mod ts4script;
+mod work_pool;
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -47,13 +62,35 @@ fn health() -> &'static str {
 }
 
 #[tauri::command]
-fn discover_sims_installations() -> Vec<InstallationCandidate> {
-    game::discover_installations()
+fn discover_sims_installations(
+    state: State<'_, AppState>,
+) -> Result<Vec<InstallationCandidate>, String> {
+    setup_state::discover_users(&state.database_path)
 }
 
 #[tauri::command]
 fn inspect_sims_installation(path: String) -> ManualInspection {
     game::inspect_manual_path(&PathBuf::from(path))
+}
+
+#[tauri::command]
+fn select_sims_installation(
+    state: State<'_, AppState>,
+    path: String,
+) -> Result<ManualInspection, String> {
+    setup_state::select_user(&state.database_path, &PathBuf::from(path))
+}
+
+#[tauri::command]
+fn get_onboarding_state(
+    state: State<'_, AppState>,
+) -> Result<setup_state::OnboardingState, String> {
+    setup_state::onboarding_state(&state.database_path)
+}
+
+#[tauri::command]
+fn mark_onboarding_seen(state: State<'_, AppState>) -> Result<(), String> {
+    setup_state::mark_seen(&state.database_path)
 }
 
 #[tauri::command]
@@ -433,9 +470,441 @@ async fn get_overview_snapshot(state: State<'_, AppState>) -> Result<OverviewSna
 async fn get_library_snapshot(state: State<'_, AppState>) -> Result<LibrarySnapshot, String> {
     let database_path = state.database_path.clone();
 
-    tauri::async_runtime::spawn_blocking(move || library::load(&database_path))
+    let snapshot = tauri::async_runtime::spawn_blocking(move || library::load(&database_path))
         .await
-        .map_err(|error| format!("library worker failed: {error}"))?
+        .map_err(|error| format!("library worker failed: {error}"))??;
+    Ok(library::enrich(snapshot).await)
+}
+
+#[tauri::command]
+async fn set_library_source_binding(
+    state: State<'_, AppState>,
+    request: source_bindings::SourceBindingRequest,
+) -> Result<(), String> {
+    let database_path = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || source_bindings::set(&database_path, request))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn save_ownership_manifest(
+    state: State<'_, AppState>,
+    request: ownership::SaveManifestRequest,
+) -> Result<i64, String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || ownership::save(&database, request))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn list_ownership_manifests(
+    state: State<'_, AppState>,
+    installation_id: i64,
+) -> Result<Vec<ownership::OwnershipManifest>, String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || ownership::list(&database, installation_id))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn remove_ownership_manifest(
+    state: State<'_, AppState>,
+    installation_id: i64,
+    manifest_id: i64,
+    revision: i64,
+) -> Result<(), String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        ownership::remove(&database, installation_id, manifest_id, revision)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn get_registry_configuration(
+    state: State<'_, AppState>,
+) -> Result<registry::RegistryConfiguration, String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let connection = storage::open(&database).map_err(|error| error.to_string())?;
+        Ok(registry::configuration(&connection))
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn set_registry_configuration(
+    state: State<'_, AppState>,
+    base_url: String,
+) -> Result<registry::RegistryConfiguration, String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let connection = storage::open(&database).map_err(|error| error.to_string())?;
+        registry::save_configuration(&connection, &base_url)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn check_registry_connection(state: State<'_, AppState>) -> Result<(), String> {
+    let config = get_registry_configuration(state).await?;
+    let client =
+        registry::RegistryClient::new(config.base_url).map_err(|error| error.to_string())?;
+    client
+        .check_ready()
+        .await
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+async fn list_download_inbox(
+    state: State<'_, AppState>,
+) -> Result<download_inbox::InboxSnapshot, String> {
+    let root = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || download_inbox::list(&root))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn import_download_inbox(
+    state: State<'_, AppState>,
+    filename: String,
+    size_bytes: u64,
+    modified_ms: u64,
+) -> Result<download_inbox::InboxEntry, String> {
+    let root = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        work_pool::local(|| download_inbox::import(&root, filename, size_bytes, modified_ms))
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn fetch_download_inbox(
+    state: State<'_, AppState>,
+    filename: String,
+    url: String,
+    expected_sha256: Option<String>,
+) -> Result<download_inbox::InboxEntry, String> {
+    let root = state.app_data_dir.clone();
+    download_inbox::download(&root, filename, url, expected_sha256).await
+}
+
+#[tauri::command]
+async fn import_download_batch(
+    state: State<'_, AppState>,
+    requests: Vec<download_inbox::ImportRequest>,
+) -> Result<Vec<download_inbox::ImportOutcome>, String> {
+    let root = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || download_inbox::import_batch(&root, requests))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct InspectionOutcome {
+    inbox_id: String,
+    inspection: Option<archive_engine::Inspection>,
+    error: Option<String>,
+}
+
+#[tauri::command]
+async fn inspect_download_batch(
+    state: State<'_, AppState>,
+    inbox_ids: Vec<String>,
+) -> Result<Vec<InspectionOutcome>, String> {
+    if inbox_ids.len() > 500 {
+        return Err("archive_batch_limit".into());
+    }
+    let root = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        work_pool::map(&inbox_ids, |id| {
+            let (inspection, error) = match archive_engine::inspect(&root, id) {
+                Ok(value) => (Some(value), None),
+                Err(error) => (None, Some(error)),
+            };
+            InspectionOutcome {
+                inbox_id: id.clone(),
+                inspection,
+                error,
+            }
+        })
+    })
+    .await
+    .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+async fn preview_installation_plan(
+    state: State<'_, AppState>,
+    request: installation_plan::PlanRequest,
+) -> Result<installation_plan::Plan, String> {
+    let root = state.app_data_dir.clone();
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        work_pool::local(|| installation_plan::preview(&database, &root, request))
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn list_pending_mod_install_transactions(
+    state: State<'_, AppState>,
+) -> Result<Vec<mod_install_transaction::PendingTransaction>, String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || mod_install_transaction::pending(&database))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn enqueue_bulk_manual(
+    state: State<'_, AppState>,
+    requests: Vec<bulk_prepare::ManualRequest>,
+) -> Result<(), String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || bulk_prepare::enqueue_manual(&database, requests))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn enqueue_bulk_github(
+    state: State<'_, AppState>,
+    filename: String,
+    url: String,
+    sha256: String,
+) -> Result<(), String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        bulk_prepare::enqueue_github(&database, filename, url, sha256)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn enqueue_bulk_staged(
+    state: State<'_, AppState>,
+    inbox_ids: Vec<String>,
+) -> Result<(), String> {
+    let database = state.database_path.clone();
+    let app = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        work_pool::local(|| bulk_prepare::enqueue_staged(&database, &app, inbox_ids))
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn run_bulk_preparation(state: State<'_, AppState>) -> Result<(), String> {
+    bulk_prepare::run(state.database_path.clone(), state.app_data_dir.clone()).await
+}
+
+#[tauri::command]
+async fn list_bulk_preparation(
+    state: State<'_, AppState>,
+) -> Result<Vec<bulk_prepare::JobView>, String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || bulk_prepare::list(&database))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn change_bulk_preparation(
+    state: State<'_, AppState>,
+    job_id: i64,
+    action: String,
+) -> Result<(), String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        bulk_prepare::change_state(&database, job_id, &action)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn get_bulk_preparation_inspection(
+    state: State<'_, AppState>,
+    job_id: i64,
+) -> Result<archive_engine::Inspection, String> {
+    let database = state.database_path.clone();
+    let app = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        work_pool::local(|| bulk_prepare::inspection(&database, &app, job_id))
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn get_local_library_snapshot(
+    state: State<'_, AppState>,
+) -> Result<library::LibrarySnapshot, String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || library::load(&database))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn rehearse_installation_plan(
+    state: State<'_, AppState>,
+    request: installation_plan::PlanRequest,
+) -> Result<installation_rehearsal::RehearsalResult, String> {
+    let database = state.database_path.clone();
+    let app = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        work_pool::local(|| installation_rehearsal::run(&database, &app, request))
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn check_game_process() -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(game_process::status)
+        .await
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+async fn install_reviewed_mod(
+    state: State<'_, AppState>,
+    request: live_installation::InstallRequest,
+) -> Result<live_installation::InstallResult, String> {
+    let database = state.database_path.clone();
+    let app = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        live_installation::install(&database, &app, request)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn recover_reviewed_mod(
+    state: State<'_, AppState>,
+    transaction_id: String,
+    confirmed_game_closed: bool,
+) -> Result<(), String> {
+    let database = state.database_path.clone();
+    let app = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        live_installation::recover(&database, &app, &transaction_id, confirmed_game_closed)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn suggest_bulk_replacements(
+    state: State<'_, AppState>,
+    installation_id: i64,
+    job_ids: Vec<i64>,
+) -> Result<Vec<bulk_install::Suggestion>, String> {
+    let database = state.database_path.clone();
+    let app = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        bulk_install::suggestions(&database, &app, installation_id, job_ids)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn preview_bulk_replacements(
+    state: State<'_, AppState>,
+    requests: Vec<installation_plan::PlanRequest>,
+) -> Result<Vec<bulk_install::PreviewOutcome>, String> {
+    let database = state.database_path.clone();
+    let app = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || bulk_install::previews(&database, &app, requests))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn install_bulk_replacements(
+    state: State<'_, AppState>,
+    requests: Vec<live_installation::InstallRequest>,
+) -> Result<Vec<bulk_install::InstallOutcome>, String> {
+    let database = state.database_path.clone();
+    let app = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || bulk_install::install(&database, &app, requests))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn list_recommended_downloads(
+    state: State<'_, AppState>,
+    target_patch: Option<String>,
+) -> Result<registry_downloads::OfferSnapshot, String> {
+    registry_downloads::list(&state.database_path, target_patch.as_deref()).await
+}
+
+#[tauri::command]
+async fn enqueue_recommended_downloads(
+    state: State<'_, AppState>,
+    request: registry_downloads::QueueRequest,
+) -> Result<Vec<registry_downloads::QueueOutcome>, String> {
+    registry_downloads::enqueue(&state.database_path, request).await
+}
+
+#[tauri::command]
+async fn rescan_updated_installation(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    installation_id: i64,
+) -> Result<ScanSummary, String> {
+    let database = state.database_path.clone();
+    let scanner = Arc::clone(&state.scanner);
+    tauri::async_runtime::spawn_blocking(move || {
+        let c = storage::open(&database).map_err(|error| error.to_string())?;
+        let pending: bool = c.query_row(
+            "SELECT EXISTS(SELECT 1 FROM mod_install_journal
+             WHERE installation_id=?1 AND state IN ('prepared','applying','rolling_back','recovery_required'))",
+            [installation_id],
+            |row| row.get(0),
+        ).map_err(|error| error.to_string())?;
+        if pending {
+            return Err("rescan_pending_recovery".into());
+        }
+        let (root, mods): (String, String) = c.query_row(
+            "SELECT game_root, mods_root FROM installations WHERE id=?1",
+            [installation_id],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        ).map_err(|error| error.to_string())?;
+        drop(c);
+        let path = PathBuf::from(root);
+        match game::inspect_manual_path(&path) {
+            ManualInspection::Available { installation }
+                if installation.mods_available
+                    && std::fs::canonicalize(&installation.mods_root).ok().is_some_and(|resolved| {
+                        std::fs::canonicalize(&mods).ok().as_ref() == Some(&resolved)
+                    }) => (),
+            _ => return Err("rescan_installation_changed".into()),
+        }
+        scanner::scan_path(&database, &path, ScanMode::Incremental, scanner.as_ref(), |progress| {
+            let _ = app.emit("scanner://progress", progress);
+        }).map_err(|error| error.to_string())
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 fn installed_id(
@@ -509,6 +978,8 @@ pub fn run() {
             let database_path = app_data_dir.join("sims-mod-health.sqlite3");
             storage::initialize(&database_path)?;
             mutation::recover_interrupted_transactions(&database_path)?;
+            mod_install_transaction::mark_interrupted(&database_path)?;
+            bulk_prepare::recover(&database_path)?;
 
             app.manage(AppState {
                 app_data_dir,
@@ -521,6 +992,9 @@ pub fn run() {
             health,
             discover_sims_installations,
             inspect_sims_installation,
+            select_sims_installation,
+            get_onboarding_state,
+            mark_onboarding_seen,
             refresh_game_content_inventory,
             inspect_game_content_installation,
             select_game_content_installation,
@@ -542,6 +1016,38 @@ pub fn run() {
             get_mod_update_transaction,
             get_overview_snapshot,
             get_library_snapshot,
+            get_local_library_snapshot,
+            set_library_source_binding,
+            save_ownership_manifest,
+            list_ownership_manifests,
+            remove_ownership_manifest,
+            get_registry_configuration,
+            set_registry_configuration,
+            check_registry_connection,
+            list_download_inbox,
+            import_download_inbox,
+            fetch_download_inbox,
+            import_download_batch,
+            inspect_download_batch,
+            preview_installation_plan,
+            rehearse_installation_plan,
+            install_reviewed_mod,
+            suggest_bulk_replacements,
+            preview_bulk_replacements,
+            install_bulk_replacements,
+            rescan_updated_installation,
+            recover_reviewed_mod,
+            check_game_process,
+            list_pending_mod_install_transactions,
+            enqueue_bulk_manual,
+            enqueue_bulk_github,
+            list_recommended_downloads,
+            enqueue_recommended_downloads,
+            enqueue_bulk_staged,
+            run_bulk_preparation,
+            list_bulk_preparation,
+            change_bulk_preparation,
+            get_bulk_preparation_inspection,
             list_exact_duplicates,
             analyze_local_conflicts
         ])

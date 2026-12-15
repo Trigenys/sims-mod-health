@@ -213,8 +213,15 @@ pub(crate) trait PackInventoryProbe {
 pub(crate) fn refresh_and_persist_game_content(
     database_path: &Path,
 ) -> Result<GameContentSnapshot, String> {
-    let snapshot = discover_game_content();
     let connection = storage::open(database_path).map_err(|error| error.to_string())?;
+    let snapshot = match crate::setup_state::saved_program_root(&connection)? {
+        Some(root) => GameContentSnapshot {
+            installations: restore_game_content_path(&connection, &root)?
+                .into_iter()
+                .collect(),
+        },
+        None => discover_game_content(),
+    };
     SqliteGameContentRepository::new(&connection)
         .persist_snapshot(&snapshot)
         .map_err(|error| error.to_string())?;
@@ -263,11 +270,69 @@ pub(crate) fn persist_game_content_path(
     let snapshot = GameContentSnapshot {
         installations: vec![installation.clone()],
     };
-    let connection = storage::open(database_path).map_err(|error| error.to_string())?;
-    SqliteGameContentRepository::new(&connection)
+    let mut connection = storage::open(database_path).map_err(|error| error.to_string())?;
+    let transaction = connection
+        .transaction()
+        .map_err(|error| error.to_string())?;
+    SqliteGameContentRepository::new(&transaction)
         .persist_snapshot(&snapshot)
         .map_err(|error| error.to_string())?;
+    crate::setup_state::write(
+        &transaction,
+        crate::setup_state::PROGRAM_ROOT,
+        &installation.install_root,
+    )?;
+    transaction.commit().map_err(|error| error.to_string())?;
     Ok(installation)
+}
+
+fn restore_game_content_path(
+    connection: &rusqlite::Connection,
+    path: &Path,
+) -> Result<Option<GameContentInstallation>, String> {
+    use rusqlite::OptionalExtension;
+    if !is_game_install_root(path) {
+        return Ok(None);
+    }
+    let previous = connection
+        .query_row(
+            "SELECT provider, provider_evidence FROM game_content_installations WHERE install_root = ?1",
+            [path.to_string_lossy().as_ref()],
+            |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)),
+        )
+        .optional()
+        .map_err(|error| error.to_string())?;
+    let (provider, evidence) = match previous {
+        Some((provider, evidence)) => (
+            match provider.as_str() {
+                "ea_app" => GameProvider::EaApp,
+                "steam" => GameProvider::Steam,
+                _ => infer_provider_from_path(path),
+            },
+            match evidence.as_str() {
+                "registry" => ProviderEvidence::Registry,
+                "steam_manifest" => ProviderEvidence::SteamManifest,
+                "default_path" => ProviderEvidence::DefaultPath,
+                _ => ProviderEvidence::Manual,
+            },
+        ),
+        None => (infer_provider_from_path(path), ProviderEvidence::Manual),
+    };
+    let candidate = ProviderCandidate {
+        root: path.to_path_buf(),
+        provider,
+        evidence,
+    };
+    Ok(Some(inspect_candidate(
+        &candidate,
+        &LocalVersionProbe,
+        &LocalPackProbe,
+        &observation_timestamp(),
+    )))
+}
+
+pub(crate) fn valid_game_content_path(path: &Path) -> bool {
+    is_game_install_root(path)
 }
 
 pub(crate) fn inspect_game_content_path(path: &Path) -> Result<GameContentInstallation, String> {

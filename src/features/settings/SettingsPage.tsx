@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { Topbar } from "../../components/layout/Topbar";
 import { Button } from "../../components/ui/Button";
+import { LineIcon } from "../../components/ui/LineIcon";
 import { Panel } from "../../components/ui/Panel";
 import { diagnosticsGateway } from "../diagnostics/diagnostics.gateway";
 import { gameContentGateway } from "../game-content/gameContent.gateway";
@@ -14,6 +15,8 @@ import type {
   ProviderUpdateCapability
 } from "../game-content/gameContent.types";
 import { useI18n } from "../../i18n/i18n";
+import { RegistrySettings } from "./RegistrySettings";
+import { latestCatalogBuild, lookupOfficialBuild } from "../../data/sims4-patch-history";
 
 type SettingsSection =
   | "paths"
@@ -34,14 +37,20 @@ type InstallationCandidate = {
 };
 
 const sections: { value: SettingsSection; label: string; icon: string }[] = [
-  { value: "paths", label: "Game & folders", icon: "⌂" },
-  { value: "privacy", label: "Checks & Privacy", icon: "✓" },
-  { value: "scan", label: "Scan Behavior", icon: "↻" },
-  { value: "recovery", label: "Recovery & Data", icon: "◫" },
-  { value: "appearance", label: "Appearance", icon: "◐" }
+  { value: "paths", label: "Game & folders", icon: "folder" },
+  { value: "privacy", label: "Checks & Privacy", icon: "shield-check" },
+  { value: "scan", label: "Scan Behavior", icon: "refresh-cw" },
+  { value: "recovery", label: "Recovery & Data", icon: "rotate-ccw" },
+  { value: "appearance", label: "Appearance", icon: "sliders" }
 ];
 
-export function SettingsPage() {
+export function SettingsPage({
+  onStartGuide,
+  onGlobalSearch
+}: {
+  onStartGuide?: () => void;
+  onGlobalSearch?: (query: string) => void;
+} = {}) {
   const { t, tx } = useI18n();
   const [section, setSection] = useState<SettingsSection>("paths");
   const [installations, setInstallations] = useState<InstallationCandidate[]>([]);
@@ -110,16 +119,15 @@ export function SettingsPage() {
         gameVersion={versionLabel(activeInstallation, t)}
         platform="Windows"
         indexedCount={0}
+        onSearchSubmit={onGlobalSearch}
       />
 
       <section className="settings-hero" aria-labelledby="settings-title">
         <div>
           <p className="eyebrow">{t("APP SETTINGS")}</p>
           <h1 id="settings-title">{t("Settings")}</h1>
-          <p className="lede">
-            {t("Choose where your Sims files are, how scans behave and what the app may send.")}
-          </p>
         </div>
+        {onStartGuide && <Button onClick={onStartGuide}>{t("Restart setup guide")}</Button>}
         <div className="settings-engine-state">
           <span className="status-dot" aria-hidden="true" />
           <div>
@@ -143,7 +151,7 @@ export function SettingsPage() {
               }
               onClick={() => setSection(item.value)}
             >
-              <span aria-hidden="true">{item.icon}</span>
+              <span aria-hidden="true"><LineIcon name={item.icon} /></span>
               {t(item.label as "Game & folders" | "Checks & Privacy" | "Scan Behavior" | "Recovery & Data" | "Appearance")}
             </button>
           ))}
@@ -177,7 +185,7 @@ export function SettingsPage() {
             />
           )}
 
-          {section === "scan" && <ScanSettings />}
+          {section === "scan" && <><ScanSettings /><RegistrySettings /></>}
           {section === "recovery" && <RecoverySettings />}
           {section === "appearance" && <AppearanceSettings />}
         </section>
@@ -203,6 +211,8 @@ function PathsSettings({
 }) {
   const { t, tx } = useI18n();
   const programInstallation = gameInventory.installations[0];
+  const localBuild = lookupOfficialBuild(programInstallation?.build.version?.normalized ?? (active?.version.status === "available" ? active.version.version.normalized : null), "windows");
+  const latestBuild = latestCatalogBuild("windows");
 
   return (
     <>
@@ -246,6 +256,8 @@ function PathsSettings({
               : versionLabel(active, t)
           }
         />
+        {localBuild && <PathRow label={t("Patch release date")} value={localBuild.released_on} />}
+        {latestBuild && <PathRow label={t("Latest build in offline catalog")} value={latestBuild.version + " · " + latestBuild.released_on} />}
         <PathRow
           label={t("Game program folder")}
           value={programInstallation?.installRoot ?? t("No program installation detected")}
@@ -458,7 +470,7 @@ function PathRow({ label, value }: { label: string; value: string }) {
 function PolicyCard({ title, detail }: { title: string; detail: string }) {
   return (
     <Panel className="settings-card">
-      <div className="settings-policy-icon" aria-hidden="true">✓</div>
+      <div className="settings-policy-icon" aria-hidden="true"><LineIcon name="shield-check" size={18} /></div>
       <h3>{title}</h3>
       <p>{detail}</p>
     </Panel>
