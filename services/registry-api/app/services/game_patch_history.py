@@ -15,6 +15,55 @@ def load_history() -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def history_coverage(history: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Count distinct platform/version pairs, never raw duplicated observations."""
+    history = load_history() if history is None else history
+    official = history["official_builds"]
+    numbered = history.get("numbered_builds", [])
+    community = [*history.get("community_builds", []), *numbered]
+    def key(row):
+        return row["platform"], row["version"]
+
+    confirmed = {key(row) for row in official}
+    historical = {key(row) for row in community}
+    numbered_keys = {key(row) for row in numbered}
+    dates: dict[tuple[str, str], set[str]] = {}
+    for row in [*official, *community]:
+        dates.setdefault(key(row), set()).add(row["released_on"])
+    disputed = {pair for pair, values in dates.items() if len(values) > 1}
+    for conflict in history.get("publisher_disputes", []):
+        disputed.update(key(row) for row in (conflict["previous"], conflict["observed"]))
+    by_day: dict[tuple[str, str], set[str]] = {}
+    for row in official:
+        by_day.setdefault((row["platform"], row["released_on"]), set()).add(row["version"])
+    for row in community:
+        other = by_day.get((row["platform"], row["released_on"]), set())
+        if other - {row["version"]}:
+            disputed.add(key(row))
+    platforms = {}
+    for platform in ("windows", "mac"):
+        base = {pair for pair in numbered_keys if pair[0] == platform}
+        matches = base & confirmed
+        platforms[platform] = {
+            "numbered_builds": len(base),
+            "publisher_matches": len(matches),
+            "publisher_unmatched": len(base - confirmed),
+            "disputed_numbered_builds": len(base & disputed),
+        }
+    return {
+        "catalog_version": history["catalog_version"],
+        "coverage": "partial",
+        "numbered_patches": len({row["patch_number"] for row in history.get("numbered_patches", [])}),
+        "numbered_builds": len(numbered_keys),
+        "community_unique_builds": len(historical),
+        "publisher_builds": len(confirmed),
+        "numbered_publisher_matches": len(numbered_keys & confirmed),
+        "numbered_publisher_unmatched": len(numbered_keys - confirmed),
+        "disputed_numbered_builds": len(numbered_keys & disputed),
+        "platforms": platforms,
+    }
+
+
 def import_official_builds(session: Session) -> dict[str, int]:
     """Append exact publisher builds to existing GamePatch registry.
 

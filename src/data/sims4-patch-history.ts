@@ -21,11 +21,12 @@ export function lookupHistoricalBuild(version: string | null | undefined, platfo
   if (!normalized || !/^\d+\.\d+\.\d+\.\d+$/.test(normalized)) return null;
   const official = history.official_builds.filter(row => row.platform === platform && row.version === normalized);
   const community = [...history.community_builds, ...history.numbered_builds].filter(row => row.platform === platform && row.version === normalized);
-  const matches = [...official, ...community];
+  const disputes = history.publisher_disputes.flatMap(({ previous, observed }) => [previous, observed]).filter(row => row.platform === platform && row.version === normalized);
+  const matches = [...official, ...community, ...disputes];
   if (matches.length === 0) return null;
   const dates = [...new Set(matches.map(row => row.released_on))].sort();
   const sourceUrls = [...new Set(matches.map(row => row.source_url))];
   const publisherConflict = history.official_builds.some(row => row.platform === platform && dates.includes(row.released_on) && row.version !== normalized);
-  const recordedPublisherDispute = history.publisher_disputes.some(({ previous, observed }) => [previous, observed].some(row => row.platform === platform && row.version === normalized));
+  const recordedPublisherDispute = disputes.length > 0;
   return { status: dates.length > 1 || publisherConflict || recordedPublisherDispute ? "disputed" : official.length ? "official" : "community_reported", dates, sourceUrls };
 }

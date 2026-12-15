@@ -38,3 +38,7 @@ Verified artifact from run 49580997997, artifact 16901725339, ZIP SHA-256 bb70ea
 ## Publisher reconciliation (2026-12-15.8)
 
 Retrieved archive 16899894214, run 49581566419; verified ZIP digest 48fc1d3592a2a45f8dde052c85491dff5d2b242c7bb8bb0dddd79ff0300018dc. Two new 2025-01-28 EA platform builds added, 161 total. The previous revision passed 75 registry tests and Docker persistence with 159 builds (run 49583929143). The frontend fixture revealed a real date conflict for 1.7.65.1020: French archive May 15 2015, English numbered archive May 16. Preserve both, test disputed state and show the disagreement even when an official date also exists. Community data is never compatibility proof.
+
+## Coverage accounting (2026-12-15.9)
+
+Added five explicitly printed EA staff/manager builds from 2019. The August 8 EA forum header repeats the PC build under Mac; both conflicting Mac observations are retained, neither promoted automatically. Source: https://forums.ea.com/discussions/the-sims-4-technical-issues-pc-en/pcmac-august-8th-2019-patch-notes---welcome-to-haute-august/11740318. New GET /v1/game-content/patch-history/coverage reports unique platform/version pairs, numbered archive matches, unmatched and disputed records by platform. The current snapshot has 166 publisher builds and 158/401 numbered builds matching by exact platform/version. A matching build is descriptive evidence, not proof of compatibility; date disputes are counted separately.

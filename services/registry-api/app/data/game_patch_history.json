@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "2026-12-15.8",
+  "catalog_version": "2026-12-15.9",
   "retrieved_on": "2026-12-15",
   "coverage": "partial",
   "sources": {
@@ -1446,6 +1446,20 @@
     },
     {
       "platform": "mac",
+      "version": "1.49.65.1220",
+      "released_on": "2019-02-05",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/the-sims-4---february-5-2019-patch-notes/8592641",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.49.65.1020",
+      "released_on": "2019-02-05",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/the-sims-4---february-5-2019-patch-notes/8592641",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
       "version": "1.50.67.1220",
       "released_on": "2019-02-21",
       "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/the-sims-4---february-21-2019-patch-notes/8610684",
@@ -1456,6 +1470,27 @@
       "version": "1.50.67.1020",
       "released_on": "2019-02-21",
       "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/the-sims-4---february-21-2019-patch-notes/8610684",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.53.115.1220",
+      "released_on": "2019-07-16",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-technical-issues-pc-en/july-16th-2019---patch-notes/11795975",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.53.115.1020",
+      "released_on": "2019-07-16",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-technical-issues-pc-en/july-16th-2019---patch-notes/11795975",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.54.120.1020",
+      "released_on": "2019-08-08",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-technical-issues-pc-en/pcmac-august-8th-2019-patch-notes---welcome-to-haute-august/11740318",
       "evidence_kind": "ea_forum_patch_note"
     },
     {
@@ -7734,5 +7769,24 @@
     "count": 210,
     "scope": "numbered community archive only; not exhaustive publisher certification"
   },
-  "publisher_disputes": []
+  "publisher_disputes": [
+    {
+      "previous": {
+        "patch_number": 83,
+        "platform": "mac",
+        "version": "1.54.120.1220",
+        "released_on": "2019-08-08",
+        "source_url": "https://sims.fandom.com/wiki/The_Sims_4/Patch_83",
+        "status": "community_reported"
+      },
+      "observed": {
+        "platform": "mac",
+        "version": "1.54.120.1020",
+        "released_on": "2019-08-08",
+        "source_url": "https://forums.ea.com/discussions/the-sims-4-technical-issues-pc-en/pcmac-august-8th-2019-patch-notes---welcome-to-haute-august/11740318",
+        "evidence_kind": "ea_forum_patch_note"
+      },
+      "reason": "publisher header repeats Windows build for Mac; do not infer corrected suffix"
+    }
+  ]
 }

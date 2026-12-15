@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.db.session import get_session
 from app.repositories.game_content_manifest import GameContentManifestRepository
 from app.schemas.game_content import GameContentManifest
-from app.services.game_patch_history import load_history
+from app.services.game_patch_history import history_coverage, load_history
 from app.services.game_content_manifest import (
     GameContentManifestService,
     GameContentManifestUnavailableError,
@@ -37,3 +37,9 @@ def latest_game_content_manifest(
 def game_patch_history() -> dict:
     """Descriptive archive, including explicitly unverified historical candidates."""
     return load_history()
+
+
+@router.get("/patch-history/coverage")
+def game_patch_history_coverage() -> dict:
+    """Evidence coverage of the numbered archive; not exhaustive publisher certification."""
+    return history_coverage()
