@@ -115,6 +115,9 @@ def parse_article(url: str, html: str) -> list[dict]:
         if not first:
             continue
         preamble = header[:first.start()].strip()
+        # Some official notes print a console version before PC/Mac. Consume
+        # only an explicit numeric console header, never arbitrary prose.
+        preamble = re.sub(r"^(?:Console|Consoles)\s*:\s*(?:Version\s*)?\d+(?:\.\d+){1,3}\s*[/;–—-]?\s*", "", preamble, count=1, flags=re.I)
         allowed_subtitle = REVIEWED_SUBTITLES.get(url)
         if not re.fullmatch(r"[\s:;–—\-]*", preamble) and preamble != allowed_subtitle:
             continue

@@ -209,3 +209,11 @@ def test_reviewed_report_stages_only_selected_records_and_rejects_bad_evidence()
         stage(report, selections=[("mac", "1.0.0.0")])
     with pytest.raises(ValueError, match="provenance"):
         stage({**report, "candidates": [{**r, "source_url": "https://example.com"} for r in rows]})
+
+
+def test_console_build_header_before_desktop_builds():
+    url = ROOT + "/update-03-14-2023"
+    html = "<h1>Update 03/14/2023</h1><p>March 14, 2023</p><p>Update 03/14/2023</p><p>Console: 1.71</p><p>PC: 1.96.365.1030 / Mac: 1.96.365.1230</p>"
+    assert {(r["platform"], r["version"]) for r in parse_article(url, html)} == {("windows", "1.96.365.1030"), ("mac", "1.96.365.1230")}
+    with pytest.raises(ValueError, match="explicit platform build missing"):
+        parse_article(url, html.replace("Console: 1.71", "Console: 1.71 Players reported"))

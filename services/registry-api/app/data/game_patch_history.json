@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "2026-12-15.17",
+  "catalog_version": "2026-12-15.18",
   "retrieved_on": "2026-12-15",
   "coverage": "partial",
   "sources": {
@@ -1619,6 +1619,26 @@
     },
     {
       "platform": "mac",
+      "version": "1.63.133.1220",
+      "released_on": "2020-06-03",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-general-discussion-pt/atualiza%C3%A7%C3%A3o-03062020/10092511",
+      "evidence_kind": "ea_forum_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15",
+      "publisher_author": "EA_Mari"
+    },
+    {
+      "platform": "windows",
+      "version": "1.63.133.1020",
+      "released_on": "2020-06-03",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-general-discussion-pt/atualiza%C3%A7%C3%A3o-03062020/10092511",
+      "evidence_kind": "ea_forum_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15",
+      "publisher_author": "EA_Mari"
+    },
+    {
+      "platform": "mac",
       "version": "1.63.134.1220",
       "released_on": "2020-06-04",
       "source_url": "https://www.ea.com/games/battlefield/news/update-notes-june-4-2020",
@@ -1957,6 +1977,46 @@
     },
     {
       "platform": "mac",
+      "version": "1.86.157.1230",
+      "released_on": "2022-03-31",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-general-discussion-es/parche-de-actualizaci%C3%B3n-de-%C2%A1s%C3%AD-quiero/8701717",
+      "evidence_kind": "ea_forum_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15",
+      "publisher_author": "EA_Antonio"
+    },
+    {
+      "platform": "windows",
+      "version": "1.86.157.1030",
+      "released_on": "2022-03-31",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-general-discussion-es/parche-de-actualizaci%C3%B3n-de-%C2%A1s%C3%AD-quiero/8701717",
+      "evidence_kind": "ea_forum_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15",
+      "publisher_author": "EA_Antonio"
+    },
+    {
+      "platform": "mac",
+      "version": "1.86.166.1230",
+      "released_on": "2022-04-01",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/addressing-%E2%80%9Cerror-code-0%E2%80%9D-with-wedding-cakes-and-neighbor-careers/8689693",
+      "evidence_kind": "ea_forum_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15",
+      "publisher_author": "EA_Cade"
+    },
+    {
+      "platform": "windows",
+      "version": "1.86.166.1030",
+      "released_on": "2022-04-01",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/addressing-%E2%80%9Cerror-code-0%E2%80%9D-with-wedding-cakes-and-neighbor-careers/8689693",
+      "evidence_kind": "ea_forum_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15",
+      "publisher_author": "EA_Cade"
+    },
+    {
+      "platform": "mac",
       "version": "1.87.40.1230",
       "released_on": "2022-04-26",
       "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/un-tout-nouveau-look/4875806",
@@ -1985,6 +2045,26 @@
     },
     {
       "platform": "mac",
+      "version": "1.89.214.1230",
+      "released_on": "2022-06-14",
+      "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/maj-du-14-juin-2022---r%C3%A9ticulation-des-canid%C3%A9s/4925322",
+      "evidence_kind": "ea_forum_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15",
+      "publisher_author": "EA_Cath"
+    },
+    {
+      "platform": "windows",
+      "version": "1.89.214.1030",
+      "released_on": "2022-06-14",
+      "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/maj-du-14-juin-2022---r%C3%A9ticulation-des-canid%C3%A9s/4925322",
+      "evidence_kind": "ea_forum_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15",
+      "publisher_author": "EA_Cath"
+    },
+    {
+      "platform": "mac",
       "version": "1.90.375.1220",
       "released_on": "2022-08-02",
       "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/mise-%C3%A0-jour-du-2-ao%C3%BBt-2022/4859522",
@@ -2010,6 +2090,26 @@
       "released_on": "2022-09-13",
       "source_url": "https://forums.ea.com/blog/the-sims-game-info-hub-fr/mise-%C3%A0-jour-du-13-septembre-2022---un-jour-sans-fin/4790149",
       "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.92.145.1230",
+      "released_on": "2022-10-11",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-general-discussion-es/actualizaci%C3%B3n-11102022/8706337",
+      "evidence_kind": "ea_forum_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15",
+      "publisher_author": "EA_Abril"
+    },
+    {
+      "platform": "windows",
+      "version": "1.92.145.1030",
+      "released_on": "2022-10-11",
+      "source_url": "https://forums.ea.com/discussions/the-sims-4-general-discussion-es/actualizaci%C3%B3n-11102022/8706337",
+      "evidence_kind": "ea_forum_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15",
+      "publisher_author": "EA_Abril"
     },
     {
       "platform": "mac",
@@ -2091,6 +2191,24 @@
     },
     {
       "platform": "mac",
+      "version": "1.96.365.1230",
+      "released_on": "2023-03-14",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-03-14-2023",
+      "evidence_kind": "ea_published_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "windows",
+      "version": "1.96.365.1030",
+      "released_on": "2023-03-14",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-03-14-2023",
+      "evidence_kind": "ea_published_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15"
+    },
+    {
+      "platform": "mac",
       "version": "1.96.397.1220",
       "released_on": "2023-03-24",
       "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-03-24-2023",
@@ -2164,6 +2282,26 @@
       "version": "1.98.158.1020",
       "released_on": "2023-06-13",
       "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-06-13-2023"
+    },
+    {
+      "platform": "mac",
+      "version": "1.99.264.1230",
+      "released_on": "2023-07-18",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-07-18-2023",
+      "evidence_kind": "ea_published_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15",
+      "publisher_author": "SimGuruGeorge"
+    },
+    {
+      "platform": "windows",
+      "version": "1.99.264.1030",
+      "released_on": "2023-07-18",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-07-18-2023",
+      "evidence_kind": "ea_published_patch_note",
+      "retrieval_status": "direct_publisher_review",
+      "reviewed_on": "2026-12-15",
+      "publisher_author": "SimGuruGeorge"
     },
     {
       "platform": "mac",
