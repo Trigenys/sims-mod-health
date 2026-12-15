@@ -3,7 +3,7 @@ import brandLogo from "../../assets/brand-logo.svg";
 import { Button } from "../../components/ui/Button";
 import { useI18n } from "../../i18n/i18n";
 import { overviewGateway, type OverviewGateway } from "../overview/overview.gateway";
-import type { OverviewSnapshot } from "../overview/overview.types";
+import type { OverviewSnapshot, ScanProgress } from "../overview/overview.types";
 import { SimsSetupPanel } from "./SimsSetupPanel";
 import { setupGateway, type SetupGateway } from "./setup.gateway";
 
@@ -15,19 +15,28 @@ export function markOnboardingSeen() {
   try { localStorage.setItem(onboardingKey, "seen"); } catch { /* optional UI preference */ }
 }
 
-export function Onboarding({ onClose, onFinish, gateway = overviewGateway, setup = setupGateway }: {
+export function Onboarding({ onClose, onFinish, gateway = overviewGateway, setup = setupGateway, initialStep = 1 }: {
   onClose: () => void;
   onFinish: (destination: "Overview" | "Health" | "Updates") => void;
   gateway?: OverviewGateway;
   setup?: SetupGateway;
+  initialStep?: 1 | 2;
 }) {
   const { t } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState<number>(initialStep);
   const [snapshot, setSnapshot] = useState<OverviewSnapshot | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [setupBusy, setSetupBusy] = useState(false);
+  const [progress, setProgress] = useState<ScanProgress | null>(null);
+  useEffect(() => {
+    if (step !== 2) return;
+    let active = true;
+    let stop: (() => void) | undefined;
+    gateway.subscribeProgress(p => { if (active) setProgress(p); }).then(fn => { if (active) stop = fn; else fn(); }).catch(() => undefined);
+    return () => { active = false; stop?.(); };
+  }, [step, gateway]);
   useEffect(() => {
     const node = dialog.current;
     if (node && !node.open) node.showModal();
@@ -39,7 +48,7 @@ export function Onboarding({ onClose, onFinish, gateway = overviewGateway, setup
       const current = await gateway.load();
       setSnapshot(current);
       // A completed, versioned inventory does not need to be scanned again just for a tour.
-      setStep(current.hasInstallation && current.gameVersion && current.scan.status === "completed" ? 3 : 2);
+      setStep(current.hasInstallation && current.gameVersion && current.scan.status === "completed" && !current.scan.stale && !current.scan.partial ? 3 : 2);
     } catch { setError(true); }
     finally { setBusy(false); }
   };
@@ -76,6 +85,7 @@ export function Onboarding({ onClose, onFinish, gateway = overviewGateway, setup
       {step === 2 && <div>
         <h1 id="onboarding-title">{t("Connect and scan")}</h1>
         <SimsSetupPanel gateway={setup} onScanComplete={scanned} onBusyChange={setSetupBusy} />
+        {setupBusy && progress && <p className="onboarding-scan-progress" role="status">{t("{{seen}} seen · {{hashed}} hashed · {{skipped}} unchanged", { seen: progress.filesSeen, hashed: progress.filesHashed, skipped: progress.filesSkipped })}</p>}
         <Button variant="text" disabled={setupBusy} onClick={onClose}>{t("Skip for now")}</Button>
       </div>}
       {step === 3 && snapshot && <div>

@@ -16,7 +16,8 @@ export type SetupGateway = {
 };
 
 function isVisualHarness() {
-  return new URLSearchParams(window.location.search).get("visual") === "setup";
+  const visual = new URLSearchParams(window.location.search).get("visual");
+  return visual === "setup" || visual === "onboarding";
 }
 
 const visualUser: UserInstallationCandidate = {

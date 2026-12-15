@@ -65,7 +65,9 @@ function App() {
   const registryState = initialRegistryState();
   const [healthTab, setHealthTab] = useState(initialHealthTab);
   const [overviewRevision, setOverviewRevision] = useState(0);
+  const [guideStep, setGuideStep] = useState<1 | 2>(1);
   const [guide, setGuide] = useState(() => params.get("visual") === "onboarding" || (isTauri() && !onboardingSeen()));
+  const openGuide = (step: 1 | 2 = 1) => { setGuideStep(step); setGuide(true); };
   const closeGuide = () => { markOnboardingSeen(); setGuide(false); setOverviewRevision(n => n + 1); };
   const openHealth = (tab: HealthTab = "all") => { setHealthTab(tab); setSurface("Health"); };
   const finishGuide = (destination: "Overview" | "Health" | "Updates") => {
@@ -95,7 +97,7 @@ function App() {
 
   return (
     <AppShell activeItem={activeItem} onNavigate={navigate}>
-      {surface === "Overview" && <OverviewPage key={overviewRevision} onOpenSettings={() => setSurface("Settings")} onStartGuide={() => setGuide(true)} onOpenHealth={openHealth} onOpenDiscover={() => setSurface("Discover")} />}
+      {surface === "Overview" && <OverviewPage key={overviewRevision} onOpenSettings={() => setSurface("Settings")} onStartGuide={() => openGuide(2)} onOpenHealth={openHealth} onOpenDiscover={() => setSurface("Discover")} onOpenLibrary={() => setSurface("Library")} />}
       {surface === "Health" && (
         <HealthPage
           key={healthTab}
@@ -110,7 +112,7 @@ function App() {
           onOpenSettings={() => setSurface("Settings")}
         />
       )}
-      {surface === "Settings" && <SettingsPage onStartGuide={() => setGuide(true)} />}
+      {surface === "Settings" && <SettingsPage onStartGuide={() => openGuide()} />}
       {surface === "Library" && (
         <LibraryPage
           onOpenItem={openItem}
@@ -129,7 +131,7 @@ function App() {
           registryState={registryState}
         />
       )}
-      {guide && <Onboarding onClose={closeGuide} onFinish={finishGuide} />}
+      {guide && <Onboarding initialStep={guideStep} onClose={closeGuide} onFinish={finishGuide} />}
     </AppShell>
   );
 }

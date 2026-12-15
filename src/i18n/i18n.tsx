@@ -13,6 +13,20 @@ export type Locale = "en" | "fr";
 const STORAGE_KEY = "sims-mod-health.locale";
 
 const fr = {
+  "First steps": "Premiers pas",
+  "Open health findings": "Ouvrir les problèmes",
+  "Open update preparation": "Ouvrir les mises à jour",
+  "Opened": "Ouvert",
+  "Next step": "Prochaine étape",
+  "Not completed": "À faire",
+  "Connect your game to get started": "Configurez votre jeu pour commencer",
+  "Your next step": "Votre prochaine étape",
+  "Your files remain available. Confirm the game and Mods locations to improve compatibility checks.": "Vos fichiers restent disponibles. Confirmez les dossiers du jeu et des mods pour améliorer les vérifications de compatibilité.",
+  "Review findings and prepare compatible updates.": "Examinez les problèmes et préparez les mises à jour compatibles.",
+  "Run a fresh scan to check your current files.": "Relancez une analyse pour vérifier vos fichiers actuels.",
+  "Start here to connect your game and Mods.": "Commencez ici pour relier votre jeu et vos mods.",
+  "Online checks available": "Vérifications en ligne disponibles",
+  "Completed": "Terminé",
   "Step {{step}} of 4": "Étape {{step}} sur 4",
   "Close guide": "Fermer le guide",
   "Welcome to Sims Mod Health": "Bienvenue dans Sims Mod Health",

@@ -19,6 +19,7 @@ import {
   localizeOverviewExplanation
 } from "./overview.i18n";
 import { useI18n } from "../../i18n/i18n";
+import { QuickStartDashboard } from "./QuickStartDashboard";
 import { SimsSetupPanel } from "../setup/SimsSetupPanel";
 
 type OverviewPageProps = {
@@ -28,12 +29,13 @@ type OverviewPageProps = {
   onStartGuide?: () => void;
   onOpenHealth?: (tab: "all" | "updates" | "conflicts") => void;
   onOpenDiscover?: () => void;
+  onOpenLibrary?: () => void;
 };
 
 export function OverviewPage({
   gateway = overviewGateway,
   contentGateway = gameContentGateway,
-  onOpenSettings, onStartGuide, onOpenHealth, onOpenDiscover
+  onOpenSettings, onStartGuide, onOpenHealth, onOpenDiscover, onOpenLibrary
 }: OverviewPageProps) {
   const { t, tx } = useI18n();
   const [data, setData] = useState<OverviewSnapshot | null>(null);
@@ -145,12 +147,7 @@ export function OverviewPage({
         scanDisabled={!data.hasInstallation}
       />
 
-      {onStartGuide && <section className="overview-quick-start" aria-label={t("Quick actions")}>
-        <div><h2>{t("Overview")}</h2><p>{t("Scan your library and prepare updates.")}</p></div>
-        <Button variant="primary" onClick={onStartGuide}>{t("Restart setup guide")}</Button>
-        <Button onClick={() => onOpenHealth?.("updates")}>{t("Prepare updates")}</Button>
-        <Button onClick={() => onOpenHealth?.("all")}>{t("Review findings")}</Button>
-      </section>}
+      {onStartGuide && onOpenHealth && onOpenLibrary && <QuickStartDashboard data={data} gameVersion={measurement.version} attention={unifiedAttention} scanning={scanning} onSetup={onStartGuide} onScan={() => void runScan()} onHealth={onOpenHealth} onLibrary={onOpenLibrary} />}
       <OverviewStateBanner data={data} scanning={scanning} scanError={scanError} />
 
       {!data.hasInstallation ? (
@@ -160,7 +157,7 @@ export function OverviewPage({
           <section className="page-heading" aria-labelledby="overview-title">
             <div>
               <p className="eyebrow">{t("LIBRARY HEALTH")}</p>
-              <h1 id="overview-title">{headline}</h1>
+              {onStartGuide ? <h2 id="overview-title" className="guided-health-heading">{headline}</h2> : <h1 id="overview-title">{headline}</h1>}
               <p className="lede">{attentionCopy}</p>
             </div>
 

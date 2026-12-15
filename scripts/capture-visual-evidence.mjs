@@ -5,6 +5,8 @@ const baseUrl = process.env.VISUAL_BASE_URL ?? "http://127.0.0.1:4173";
 const outputDir = process.env.VISUAL_OUTPUT_DIR ?? "visual-evidence";
 
 const cases = [
+  { name: "onboarding-fr-1024x700", width: 1024, height: 700, path: "/?visual=onboarding", active: "Vue d’ensemble", locale: "fr" },
+  { name: "onboarding-fr-1440x900", width: 1440, height: 900, path: "/?visual=onboarding", active: "Vue d’ensemble", locale: "fr" },
   { name: "setup-1024x700", width: 1024, height: 700, path: "/?visual=setup", active: "Overview", locale: "en" },
   { name: "setup-1440x900", width: 1440, height: 900, path: "/?visual=setup", active: "Overview", locale: "en" },
   { name: "setup-fr-1024x700", width: 1024, height: 700, path: "/?visual=setup", active: "Vue d’ensemble", locale: "fr" },
@@ -163,6 +165,12 @@ try {
       await page.locator("#settings-title").waitFor();
     }
 
+    if (testCase.path.includes("visual=onboarding")) {
+      await page.locator("dialog[open]").waitFor();
+      await page.locator("#guided-overview-title").waitFor();
+      const bounds = await page.locator("dialog[open]").boundingBox();
+      if (!bounds || bounds.width > testCase.width || bounds.height > testCase.height) throw new Error("Onboarding exceeds viewport");
+    }
     const layout = await page.evaluate(() => ({
       viewportWidth: window.innerWidth,
       documentWidth: document.documentElement.scrollWidth,
@@ -170,7 +178,7 @@ try {
     }));
 
     if ((testCase.locale ?? "en") === "fr") {
-      const frenchToggle = page.getByRole("button", { name: "Français" });
+      const frenchToggle = page.getByRole("button", { name: "Français", includeHidden: true });
       if ((await frenchToggle.getAttribute("aria-pressed")) !== "true") {
         throw new Error(testCase.name + " did not persist the French locale");
       }
@@ -276,6 +284,13 @@ try {
       path: outputDir + "/" + testCase.name + ".png",
       fullPage: true
     });
+    if (testCase.path.includes("visual=onboarding")) {
+      await page.getByRole("button", { name: "Commencer", exact: true }).click();
+      await page.getByRole("heading", { name: "Connecter le jeu et analyser" }).waitFor();
+      await page.screenshot({ path: outputDir + "/" + testCase.name + "-setup.png" });
+      await page.getByRole("button", { name: "Passer pour l’instant" }).click();
+      await page.locator("dialog[open]").waitFor({ state: "hidden" });
+    }
   }
 } finally {
   await browser.close();
