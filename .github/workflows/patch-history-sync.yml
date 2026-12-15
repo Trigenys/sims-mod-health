@@ -6,7 +6,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [recent, historical]
+        options: [recent, historical, gaps]
         default: recent
   pull_request:
     paths:
@@ -54,7 +54,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -e .
-      - run: python -m app.sources.ea_patch_notes --mode historical --output patch-backfill.json
+      # On PR, collect a bounded gap batch. Full historical crawl remains available via workflow_dispatch.
+      - run: python -m app.sources.ea_patch_notes --mode gaps --max-pages 24 --output patch-backfill.json
       - uses: actions/upload-artifact@v6
         if: always()
         with:

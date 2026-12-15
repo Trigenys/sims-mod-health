@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "2026-12-15.14",
+  "catalog_version": "2026-12-15.15",
   "retrieved_on": "2026-12-15",
   "coverage": "partial",
   "sources": {
@@ -1615,6 +1615,22 @@
       "version": "1.61.15.1020",
       "released_on": "2020-02-04",
       "source_url": "https://forums.ea.com/discussions/the-sims-4-gameplay-en/pcmac-patch-notes---february-04th-2020/8596153",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "mac",
+      "version": "1.63.136.1210",
+      "released_on": "2020-06-10",
+      "source_url": "https://forums.ea.com/discussions/the-sims-franchise-discussion-en/june-10th-2020-patch-notes/2410601",
+      "publisher_author": "SimGuruRusskii",
+      "evidence_kind": "ea_forum_patch_note"
+    },
+    {
+      "platform": "windows",
+      "version": "1.63.136.1010",
+      "released_on": "2020-06-10",
+      "source_url": "https://forums.ea.com/discussions/the-sims-franchise-discussion-en/june-10th-2020-patch-notes/2410601",
+      "publisher_author": "SimGuruRusskii",
       "evidence_kind": "ea_forum_patch_note"
     },
     {

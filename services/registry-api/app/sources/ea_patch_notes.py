@@ -187,11 +187,30 @@ def fetch_article(client: httpx.Client, url: str) -> list[dict]:
     raise ValueError("No article variant")
 
 
-def collect(client: httpx.Client, history: dict, mode: str = "recent") -> dict:
+def gap_urls(history: dict, year: int | None = None) -> list[str]:
+    """Plan unique dates with at least one unmatched numbered platform build."""
+    confirmed = {(row["platform"], row["version"]) for row in history["official_builds"]}
+    dates = {
+        date.fromisoformat(row["released_on"])
+        for row in history.get("numbered_builds", [])
+        if (row["platform"], row["version"]) not in confirmed
+        and (year is None or int(row["released_on"][:4]) == year)
+    }
+    return [f"{ROOT}/update-{day.month}-{day.day}-{day.year}" for day in sorted(dates, reverse=True)]
+
+
+def collect(client: httpx.Client, history: dict, mode: str = "recent", *,
+            year: int | None = None, max_pages: int = MAX_PAGES) -> dict:
+    if not 1 <= max_pages <= MAX_PAGES:
+        raise ValueError("invalid page budget")
+    if year is not None and (mode != "gaps" or not 2014 <= year <= 2100):
+        raise ValueError("year filter requires gaps mode and a supported year")
     errors: list[dict] = []
     urls: set[str] = set()
     if mode == "sample":
         urls.update(LIVE_SAMPLE_URLS)
+    elif mode == "gaps":
+        urls.update(gap_urls(history, year))
     else:
         try:
             urls.update(discover_links(fetch(client, ROOT)))
@@ -200,13 +219,14 @@ def collect(client: httpx.Client, history: dict, mode: str = "recent") -> dict:
     if mode == "historical":
         urls.update(date_urls(history))
     # Revisit known recent source pages, including articles absent from the hub.
-    if mode != "sample":
+    if mode not in {"sample", "gaps"}:
         urls.update(row["source_url"] for row in history["official_builds"]
                     if allowed_article(row["source_url"]) and (mode == "historical" or row["released_on"] >= "2026-01-01"))
     known = {(r["platform"], r["version"]): r for r in history["official_builds"]}
     candidates, matches, conflicts = [], [], []
     observed: dict[tuple[str, str], dict] = {}
-    for url in sorted(urls, reverse=True)[:MAX_PAGES]:
+    ordered_urls = gap_urls(history, year) if mode == "gaps" else sorted(urls, reverse=True)
+    for url in ordered_urls[:max_pages]:
         try:
             rows = fetch_article(client, url)
         except (httpx.HTTPError, ValueError) as error:
@@ -237,25 +257,32 @@ def collect(client: httpx.Client, history: dict, mode: str = "recent") -> dict:
     unresolved_community = [r for r in [*history.get("community_builds", []), *history.get("numbered_builds", [])] if (r["platform"], r["version"]) not in known and (r["platform"], r["version"]) not in observed]
     return {"schema_version": 1, "mode": mode, "catalog_version": history["catalog_version"],
             "retrieved_at": datetime.now(timezone.utc).isoformat(), "coverage": "partial",
-            "requested_pages": min(len(urls), MAX_PAGES), "page_limit_reached": len(urls) > MAX_PAGES,
+            "requested_pages": min(len(urls), max_pages), "page_limit_reached": len(urls) > max_pages,
+            "year_filter": year, "page_budget": max_pages,
+            "remaining_unrequested_pages": max(0, len(urls) - max_pages),
             "candidates": candidates, "matches": matches, "conflicts": conflicts,
             "unresolved_archive": unresolved, "unresolved_community": unresolved_community, "errors": errors}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=["recent", "historical", "sample"], default="recent")
+    parser.add_argument("--mode", choices=["recent", "historical", "sample", "gaps"], default="recent")
+    parser.add_argument("--year", type=int)
+    parser.add_argument("--max-pages", type=int, default=MAX_PAGES)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     with httpx.Client(timeout=12, headers={"User-Agent": "SimsModHealth-PatchHistory/1.0", "Accept": "text/html"}) as client:
-        report = collect(client, load_history(), args.mode)
+        report = collect(client, load_history(), args.mode, year=args.year, max_pages=args.max_pages)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({key: len(report[key]) for key in ("candidates", "matches", "conflicts", "unresolved_archive", "errors")}))
     if args.mode == "sample" and (report["errors"] or len(report["matches"]) != 4 or report["conflicts"]):
         raise SystemExit("Live publisher sample did not reproduce four verified builds")
     if not report["matches"] and not report["candidates"]:
-        raise SystemExit("No publisher builds could be parsed; report retained for diagnosis")
+        if args.mode == "gaps":
+            print("Research batch found no new publisher evidence; see errors and remaining gaps. This is not a coverage certification.")
+        else:
+            raise SystemExit("No publisher builds could be parsed; report retained for diagnosis")
 
 
 if __name__ == "__main__":

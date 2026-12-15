@@ -120,3 +120,28 @@ def test_separate_desktop_and_console_dates_are_not_confused():
     assert {row["released_on"] for row in rows} == {"2025-09-18"}
     with pytest.raises(ValueError, match="without explicit desktop"):
         parse_article(url, "<p>Console Update 9/23/2025</p><p>PC: 1.118.242.1030</p>")
+
+
+def test_gap_plan_only_requests_missing_platforms_and_respects_budget():
+    from app.sources.ea_patch_notes import gap_urls
+
+    history = {"catalog_version": "test", "archive": [], "official_builds": [
+        {"platform": "windows", "version": "1.1.1.1", "released_on": "2021-01-02", "source_url": URL}
+    ], "numbered_builds": [
+        {"platform": "windows", "version": "1.1.1.1", "released_on": "2021-01-02"},
+        {"platform": "mac", "version": "1.1.1.2", "released_on": "2021-10-02"},
+        {"platform": "windows", "version": "1.1.1.3", "released_on": "2021-02-02"},
+        {"platform": "windows", "version": "1.1.1.4", "released_on": "2020-01-02"}
+    ]}
+    assert gap_urls(history, 2021) == [ROOT + "/update-10-2-2021", ROOT + "/update-2-2-2021"]
+    requests = []
+    def handler(request):
+        requests.append(str(request.url))
+        return httpx.Response(200, text="<p>Update 10/2/2021 Mac: 1.1.1.2</p>", headers={"content-type":"text/html"})
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        report = collect(client, history, "gaps", year=2021, max_pages=1)
+    assert requests == [ROOT + "/update-10-2-2021"]
+    assert report["requested_pages"] == 1
+    assert report["remaining_unrequested_pages"] == 1
+    assert report["candidates"][0]["version"] == "1.1.1.2"
+    assert report["year_filter"] == 2021
