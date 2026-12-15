@@ -49,3 +49,7 @@ retention, resource caps and operational ownership remain to be configured.
 CI must verify container startup, migrations and HTTP readiness; no provider
 requests or real data are necessary in the smoke job. No deployment or
 production catalog population is claimed.
+
+## Game version history seed
+
+After migration, Compose runs the reviewed bundled publisher-only history import in a separate one-shot `patch-seed` service. API startup waits for it. `docker compose run --rm patch-seed` is idempotent and fails on conflicting publisher records without overwriting existing data. The historical collection workflow publishes staging evidence; it does not install a game update or mark any mod compatible. Deployment requires the approved production host, HTTPS proxy and credentials in the existing secret store. Do not expose PostgreSQL or invent a new deployment provider.

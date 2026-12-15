@@ -31,10 +31,16 @@ services:
     depends_on:
       db:
         condition: service_healthy
+  patch-seed:
+    <<: *registry
+    command: ["python", "-m", "app.services.game_patch_history", "--strict"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
   api:
     <<: *registry
     depends_on:
-      migrate:
+      patch-seed:
         condition: service_completed_successfully
     ports:
       - "127.0.0.1:${REGISTRY_PORT:-8000}:8000"

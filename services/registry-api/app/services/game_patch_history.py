@@ -60,7 +60,14 @@ def import_official_builds(session: Session) -> dict[str, int]:
 
 
 if __name__ == "__main__":
+    import argparse
     from app.db.session import SessionFactory
 
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--strict", action="store_true", help="Roll back on any conflict")
+    args = parser.parse_args()
     with SessionFactory.begin() as session:
-        print(json.dumps(import_official_builds(session), sort_keys=True))
+        result = import_official_builds(session)
+        print(json.dumps(result, sort_keys=True))
+        if args.strict and result["conflicts"]:
+            raise RuntimeError("Patch history conflicts require operator review")

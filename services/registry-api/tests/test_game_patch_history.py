@@ -16,7 +16,7 @@ def test_history_preserves_reported_precision_and_official_sources():
     keys = [(row["reported_date"], row["reported_version"]) for row in history["archive"]]
     assert len(set(keys)) == len(keys)
     assert any(row["reported_version"] == "1.113.297" for row in history["archive"])
-    assert len(history["official_builds"]) == 44
+    assert len(history["official_builds"]) == 93
     assert all(len(row["version"].split(".")) == 4 for row in history["official_builds"])
     assert len(history["community_builds"]) == 179
     assert {row["patch_number"] for row in history["numbered_patches"]} == set(range(1, 211))
@@ -30,12 +30,13 @@ def test_history_preserves_reported_precision_and_official_sources():
 
 def test_import_uses_existing_game_patch_model_idempotently(db_session):
     first = import_official_builds(db_session)
-    assert first["inserted"] == 44
+    assert first["inserted"] == 93
     second = import_official_builds(db_session)
-    assert second == {"inserted": 0, "existing": 44, "conflicts": 0}
+    assert second == {"inserted": 0, "existing": 93, "conflicts": 0}
     builds = list(db_session.scalars(select(GamePatch)))
-    assert len(builds) == 44
+    assert len(builds) == 93
     assert {row.platform for row in builds} == {"windows", "mac"}
+    assert any(row.normalized_version == "1.4.103.1210" and row.platform == "mac" for row in builds)
     assert any(row.normalized_version == "1.130.84.1020" for row in builds)
     assert not any(row.normalized_version == "1.113.297" for row in builds)
     assert not any(row.normalized_version == "1.7.65.1020" for row in builds)
