@@ -20,6 +20,10 @@ export type DurableOnboardingState = { seen: boolean; configured: boolean; needs
 export async function loadDurableOnboarding(): Promise<DurableOnboardingState> {
   return invoke<DurableOnboardingState>("get_onboarding_state");
 }
+export function initialGuideStep(state: DurableOnboardingState, legacySeen = false): 1 | 2 | null {
+  if (state.needsRepair) return 2;
+  return state.seen || state.configured || legacySeen ? null : 1;
+}
 export async function persistOnboardingSeen() {
   if (isTauri()) await invoke("mark_onboarding_seen");
   markOnboardingSeen();

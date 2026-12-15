@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
-import { Onboarding, loadDurableOnboarding, persistOnboardingSeen, onboardingSeen } from "./features/setup/Onboarding";
+import { Onboarding, initialGuideStep, loadDurableOnboarding, persistOnboardingSeen, onboardingSeen } from "./features/setup/Onboarding";
 import { AppShell } from "./components/layout/AppShell";
 import { DiscoverPage } from "./features/discover/DiscoverPage";
 import { HealthPage, type HealthTab } from "./features/health/HealthPage";
@@ -73,22 +73,25 @@ function App() {
     let active = true;
     void loadDurableOnboarding().then(state => {
       if (!active || guideInteracted.current) return;
-      if (state.needsRepair) { setGuideStep(2); setGuide(true); }
-      else if (!state.seen && !state.configured) setGuide(true);
+      const legacySeen = onboardingSeen();
+      const step = initialGuideStep(state, legacySeen);
+      if (step !== null) { setGuideStep(step); setGuide(true); }
+      else if (!state.seen && (legacySeen || state.configured)) void persistOnboardingSeen().catch(error => console.error("Could not migrate guide state", error));
     }).catch(() => {
       if (active && !guideInteracted.current && !onboardingSeen()) setGuide(true);
     });
     return () => { active = false; };
   }, []);
   const openGuide = (step: 1 | 2 = 1) => { guideInteracted.current = true; setGuideStep(step); setGuide(true); };
-  const closeGuide = () => {
+  const closeGuide = async () => {
     guideInteracted.current = true;
-    void persistOnboardingSeen().catch(error => console.error("Could not save guide state", error));
+    try { await persistOnboardingSeen(); }
+    catch (error) { console.error("Could not save guide state", error); }
     setGuide(false); setOverviewRevision(n => n + 1);
   };
   const openHealth = (tab: HealthTab = "all") => { setHealthTab(tab); setSurface("Health"); };
-  const finishGuide = (destination: "Overview" | "Health" | "Updates") => {
-    closeGuide();
+  const finishGuide = async (destination: "Overview" | "Health" | "Updates") => {
+    await closeGuide();
     if (destination === "Overview") setSurface("Overview");
     else openHealth(destination === "Updates" ? "updates" : "all");
   };

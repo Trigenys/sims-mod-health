@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Onboarding, markOnboardingSeen, onboardingSeen } from "./Onboarding";
+import { Onboarding, initialGuideStep, markOnboardingSeen, onboardingSeen } from "./Onboarding";
 import { overviewVisualFixture } from "../overview/overview.visual";
 import type { OverviewGateway } from "../overview/overview.gateway";
 
@@ -10,6 +10,12 @@ beforeEach(() => {
   HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
 });
 describe("Onboarding", () => {
+  it("does not reopen the guide after an upgrade when saved paths are valid", () => {
+    expect(initialGuideStep({seen: false, configured: true, needsRepair: false})).toBeNull();
+    expect(initialGuideStep({seen: true, configured: false, needsRepair: false})).toBeNull();
+    expect(initialGuideStep({seen: true, configured: false, needsRepair: true})).toBe(2);
+    expect(initialGuideStep({seen: false, configured: false, needsRepair: false})).toBe(1);
+  });
   it("reuses a completed inventory and routes directly to updates", async () => {
     const gateway: OverviewGateway = { load: vi.fn().mockResolvedValue({...overviewVisualFixture, hasInstallation: true, gameVersion: "1.128.90.1030", scan: {...overviewVisualFixture.scan, status: "completed"}}), scanCurrent: vi.fn(), scanSelected: vi.fn(), subscribeProgress: vi.fn() };
     const finish = vi.fn();

@@ -26,13 +26,16 @@ pub(crate) struct CachedManifest {
 pub(crate) fn load_latest_local_state(
     connection: &Connection,
 ) -> Result<Option<LocalGameContentState>, String> {
+    let selected = crate::setup_state::selected_program_root(connection)
+        .map_err(|error| error.to_string())?;
     let installation = connection
         .query_row(
             "SELECT id, game_version, sentinel_json
              FROM game_content_installations
+             WHERE (?1 IS NULL OR install_root = ?1)
              ORDER BY (provider_evidence = 'manual') DESC, last_seen_at DESC, id DESC
              LIMIT 1",
-            [],
+            [selected],
             |row| {
                 Ok((
                     row.get::<_, i64>(0)?,
