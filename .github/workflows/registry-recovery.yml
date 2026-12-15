@@ -1,0 +1,49 @@
+name: Registry backup and recovery
+on:
+  pull_request:
+    paths:
+      - "services/registry-api/scripts/backup-registry.sh"
+      - ".github/workflows/registry-recovery.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  restore-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: services/registry-api
+    steps:
+      - uses: actions/checkout@v7
+      - name: Backup, restore and compare exact patch records
+        shell: bash
+        run: |
+          set -euo pipefail
+          export REGISTRY_DB_PASSWORD="$(openssl rand -hex 32)"
+          export REGISTRY_PORT=18080
+          recovery="smh-recovery-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          backup="$(mktemp -d)"
+          chmod 700 "$backup"
+          trap 'docker rm -f "$recovery" >/dev/null 2>&1 || true; docker compose down -v --remove-orphans; rm -rf "$backup"' EXIT
+          docker compose up -d --build --wait --wait-timeout 240
+          bash scripts/backup-registry.sh "$backup"
+          (cd "$backup" && sha256sum --check -- *.sha256)
+          dump="$(find "$backup" -maxdepth 1 -name '*.dump' -print -quit)"
+          test -n "$dump"
+          # Dedicated fresh instance; no host port, no network, no production data.
+          docker run -d --network none --name "$recovery" -e POSTGRES_USER=registry -e POSTGRES_DB=sims_mod_health -e POSTGRES_PASSWORD="$REGISTRY_DB_PASSWORD" postgres:17-alpine
+          for i in $(seq 1 60); do
+            if docker exec "$recovery" pg_isready -h 127.0.0.1 -U registry -d sims_mod_health >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          docker exec "$recovery" pg_isready -h 127.0.0.1 -U registry -d sims_mod_health
+          docker exec -i "$recovery" pg_restore --exit-on-error --no-owner --no-acl -U registry -d sims_mod_health < "$dump"
+          sql="SELECT normalized_version, platform, released_at::text FROM game_patches ORDER BY normalized_version,platform"
+          docker compose exec -T db psql -U registry -d sims_mod_health -Atc "$sql" > "$backup/source.txt"
+          docker exec "$recovery" psql -U registry -d sims_mod_health -Atc "$sql" > "$backup/restored.txt"
+          test -s "$backup/source.txt"
+          cmp "$backup/source.txt" "$backup/restored.txt"
+          expected="$(python -c 'import json; print(len(json.load(open("app/data/game_patch_history.json"))["official_builds"]))')"
+          test "$(wc -l < "$backup/restored.txt")" -eq "$expected"
+          echo "REGISTRY_RESTORE_OK builds=$expected"
