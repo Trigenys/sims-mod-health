@@ -160,7 +160,7 @@ pub(crate) fn latest_game_content_version(
             "SELECT game_version
              FROM game_content_installations
              WHERE game_version IS NOT NULL
-             ORDER BY last_seen_at DESC, id DESC
+             ORDER BY (provider_evidence = 'manual') DESC, last_seen_at DESC, id DESC
              LIMIT 1",
             [],
             |row| row.get::<_, String>(0),

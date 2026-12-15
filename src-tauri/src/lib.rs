@@ -23,6 +23,7 @@ mod privacy;
 mod registry;
 mod registry_downloads;
 mod scanner;
+mod setup_state;
 mod source_bindings;
 mod storage;
 mod ts4script;
@@ -61,13 +62,35 @@ fn health() -> &'static str {
 }
 
 #[tauri::command]
-fn discover_sims_installations() -> Vec<InstallationCandidate> {
-    game::discover_installations()
+fn discover_sims_installations(
+    state: State<'_, AppState>,
+) -> Result<Vec<InstallationCandidate>, String> {
+    setup_state::discover_users(&state.database_path)
 }
 
 #[tauri::command]
 fn inspect_sims_installation(path: String) -> ManualInspection {
     game::inspect_manual_path(&PathBuf::from(path))
+}
+
+#[tauri::command]
+fn select_sims_installation(
+    state: State<'_, AppState>,
+    path: String,
+) -> Result<ManualInspection, String> {
+    setup_state::select_user(&state.database_path, &PathBuf::from(path))
+}
+
+#[tauri::command]
+fn get_onboarding_state(
+    state: State<'_, AppState>,
+) -> Result<setup_state::OnboardingState, String> {
+    setup_state::onboarding_state(&state.database_path)
+}
+
+#[tauri::command]
+fn mark_onboarding_seen(state: State<'_, AppState>) -> Result<(), String> {
+    setup_state::mark_seen(&state.database_path)
 }
 
 #[tauri::command]
@@ -969,6 +992,9 @@ pub fn run() {
             health,
             discover_sims_installations,
             inspect_sims_installation,
+            select_sims_installation,
+            get_onboarding_state,
+            mark_onboarding_seen,
             refresh_game_content_inventory,
             inspect_game_content_installation,
             select_game_content_installation,

@@ -12,9 +12,9 @@ $oldSchema = 9
 $oldLabel = 'beta.6'
 if ($PreviousMsi) {
     $old = $PreviousMsi
-    $expected = 'b67c00a3fb6dff5d0102e8a144fc863a46f6b216bce1dbf13648b5e64ebf17fd'
+    $expected = 'd87913e5e945b592d5376a05bd2ed956702d978c206b1fbc3e31ee902f879e26'
     $oldSchema = 14
-    $oldLabel = 'beta.8'
+    $oldLabel = 'beta.9'
 } else {
     Invoke-WebRequest -Uri $url -OutFile $old
 }
@@ -110,6 +110,10 @@ function Launch-And-Close([int]$Version) {
     }
 }
 $fixture = Join-Path $env:RUNNER_TEMP 'smh-migration-fixture'
+$game = Join-Path $fixture 'Custom game'
+New-Item -ItemType Directory -Path (Join-Path $game 'Game/Bin'), (Join-Path $game 'Data/Client') -Force | Out-Null
+[IO.File]::WriteAllBytes((Join-Path $game 'Game/Bin/TS4_x64.exe'), [byte[]](1,2,3))
+Set-Content -LiteralPath (Join-Path $game 'Game/Bin/Default.ini') -Value "[Version]`ngameversion = 1.119.0.0" -Encoding ascii
 $mods = Join-Path $fixture 'Mods'
 New-Item -ItemType Directory -Path $mods -Force | Out-Null
 $payload = Join-Path $mods 'preserve.package'
@@ -131,6 +135,10 @@ c.execute("insert into installations(id,game_root,mods_root,platform,game_versio
 c.execute("insert into local_files(id,installation_id,relative_path,file_kind) values(9001,9001,'preserve.package','package')")
 c.execute("insert into fingerprints(local_file_id,kind,value,algorithm_version,computed_at) values(9001,'sha256',?,'sha256-v1','now')",(digest.lower(),))
 c.execute("insert into preferences(key,value_json,updated_at) values('beta-migration-fixture','true','now')")
+if int(old_schema)==14:
+    import pathlib
+    game=str(pathlib.Path(root)/'Custom game')
+    c.execute("insert into game_content_installations(install_root,provider,provider_evidence,game_version,version_evidence_kind,version_confidence,sentinel_json,first_seen_at,last_seen_at) values(?,'unknown','manual','1.119.0.0','default_ini','definitive','[]','now','now')",(game,))
 c.commit()
 c.close()
 '@ | python - $db $fixture $mods $before $oldSchema
@@ -151,6 +159,9 @@ assert not c.execute("pragma foreign_key_check").fetchall()
 assert c.execute("select relative_path from local_files where id=9001").fetchone()==('preserve.package',)
 assert c.execute("select value_json from preferences where key='beta-migration-fixture'").fetchone()==('true',)
 assert c.execute("select value from fingerprints where local_file_id=9001").fetchone()==(sys.argv[2].lower(),)
+if int(sys.argv[3])==14:
+    root=c.execute("select game_root from installations where id=9001").fetchone()[0]
+    assert c.execute("select install_root from game_content_installations where provider_evidence='manual'").fetchone()==(str(pathlib.Path(root)/'Custom game'),)
 c.close()
 old_schema=int(sys.argv[3])
 if old_schema==9:
@@ -163,7 +174,7 @@ if old_schema==9:
     print("BETA6_DIRECT_UPGRADE_OK schema=9->14 backup=verified data=preserved")
 else:
     assert old_schema==14
-    print("BETA8_DIRECT_UPGRADE_OK schema=14->14 data=preserved")
+    print("BETA9_DIRECT_UPGRADE_OK schema=14->14 data=preserved")
 '@ | python - $db $before $oldSchema
 if ($LASTEXITCODE -ne 0) { throw 'Migrated data or pre-upgrade backup verification failed' }
 if ((Get-FileHash -LiteralPath $payload -Algorithm SHA256).Hash -ne $before) { throw 'Mods bytes changed' }

@@ -30,7 +30,7 @@ pub(crate) fn load_latest_local_state(
         .query_row(
             "SELECT id, game_version, sentinel_json
              FROM game_content_installations
-             ORDER BY id DESC
+             ORDER BY (provider_evidence = 'manual') DESC, last_seen_at DESC, id DESC
              LIMIT 1",
             [],
             |row| {

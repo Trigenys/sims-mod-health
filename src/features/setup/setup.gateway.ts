@@ -64,7 +64,7 @@ async function pickDirectory(title: string) {
 }
 
 async function inspectUserPath(path: string): Promise<UserInstallationCandidate> {
-  const result = await invoke<ManualUserInspection>("inspect_sims_installation", { path });
+  const result = await invoke<ManualUserInspection>("select_sims_installation", { path });
   if (result.status === "unavailable") {
     throw new Error(result.reason);
   }

@@ -213,8 +213,13 @@ pub(crate) trait PackInventoryProbe {
 pub(crate) fn refresh_and_persist_game_content(
     database_path: &Path,
 ) -> Result<GameContentSnapshot, String> {
-    let snapshot = discover_game_content();
     let connection = storage::open(database_path).map_err(|error| error.to_string())?;
+    let snapshot = match crate::setup_state::saved_program_root(&connection)? {
+        Some(root) => GameContentSnapshot {
+            installations: inspect_game_content_path(&root).into_iter().collect(),
+        },
+        None => discover_game_content(),
+    };
     SqliteGameContentRepository::new(&connection)
         .persist_snapshot(&snapshot)
         .map_err(|error| error.to_string())?;
@@ -263,11 +268,18 @@ pub(crate) fn persist_game_content_path(
     let snapshot = GameContentSnapshot {
         installations: vec![installation.clone()],
     };
-    let connection = storage::open(database_path).map_err(|error| error.to_string())?;
-    SqliteGameContentRepository::new(&connection)
+    let mut connection = storage::open(database_path).map_err(|error| error.to_string())?;
+    let transaction = connection.transaction().map_err(|error| error.to_string())?;
+    SqliteGameContentRepository::new(&transaction)
         .persist_snapshot(&snapshot)
         .map_err(|error| error.to_string())?;
+    crate::setup_state::write(&transaction, crate::setup_state::PROGRAM_ROOT, &installation.install_root)?;
+    transaction.commit().map_err(|error| error.to_string())?;
     Ok(installation)
+}
+
+pub(crate) fn valid_game_content_path(path: &Path) -> bool {
+    is_game_install_root(path)
 }
 
 pub(crate) fn inspect_game_content_path(path: &Path) -> Result<GameContentInstallation, String> {

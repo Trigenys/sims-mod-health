@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
-import { Onboarding, markOnboardingSeen, onboardingSeen } from "./features/setup/Onboarding";
+import { Onboarding, loadDurableOnboarding, persistOnboardingSeen, onboardingSeen } from "./features/setup/Onboarding";
 import { AppShell } from "./components/layout/AppShell";
 import { DiscoverPage } from "./features/discover/DiscoverPage";
 import { HealthPage, type HealthTab } from "./features/health/HealthPage";
@@ -66,9 +66,26 @@ function App() {
   const [healthTab, setHealthTab] = useState(initialHealthTab);
   const [overviewRevision, setOverviewRevision] = useState(0);
   const [guideStep, setGuideStep] = useState<1 | 2>(1);
-  const [guide, setGuide] = useState(() => params.get("visual") === "onboarding" || (isTauri() && !onboardingSeen()));
-  const openGuide = (step: 1 | 2 = 1) => { setGuideStep(step); setGuide(true); };
-  const closeGuide = () => { markOnboardingSeen(); setGuide(false); setOverviewRevision(n => n + 1); };
+  const [guide, setGuide] = useState(() => params.get("visual") === "onboarding");
+  const guideInteracted = useRef(false);
+  useEffect(() => {
+    if (!isTauri() || new URLSearchParams(window.location.search).has("visual")) return;
+    let active = true;
+    void loadDurableOnboarding().then(state => {
+      if (!active || guideInteracted.current) return;
+      if (state.needsRepair) { setGuideStep(2); setGuide(true); }
+      else if (!state.seen && !state.configured) setGuide(true);
+    }).catch(() => {
+      if (active && !guideInteracted.current && !onboardingSeen()) setGuide(true);
+    });
+    return () => { active = false; };
+  }, []);
+  const openGuide = (step: 1 | 2 = 1) => { guideInteracted.current = true; setGuideStep(step); setGuide(true); };
+  const closeGuide = () => {
+    guideInteracted.current = true;
+    void persistOnboardingSeen().catch(error => console.error("Could not save guide state", error));
+    setGuide(false); setOverviewRevision(n => n + 1);
+  };
   const openHealth = (tab: HealthTab = "all") => { setHealthTab(tab); setSurface("Health"); };
   const finishGuide = (destination: "Overview" | "Health" | "Updates") => {
     closeGuide();

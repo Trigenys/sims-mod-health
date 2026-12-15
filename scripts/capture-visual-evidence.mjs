@@ -308,6 +308,8 @@ try {
     if (testCase.path.includes("visual=onboarding")) {
       await page.getByRole("button", { name: "Commencer", exact: true }).click();
       await page.getByRole("heading", { name: "Connecter le jeu et analyser" }).waitFor();
+      const setupOverflow = await page.locator("dialog[open]").evaluate(el => el.scrollWidth > el.clientWidth + 1);
+      if (setupOverflow) throw new Error(testCase.name + " onboarding setup horizontally overflows");
       await page.screenshot({ path: outputDir + "/" + testCase.name + "-setup.png" });
       await page.getByRole("button", { name: "Passer pour l’instant" }).click();
       await page.locator("dialog[open]").waitFor({ state: "hidden" });

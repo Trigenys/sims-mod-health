@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import brandLogo from "../../assets/brand-logo.svg";
 import { Button } from "../../components/ui/Button";
 import { useI18n } from "../../i18n/i18n";
@@ -13,6 +14,15 @@ export function onboardingSeen() {
 }
 export function markOnboardingSeen() {
   try { localStorage.setItem(onboardingKey, "seen"); } catch { /* optional UI preference */ }
+}
+
+export type DurableOnboardingState = { seen: boolean; configured: boolean; needsRepair: boolean };
+export async function loadDurableOnboarding(): Promise<DurableOnboardingState> {
+  return invoke<DurableOnboardingState>("get_onboarding_state");
+}
+export async function persistOnboardingSeen() {
+  if (isTauri()) await invoke("mark_onboarding_seen");
+  markOnboardingSeen();
 }
 
 export function Onboarding({ onClose, onFinish, gateway = overviewGateway, setup = setupGateway, initialStep = 1 }: {

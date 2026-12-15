@@ -36,7 +36,7 @@ pub(crate) fn latest_provider_installation(
         .query_row(
             "SELECT id, provider, game_version
              FROM game_content_installations
-             ORDER BY last_seen_at DESC, id DESC
+             ORDER BY (provider_evidence = 'manual') DESC, last_seen_at DESC, id DESC
              LIMIT 1",
             [],
             |row| {

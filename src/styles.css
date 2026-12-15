@@ -4323,3 +4323,13 @@ body {
   .health-metric, .guided-metric { padding-inline: 8px; }
   .health-table th, .health-table td { padding-inline: 7px; }
 }
+
+/* Setup dialog: no implicit third track when its decorative icon is hidden. */
+.onboarding-dialog { max-width: calc(100vw - 32px); }
+.onboarding-dialog .setup-panel--compact, .onboarding-dialog .setup-panel--compact > * { min-width: 0; }
+.onboarding-dialog .setup-panel--compact .setup-panel__intro { grid-template-columns: minmax(0, 1fr) minmax(0, 9rem); }
+.onboarding-dialog .setup-panel--compact .setup-step { grid-template-columns: 30px minmax(0, 1fr) minmax(0, 10rem); }
+.onboarding-dialog .setup-panel--compact .setup-step > .button { grid-column: 3; }
+.onboarding-dialog .setup-panel--compact .button { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.onboarding-dialog .setup-panel--compact .setup-panel__footer { flex-wrap: wrap; }
+.onboarding-dialog .setup-panel--compact .setup-panel__footer > div { min-width: 0; flex: 1 1 200px; }
