@@ -84,6 +84,14 @@ def parse_article(url: str, html: str) -> list[dict]:
     visible = "".join(ch for ch in unicodedata.normalize("NFKC", visible) if unicodedata.category(ch) != "Cf")
     if re.search(r"we (?:are|'re) sorry, we can't seem to find the page", visible, re.I):
         raise ValueError("publisher soft 404")
+    # An EA article can contain consecutive desktop and console update dates.
+    # A console-only date must never be attached to a PC/Mac build.
+    console_date = re.compile(r"\bConsole\s+" + DATE.pattern, re.I)
+    desktop_date = re.compile(r"\b(?:PC\s*/\s*Mac|PC|Windows|Mac)\s+" + DATE.pattern, re.I)
+    if console_date.search(visible):
+        if not desktop_date.search(visible):
+            raise ValueError("console date without explicit desktop date")
+        visible = console_date.sub(" ", visible)
     dates = sorted([(match, False) for match in DATE.finditer(visible)] + [(match, True) for match in DATE_FR.finditer(visible)], key=lambda item: item[0].start())
     if not dates:
         raise ValueError("explicit update date missing")

@@ -110,3 +110,13 @@ def test_french_publisher_date_and_reviewed_alias_scope():
     assert not allowed_article("https://www.ea.com/games/battlefield/news/update-1-1-2021")
     assert not allowed_article(url + "?redirect=evil")
     assert not allowed_article(url.replace("www.ea.com", "example.com"))
+
+
+def test_separate_desktop_and_console_dates_are_not_confused():
+    url = ROOT + "/update-9-18-2025"
+    html = "<p>PC/Mac Update 9/18/2025</p><p>Console Update 9/23/2025</p><p>PC: 1.118.242.1030 / Mac: 1.118.242.1230</p>"
+    rows = parse_article(url, html)
+    assert len(rows) == 2
+    assert {row["released_on"] for row in rows} == {"2025-09-18"}
+    with pytest.raises(ValueError, match="without explicit desktop"):
+        parse_article(url, "<p>Console Update 9/23/2025</p><p>PC: 1.118.242.1030</p>")
