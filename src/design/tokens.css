@@ -8,41 +8,41 @@
    * Keep these semantic names stable so existing real-data surfaces can
    * migrate visually without changing their data contracts.
    */
-  --color-bg: #f6f5fc;
-  --color-sidebar: #eeedf9;
+  --color-bg: #f7f9ff;
+  --color-sidebar: #edf3ff;
   --color-field: #ffffff;
   --color-score-center: #ffffff;
   --color-surface: #ffffff;
-  --color-surface-hover: #f0eefb;
-  --color-surface-raised: #eeedf8;
-  --color-surface-active: #e6e2fc;
-  --color-surface-control: #f5f4fb;
-  --color-surface-avatar: #e9e6fa;
-  --color-surface-badge: #efedf8;
-  --color-score-track: #dddcee;
-  --color-line: #deddec;
-  --color-line-strong: #ccc9e2;
-  --color-line-hover: #9d94c9;
+  --color-surface-hover: #f4f8ff;
+  --color-surface-raised: #eff4ff;
+  --color-surface-active: #e1f6ec;
+  --color-surface-control: #f4f7fb;
+  --color-surface-avatar: #e7edf7;
+  --color-surface-badge: #edf2f7;
+  --color-score-track: #d7e1ec;
+  --color-line: #dbe3ec;
+  --color-line-strong: #c7d2df;
+  --color-line-hover: #9fb3aa;
 
-  --color-text: #171832;
-  --color-text-control: #28283f;
-  --color-muted: #55586e;
-  --color-nav: #484960;
-  --color-faint: #686c82;
-  --color-placeholder: #777b90;
+  --color-text: #0b1c30;
+  --color-text-control: #17283d;
+  --color-muted: #526174;
+  --color-nav: #435267;
+  --color-faint: #718096;
+  --color-placeholder: #8b98a9;
   --color-on-accent: #ffffff;
 
-  --color-accent: #5944c6;
-  --color-accent-hover: #4935b8;
-  --color-accent-strong: #4532a5;
+  --color-accent: #059669;
+  --color-accent-hover: #047857;
+  --color-accent-strong: #006948;
   --color-healthy: #059669;
   --color-update: #4f46e5;
   --color-warning: #d97706;
   --color-danger: #e11d48;
 
-  --color-accent-soft: #eeebff;
-  --color-accent-wash: #f5f2ff;
-  --color-accent-glow: rgba(126, 111, 235, 0.18);
+  --color-accent-soft: #ecfdf5;
+  --color-accent-wash: #f0fdf4;
+  --color-accent-glow: rgba(16, 185, 129, 0.12);
   --color-healthy-ring: rgba(5, 150, 105, 0.12);
   --color-update-soft: #eef2ff;
   --color-update-avatar: #e0e7ff;
@@ -70,7 +70,7 @@
   --space-12: 44px;
 
   --motion-fast: 150ms;
-  --focus-ring: 0 0 0 4px rgba(101, 80, 207, 0.24);
+  --focus-ring: 0 0 0 4px rgba(5, 150, 105, 0.18);
   --shadow-soft: 0 4px 18px -5px rgba(15, 23, 42, 0.12);
-  --shadow-lifted: 0 14px 34px -16px rgba(88, 65, 180, 0.20);
+  --shadow-lifted: 0 14px 34px -16px rgba(5, 150, 105, 0.26);
 }
