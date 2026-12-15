@@ -459,10 +459,35 @@ function AppearanceSettings() {
 }
 
 function PathRow({ label, value }: { label: string; value: string }) {
+  const { t } = useI18n();
+  const [copied, setCopied] = useState(false);
+  const looksLikePath = value.includes("\\") || value.includes("/");
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* clipboard may be unavailable */
+    }
+  };
   return (
     <div className="settings-path-row">
       <span>{label}</span>
-      <code>{value}</code>
+      <div className="smh-file-row__path">
+        <code title={value}>{value}</code>
+        {looksLikePath && (
+          <button
+            type="button"
+            className="path-copy"
+            onClick={() => void copy()}
+            aria-label={t("Copy file path")}
+            title={t("Copy file path")}
+          >
+            <LineIcon name={copied ? "check" : "copy"} size={15} />
+          </button>
+        )}
+      </div>
     </div>
   );
 }
