@@ -271,7 +271,9 @@ pub(crate) fn persist_game_content_path(
         installations: vec![installation.clone()],
     };
     let mut connection = storage::open(database_path).map_err(|error| error.to_string())?;
-    let transaction = connection.transaction().map_err(|error| error.to_string())?;
+    let transaction = connection
+        .transaction()
+        .map_err(|error| error.to_string())?;
     SqliteGameContentRepository::new(&transaction)
         .persist_snapshot(&snapshot)
         .map_err(|error| error.to_string())?;
