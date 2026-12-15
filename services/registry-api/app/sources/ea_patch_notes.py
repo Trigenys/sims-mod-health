@@ -1,0 +1,181 @@
+"""Bounded publisher-only collection. Stage candidates, never mutate production."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import unicodedata
+from datetime import date, datetime, timezone
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
+
+import httpx
+
+from app.services.game_patch_history import load_history
+
+ROOT = "https://www.ea.com/games/the-sims/the-sims-4/news"
+MAX_BYTES = 4_000_000
+MAX_PAGES = 240
+ARTICLE = re.compile(r"^/(?:en/|en-us/)?games/the-sims/the-sims-4/news/update-\d{1,2}-\d{1,2}-\d{2,4}/?$")
+DATE = re.compile(r"\bUpdate\s*:?\s*(\d{1,2})\s*/\s*(\d{1,2})\s*/\s*(\d{4})\b", re.I)
+BUILD = re.compile(r"\b(PC|Windows|Mac)\s*[:\-–]?\s*(1\.\d+\.\d+\.\d+)\b", re.I)
+
+
+def allowed_article(url: str) -> bool:
+    p = urlsplit(url)
+    return p.scheme == "https" and p.netloc == "www.ea.com" and not p.query and not p.fragment and bool(ARTICLE.fullmatch(p.path))
+
+
+class Page(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.hidden = 0
+        self.text: list[str] = []
+        self.links: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in {"script", "style", "template", "noscript"}:
+            self.hidden += 1
+        if tag == "a" and not self.hidden:
+            href = dict(attrs).get("href")
+            if href:
+                self.links.append(href)
+
+    def handle_endtag(self, tag):
+        if tag in {"script", "style", "template", "noscript"} and self.hidden:
+            self.hidden -= 1
+
+    def handle_data(self, data):
+        if not self.hidden:
+            self.text.append(data)
+
+
+def parse_page(html: str) -> Page:
+    page = Page()
+    page.feed(html)
+    return page
+
+
+def discover_links(html: str) -> set[str]:
+    return {url for href in parse_page(html).links if allowed_article(url := urljoin(ROOT + "/", href))}
+
+
+def parse_article(url: str, html: str) -> list[dict]:
+    if not allowed_article(url):
+        raise ValueError("unapproved publisher article URL")
+    visible = " ".join(parse_page(html).text)
+    visible = "".join(ch for ch in unicodedata.normalize("NFKC", visible) if unicodedata.category(ch) != "Cf")
+    match = DATE.search(visible)
+    if not match:
+        raise ValueError("explicit update date missing")
+    m, day, y = map(int, match.groups())
+    released = date(y, m, day).isoformat()
+    # Restrict extraction to header immediately after the explicit update date.
+    # Do not mistake versions mentioned in the article body for release builds.
+    header = visible[match.end():match.end() + 400]
+    matches = list(BUILD.finditer(header))
+    if not matches or matches[0].start() > 80:
+        raise ValueError("explicit platform build missing")
+    found: dict[str, str] = {}
+    for entry in matches:
+        platform = "mac" if entry[1].lower() == "mac" else "windows"
+        if platform in found and found[platform] != entry[2]:
+            raise ValueError("conflicting platform builds in header")
+        found[platform] = entry[2]
+    return [
+        {"platform": platform, "version": version, "released_on": released,
+         "source_url": url, "page_sha256": hashlib.sha256(html.encode("utf-8")).hexdigest()}
+        for platform, version in sorted(found.items())
+    ]
+
+
+def date_urls(history: dict) -> set[str]:
+    result = set()
+    for entry in history["archive"]:
+        day = date.fromisoformat(entry["reported_date"])
+        result.add(f"{ROOT}/update-{day.month}-{day.day}-{day.year}")
+    return result
+
+
+def fetch(client: httpx.Client, url: str) -> str:
+    if url != ROOT and not allowed_article(url):
+        raise ValueError("unapproved URL")
+    with client.stream("GET", url, follow_redirects=False) as response:
+        response.raise_for_status()
+        if "html" not in response.headers.get("content-type", "").lower():
+            raise ValueError("unexpected content type")
+        chunks = bytearray()
+        for chunk in response.iter_bytes():
+            chunks.extend(chunk)
+            if len(chunks) > MAX_BYTES:
+                raise ValueError("page size limit exceeded")
+        return chunks.decode(response.encoding or "utf-8", errors="replace")
+
+
+def collect(client: httpx.Client, history: dict, mode: str = "recent") -> dict:
+    errors: list[dict] = []
+    urls: set[str] = set()
+    try:
+        urls.update(discover_links(fetch(client, ROOT)))
+    except (httpx.HTTPError, ValueError) as error:
+        errors.append({"url": ROOT, "reason": str(error)})
+    if mode == "historical":
+        urls.update(date_urls(history))
+    # Revisit known recent source pages, including articles absent from the hub.
+    urls.update(row["source_url"] for row in history["official_builds"]
+                if allowed_article(row["source_url"]) and (mode == "historical" or row["released_on"] >= "2026-01-01"))
+    known = {(r["platform"], r["version"]): r for r in history["official_builds"]}
+    candidates, matches, conflicts = [], [], []
+    observed: dict[tuple[str, str], dict] = {}
+    for url in sorted(urls, reverse=True)[:MAX_PAGES]:
+        try:
+            rows = parse_article(url, fetch(client, url))
+        except (httpx.HTTPError, ValueError) as error:
+            errors.append({"url": url, "reason": str(error)})
+            continue
+        for row in rows:
+            key = row["platform"], row["version"]
+            previous = known.get(key) or observed.get(key)
+            if previous:
+                if previous["released_on"] != row["released_on"]:
+                    conflicts.append({"existing": previous, "observed": row})
+                else:
+                    matches.append(row)
+            else:
+                candidates.append(row)
+                observed[key] = row
+    # Different builds for a platform on one date require review, even if both
+    # are real hotfixes. Preserve each observation rather than choose a winner.
+    by_day: dict[tuple[str, str], list[dict]] = {}
+    for row in [*known.values(), *candidates]:
+        by_day.setdefault((row["platform"], row["released_on"]), []).append(row)
+    for rows in by_day.values():
+        if len({r["version"] for r in rows}) > 1:
+            conflicts.append({"same_day_builds": rows})
+    represented = {r["version"].rsplit(".", 1)[0] for r in [*known.values(), *candidates]}
+    unresolved = [r for r in history["archive"] if r["reported_version"] not in represented and r["reported_version"].rsplit(".", 1)[0] not in represented]
+    return {"schema_version": 1, "mode": mode, "catalog_version": history["catalog_version"],
+            "retrieved_at": datetime.now(timezone.utc).isoformat(), "coverage": "partial",
+            "requested_pages": min(len(urls), MAX_PAGES), "page_limit_reached": len(urls) > MAX_PAGES,
+            "candidates": candidates, "matches": matches, "conflicts": conflicts,
+            "unresolved_archive": unresolved, "errors": errors}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mode", choices=["recent", "historical"], default="recent")
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    with httpx.Client(timeout=12, headers={"User-Agent": "SimsModHealth-PatchHistory/1.0", "Accept": "text/html"}) as client:
+        report = collect(client, load_history(), args.mode)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(json.dumps({key: len(report[key]) for key in ("candidates", "matches", "conflicts", "unresolved_archive", "errors")}))
+    if not report["matches"] and not report["candidates"]:
+        raise SystemExit("No publisher builds could be parsed; report retained for diagnosis")
+
+
+if __name__ == "__main__":
+    main()

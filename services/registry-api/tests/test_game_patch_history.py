@@ -16,18 +16,18 @@ def test_history_preserves_reported_precision_and_official_sources():
     keys = [(row["reported_date"], row["reported_version"]) for row in history["archive"]]
     assert len(set(keys)) == len(keys)
     assert any(row["reported_version"] == "1.113.297" for row in history["archive"])
-    assert len(history["official_builds"]) == 20
+    assert len(history["official_builds"]) == 40
     assert all(len(row["version"].split(".")) == 4 for row in history["official_builds"])
     assert TestClient(app).get("/v1/game-content/patch-history").json() == history
 
 
 def test_import_uses_existing_game_patch_model_idempotently(db_session):
     first = import_official_builds(db_session)
-    assert first["inserted"] == 20
+    assert first["inserted"] == 40
     second = import_official_builds(db_session)
-    assert second == {"inserted": 0, "existing": 20, "conflicts": 0}
+    assert second == {"inserted": 0, "existing": 40, "conflicts": 0}
     builds = list(db_session.scalars(select(GamePatch)))
-    assert len(builds) == 20
+    assert len(builds) == 40
     assert {row.platform for row in builds} == {"windows", "mac"}
     assert any(row.normalized_version == "1.130.84.1020" for row in builds)
     assert not any(row.normalized_version == "1.113.297" for row in builds)

@@ -1,0 +1,3 @@
+# Native Windows DPI acceptance
+
+The existing Chromium tests cover effective 100%, 125%, 150% and 10k synthetic inventory. They do not prove native Windows/WebView2 behavior. On an actual Windows desktop, set Display > Scale to each value, restart or move the application to that monitor, obtain its PID in Task Manager, then run `scripts/release/verify-native-dpi.ps1 -ProcessId <PID> -ExpectedPercent 125 -OutputPath dpi-125.json` (repeat 100 and 150). Verify Library pagination, Health tabs, Discover, Mod Detail and onboarding at each actual scale; capture only the application window and omit private paths. Record layout pass/fail independently of the DPI probe. Do not mark the native gate passed based on browser DPR alone.
