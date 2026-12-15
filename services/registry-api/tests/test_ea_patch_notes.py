@@ -44,3 +44,14 @@ def test_failed_fetch_does_not_invent_release():
         report = collect(client, {"catalog_version": "test", "archive": [], "official_builds": []})
     assert report["errors"]
     assert report["candidates"] == []
+
+def test_exact_archive_suffix_does_not_match_another_platform_build():
+    history = {"catalog_version": "test", "archive": [
+        {"reported_version": "1.120.111.1220"},
+        {"reported_version": "1.120.111"}
+    ], "official_builds": [
+        {"platform": "windows", "version": "1.120.111.1030", "released_on": "2025-12-02", "source_url": URL}
+    ]}
+    with httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(503))) as client:
+        report = collect(client, history)
+    assert report["unresolved_archive"] == [{"reported_version": "1.120.111.1220"}]

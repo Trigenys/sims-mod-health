@@ -34,7 +34,6 @@ jobs:
       # The existing global conftest expects PostgreSQL; isolate parser tests.
       - run: pytest --noconftest tests/test_ea_patch_notes.py -q
   collect:
-    if: github.event_name != 'pull_request'
     needs: qualify-collector
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -49,7 +48,7 @@ jobs:
       - run: pip install -e .
       - name: Stage publisher observations
         env:
-          MODE: ${{ inputs.mode || 'recent' }}
+          MODE: ${{ github.event_name == 'pull_request' && 'sample' || inputs.mode || 'recent' }}
         run: python -m app.sources.ea_patch_notes --mode "$MODE" --output patch-candidates.json
       - uses: actions/upload-artifact@v6
         if: always()

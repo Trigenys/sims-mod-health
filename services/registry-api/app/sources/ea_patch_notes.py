@@ -18,6 +18,7 @@ from app.services.game_patch_history import load_history
 ROOT = "https://www.ea.com/games/the-sims/the-sims-4/news"
 MAX_BYTES = 4_000_000
 MAX_PAGES = 240
+LIVE_SAMPLE_URLS = (ROOT + "/update-12-10-2026", ROOT + "/update-3-17-2026")
 ARTICLE = re.compile(r"^/(?:en/|en-us/)?games/the-sims/the-sims-4/news/update-\d{1,2}-\d{1,2}-\d{2,4}/?$")
 DATE = re.compile(r"\bUpdate\s*:?\s*(\d{1,2})\s*/\s*(\d{1,2})\s*/\s*(\d{4})\b", re.I)
 BUILD = re.compile(r"\b(PC|Windows|Mac)\s*[:\-–]?\s*(1\.\d+\.\d+\.\d+)\b", re.I)
@@ -96,6 +97,9 @@ def date_urls(history: dict) -> set[str]:
     for entry in history["archive"]:
         day = date.fromisoformat(entry["reported_date"])
         result.add(f"{ROOT}/update-{day.month}-{day.day}-{day.year}")
+    for entry in history.get("community_builds", []):
+        day = date.fromisoformat(entry["released_on"])
+        result.add(f"{ROOT}/update-{day.month}-{day.day}-{day.year}")
     return result
 
 
@@ -117,15 +121,19 @@ def fetch(client: httpx.Client, url: str) -> str:
 def collect(client: httpx.Client, history: dict, mode: str = "recent") -> dict:
     errors: list[dict] = []
     urls: set[str] = set()
-    try:
-        urls.update(discover_links(fetch(client, ROOT)))
-    except (httpx.HTTPError, ValueError) as error:
-        errors.append({"url": ROOT, "reason": str(error)})
+    if mode == "sample":
+        urls.update(LIVE_SAMPLE_URLS)
+    else:
+        try:
+            urls.update(discover_links(fetch(client, ROOT)))
+        except (httpx.HTTPError, ValueError) as error:
+            errors.append({"url": ROOT, "reason": str(error)})
     if mode == "historical":
         urls.update(date_urls(history))
     # Revisit known recent source pages, including articles absent from the hub.
-    urls.update(row["source_url"] for row in history["official_builds"]
-                if allowed_article(row["source_url"]) and (mode == "historical" or row["released_on"] >= "2026-01-01"))
+    if mode != "sample":
+        urls.update(row["source_url"] for row in history["official_builds"]
+                    if allowed_article(row["source_url"]) and (mode == "historical" or row["released_on"] >= "2026-01-01"))
     known = {(r["platform"], r["version"]): r for r in history["official_builds"]}
     candidates, matches, conflicts = [], [], []
     observed: dict[tuple[str, str], dict] = {}
@@ -154,18 +162,20 @@ def collect(client: httpx.Client, history: dict, mode: str = "recent") -> dict:
     for rows in by_day.values():
         if len({r["version"] for r in rows}) > 1:
             conflicts.append({"same_day_builds": rows})
-    represented = {r["version"].rsplit(".", 1)[0] for r in [*known.values(), *candidates]}
-    unresolved = [r for r in history["archive"] if r["reported_version"] not in represented and r["reported_version"].rsplit(".", 1)[0] not in represented]
+    exact = {r["version"] for r in [*known.values(), *candidates]}
+    prefixes = {v.rsplit(".", 1)[0] for v in exact}
+    unresolved = [r for r in history["archive"] if r["reported_version"] not in (exact if r["reported_version"].count(".") == 3 else prefixes)]
+    unresolved_community = [r for r in history.get("community_builds", []) if (r["platform"], r["version"]) not in known and (r["platform"], r["version"]) not in observed]
     return {"schema_version": 1, "mode": mode, "catalog_version": history["catalog_version"],
             "retrieved_at": datetime.now(timezone.utc).isoformat(), "coverage": "partial",
             "requested_pages": min(len(urls), MAX_PAGES), "page_limit_reached": len(urls) > MAX_PAGES,
             "candidates": candidates, "matches": matches, "conflicts": conflicts,
-            "unresolved_archive": unresolved, "errors": errors}
+            "unresolved_archive": unresolved, "unresolved_community": unresolved_community, "errors": errors}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=["recent", "historical"], default="recent")
+    parser.add_argument("--mode", choices=["recent", "historical", "sample"], default="recent")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     with httpx.Client(timeout=12, headers={"User-Agent": "SimsModHealth-PatchHistory/1.0", "Accept": "text/html"}) as client:
@@ -173,6 +183,8 @@ def main() -> None:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({key: len(report[key]) for key in ("candidates", "matches", "conflicts", "unresolved_archive", "errors")}))
+    if args.mode == "sample" and (report["errors"] or len(report["matches"]) != 4 or report["conflicts"]):
+        raise SystemExit("Live publisher sample did not reproduce four verified builds")
     if not report["matches"] and not report["candidates"]:
         raise SystemExit("No publisher builds could be parsed; report retained for diagnosis")
 
