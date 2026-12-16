@@ -36,6 +36,7 @@ impl ScanMode {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ScanProgress {
     pub(crate) files_seen: u64,
+    pub(crate) total_files: u64,
     pub(crate) files_hashed: u64,
     pub(crate) files_skipped: u64,
     pub(crate) observations: u64,
@@ -263,12 +264,15 @@ where
         preserve_prefixes,
     } = collect_supported_files(mods_root, control);
 
+    let total_files = files.len() as u64;
     let mut progress = ScanProgress {
         files_seen: 0,
+        total_files,
         files_hashed: 0,
         files_skipped: 0,
         observations: 0,
     };
+    on_progress(&progress);
 
     for observation in observations {
         insert_observation(&transaction, scan_session_id, &observation)?;

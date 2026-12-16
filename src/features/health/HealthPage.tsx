@@ -804,8 +804,16 @@ function filterFindings(
 
 function isDuplicateFinding(finding: UnifiedFinding) {
   if (finding.kind !== "mod") return false;
-  const raw = finding.mod.badge.toLocaleLowerCase();
-  return raw.includes("duplicate") || raw.includes("doublon");
+  const rawBadge = finding.mod.badge.toLocaleLowerCase();
+  const localizedBadge = finding.badge.toLocaleLowerCase();
+  const rawDetail = finding.mod.detail.toLocaleLowerCase();
+  return (
+    rawBadge.includes("duplicate") ||
+    rawBadge.includes("doublon") ||
+    localizedBadge.includes("duplicate") ||
+    localizedBadge.includes("doublon") ||
+    rawDetail.includes("exact copies")
+  );
 }
 
 function isUnifiedUpdate(finding: UnifiedFinding) {

@@ -294,4 +294,34 @@ describe("OverviewPage", () => {
     expect(screen.queryByRole("button", { name: "Choose Mods folder and scan" })).not.toBeInTheDocument();
   });
 
+  it("displays real percentage and file counters from scanner progress events", async () => {
+    let emitProgress: ((p: { filesSeen: number; totalFiles?: number; filesHashed: number; filesSkipped: number; observations: number }) => void) | undefined;
+    const fakeGateway: OverviewGateway = {
+      load: vi.fn().mockResolvedValue(snapshot),
+      scanCurrent: vi.fn().mockResolvedValue(undefined),
+      scanSelected: vi.fn().mockResolvedValue(false),
+      subscribeProgress: vi.fn().mockImplementation(async (onProgress) => {
+        emitProgress = onProgress;
+        return () => undefined;
+      })
+    };
+
+    render(
+      <OverviewPage
+        gateway={fakeGateway}
+        contentGateway={contentGateway}
+        onStartGuide={vi.fn()}
+        onOpenHealth={vi.fn()}
+        onOpenLibrary={vi.fn()}
+      />
+    );
+
+    await screen.findByRole("heading", { name: "Overview" });
+    emitProgress?.({ filesSeen: 1204, totalFiles: 2407, filesHashed: 400, filesSkipped: 804, observations: 0 });
+
+    expect(await screen.findByText("50%")).toBeVisible();
+    expect(screen.getByText(/1,204 \/ 2,407 files/)).toBeVisible();
+    expect(screen.getByRole("progressbar", { name: "Scan progress" })).toHaveAttribute("aria-valuenow", "50");
+  });
+
 });

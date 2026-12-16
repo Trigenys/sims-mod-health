@@ -22,13 +22,6 @@ export function BrandLoader({ label, detail, compact = false }: BrandLoaderProps
         <strong>{label}</strong>
         {detail && <p>{detail}</p>}
       </div>
-      {!compact && (
-        <div className="smh-loader__skeletons" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </div>
-      )}
     </section>
   );
 }
