@@ -1018,10 +1018,11 @@ body {
 
 /* ---------- Health, Pack Grouping & Conflict Clarity ---------- */
 .health-tabs {
-  position: static;
-  z-index: auto;
+  position: sticky;
+  top: 64px;
+  z-index: 25;
   background: var(--color-surface);
-  box-shadow: none;
+  box-shadow: 0 -8px 0 0 var(--color-bg), 0 6px 14px -10px rgba(15, 23, 42, 0.14);
   margin-bottom: 14px;
 }
 
@@ -1029,13 +1030,13 @@ body {
 .health-layout--drawer .conflict-evidence-drawer,
 .health-layout--drawer .duplicate-detail-drawer {
   position: sticky;
-  top: 76px;
-  max-height: calc(100vh - 92px);
+  top: 120px;
+  max-height: calc(100vh - 136px);
   overflow: auto;
 }
 
 .health-table-wrap {
-  scroll-margin-top: 80px;
+  scroll-margin-top: 124px;
 }
 
 .health-table {
@@ -1043,7 +1044,12 @@ body {
 }
 
 .health-table thead th {
+  position: sticky;
+  top: 112px;
+  z-index: 15;
   font-size: var(--text-xs);
+  background: var(--color-surface-badge);
+  box-shadow: 0 1px 0 var(--color-line);
 }
 
 .health-table tbody th small {
