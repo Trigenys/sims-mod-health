@@ -13,6 +13,7 @@ type DuplicateDetailDrawerProps = {
   detailText: string;
   onClose: () => void;
   onOpenLibrary?: (query?: string) => void;
+  onQuarantined?: () => void;
   loadLocalSnapshot?: () => Promise<LocalLibrarySnapshot>;
 };
 
@@ -69,6 +70,7 @@ export function DuplicateDetailDrawer({
   detailText,
   onClose,
   onOpenLibrary,
+  onQuarantined,
   loadLocalSnapshot
 }: DuplicateDetailDrawerProps) {
   const { t } = useI18n();
@@ -78,6 +80,8 @@ export function DuplicateDetailDrawer({
   const [modsRoot, setModsRoot] = useState<string | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
+  const [keepPath, setKeepPath] = useState<string | null>(null);
+  const [quarantining, setQuarantining] = useState(false);
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -98,7 +102,10 @@ export function DuplicateDetailDrawer({
       .then((snapshot) => {
         if (!active) return;
         setModsRoot(snapshot.modsRoot);
-        setCopies(findMatchingCopies(snapshot.items, fileName));
+        const found = findMatchingCopies(snapshot.items, fileName);
+        setCopies(found);
+        const shortest = [...found].sort((a, b) => a.relativePath.length - b.relativePath.length)[0];
+        setKeepPath(shortest?.relativePath ?? null);
       })
       .catch(() => {
         if (!active) return;
@@ -133,6 +140,41 @@ export function DuplicateDetailDrawer({
   };
 
   const sharedHash = copies?.find((c) => c.sha256)?.sha256 ?? null;
+  const removableCopies =
+    copies && keepPath ? copies.filter((copy) => copy.relativePath !== keepPath) : [];
+  const canQuarantine = Boolean(sharedHash && keepPath && removableCopies.length > 0);
+
+  const quarantineExtras = async () => {
+    if (!canQuarantine || !sharedHash || !keepPath || quarantining) return;
+    setQuarantining(true);
+    try {
+      const result = await invoke<{
+        quarantinedCount: number;
+        quarantineDir: string;
+        keptPath: string;
+      }>("quarantine_duplicate_copies", {
+        keepRelativePath: keepPath,
+        removeRelativePaths: removableCopies.map((copy) => copy.relativePath),
+        expectedSha256: sharedHash
+      });
+      showToast(
+        t("{{count}} duplicate copies moved to quarantine", { count: result.quarantinedCount }),
+        "healthy"
+      );
+      onQuarantined?.();
+      onClose();
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      showToast(
+        msg.includes("game_is_running")
+          ? t("Close The Sims 4 before changing mod files")
+          : t("Could not quarantine duplicates"),
+        "warning"
+      );
+    } finally {
+      setQuarantining(false);
+    }
+  };
 
   return (
     <Panel
@@ -181,11 +223,25 @@ export function DuplicateDetailDrawer({
         ) : (
           <ul className="smh-stack-list">
             {copies.map((copy) => (
-              <li key={copy.id} className="smh-file-row">
-                <span className="smh-file-row__path">
+              <li
+                key={copy.id}
+                className={
+                  keepPath === copy.relativePath
+                    ? "smh-file-row smh-file-row--selected"
+                    : "smh-file-row"
+                }
+              >
+                <label className="smh-file-row__path smh-duplicate-radio">
+                  <input
+                    type="radio"
+                    name="keep-duplicate-copy"
+                    checked={keepPath === copy.relativePath}
+                    onChange={() => setKeepPath(copy.relativePath)}
+                    aria-label={t("Keep this copy")}
+                  />
                   <LineIcon name={copy.fileKind === "ts4script" ? "file-code" : "package"} size={15} />
                   <code title={copy.relativePath}>{copy.relativePath}</code>
-                </span>
+                </label>
                 <span className="smh-file-row__meta">
                   <span>{formatSize(copy.sizeBytes)}</span>
                   <button
@@ -212,6 +268,25 @@ export function DuplicateDetailDrawer({
           </ul>
         )}
       </section>
+
+      {canQuarantine && (
+        <div className="smh-quarantine-box">
+          <Button
+            variant="primary"
+            disabled={quarantining}
+            onClick={() => void quarantineExtras()}
+          >
+            {quarantining
+              ? t("Quarantining…")
+              : removableCopies.length === 1
+                ? t("Quarantine 1 duplicate copy")
+                : t("Quarantine {{count}} duplicate copies", { count: removableCopies.length })}
+          </Button>
+          <p className="smh-quarantine-box__note">
+            {t("Extra copies are moved to local quarantine (reversible), never permanently deleted.")}
+          </p>
+        </div>
+      )}
 
       {sharedHash && (
         <div className="conflict-evidence-section">

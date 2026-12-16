@@ -1,3 +1,5 @@
+pub(crate) mod thumbnail;
+
 use std::{
     fmt::{Display, Formatter},
     fs::File,

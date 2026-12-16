@@ -36,6 +36,7 @@ impl ScanMode {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ScanProgress {
     pub(crate) files_seen: u64,
+    pub(crate) total_files: u64,
     pub(crate) files_hashed: u64,
     pub(crate) files_skipped: u64,
     pub(crate) observations: u64,
@@ -263,12 +264,15 @@ where
         preserve_prefixes,
     } = collect_supported_files(mods_root, control);
 
+    let total_files = files.len() as u64;
     let mut progress = ScanProgress {
         files_seen: 0,
+        total_files,
         files_hashed: 0,
         files_skipped: 0,
         observations: 0,
     };
+    on_progress(&progress);
 
     for observation in observations {
         insert_observation(&transaction, scan_session_id, &observation)?;
@@ -600,13 +604,18 @@ fn finalize_inventory(
 }
 
 fn file_kind(path: &Path) -> Option<FileKind> {
-    let extension = path.extension()?.to_string_lossy().to_ascii_lowercase();
-
-    match extension.as_str() {
-        "package" => Some(FileKind::Package),
-        "ts4script" => Some(FileKind::Ts4Script),
-        _ => None,
+    let name = path.file_name()?.to_string_lossy().to_ascii_lowercase();
+    if name.ends_with(".package") || name.ends_with(".package.disabled") {
+        return Some(FileKind::Package);
     }
+    if name.ends_with(".ts4script") || name.ends_with(".ts4script.disabled") {
+        return Some(FileKind::Ts4Script);
+    }
+    None
+}
+
+fn is_disabled_path(relative_path: &str) -> bool {
+    relative_path.to_ascii_lowercase().ends_with(".disabled")
 }
 
 fn relative_string(root: &Path, path: &Path) -> Option<String> {
@@ -684,6 +693,11 @@ fn upsert_local_file(
     size_bytes: i64,
     modified_ns: Option<i64>,
 ) -> Result<i64, rusqlite::Error> {
+    let enabled: i64 = if is_disabled_path(relative_path) {
+        0
+    } else {
+        1
+    };
     let quick_fingerprint = format!(
         "metadata-v1:{size_bytes}:{}",
         modified_ns.map_or_else(|| "unknown".to_string(), |value| value.to_string())
@@ -694,15 +708,17 @@ fn upsert_local_file(
             installation_id,
             relative_path,
             file_kind,
+            enabled,
             first_seen_scan_id,
             last_seen_scan_id,
             size_bytes,
             modified_ns,
             quick_fingerprint
          )
-         VALUES (?1, ?2, ?3, ?4, ?4, ?5, ?6, ?7)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?5, ?6, ?7, ?8)
          ON CONFLICT(installation_id, relative_path) DO UPDATE SET
             file_kind = excluded.file_kind,
+            enabled = excluded.enabled,
             last_seen_scan_id = excluded.last_seen_scan_id,
             size_bytes = excluded.size_bytes,
             modified_ns = excluded.modified_ns,
@@ -712,6 +728,7 @@ fn upsert_local_file(
             installation_id,
             relative_path,
             file_kind.database_value(),
+            enabled,
             scan_session_id,
             size_bytes,
             modified_ns,

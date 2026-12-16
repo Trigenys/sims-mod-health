@@ -15,6 +15,7 @@ import {
   Download,
   ExternalLink,
   Eye,
+  EyeOff,
   FileCode,
   Folder,
   FolderOpen,
@@ -82,6 +83,7 @@ const iconMap: Record<string, LucideIcon> = {
   play: Play,
   pause: Pause,
   eye: Eye,
+  "eye-off": EyeOff,
   globe: Globe,
   "hard-drive": HardDrive,
   wrench: Wrench

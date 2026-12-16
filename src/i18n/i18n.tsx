@@ -1132,7 +1132,25 @@ const fr = {
   "Open in Explorer": "Ouvrir le dossier",
   "Opened folder in Explorer": "Dossier ouvert dans l’Explorateur",
   "Could not open folder in Explorer": "Impossible d’ouvrir le dossier dans l’Explorateur",
-  "File path copied": "Chemin du fichier copié"
+  "File path copied": "Chemin du fichier copié",
+  "Discovering files…": "Découverte des fichiers…",
+  "Scanning your library…": "Analyse de votre bibliothèque…",
+  "{{seen}} / {{total}} files · {{hashed}} hashed · {{skipped}} unchanged": "{{seen}} / {{total}} fichiers · {{hashed}} hachés · {{skipped}} inchangés",
+  "{{percent}}%": "{{percent}} %",
+  "Disable mod": "Désactiver le mod",
+  "Enable mod": "Activer le mod",
+  "Mod disabled (.disabled)": "Mod désactivé (.disabled)",
+  "Mod enabled": "Mod réactivé",
+  "Close The Sims 4 before changing mod files": "Fermez Les Sims 4 avant de modifier vos fichiers de mods",
+  "Could not toggle mod state": "Impossible de modifier l’état du mod",
+  "Keep this copy": "Garder cette copie",
+  "Quarantine {{count}} duplicate copies": "Mettre {{count}} doublons en quarantaine",
+  "Quarantine 1 duplicate copy": "Mettre 1 doublon en quarantaine",
+  "Quarantining…": "Mise en quarantaine…",
+  "Extra copies are moved to local quarantine (reversible), never permanently deleted.": "Les copies en trop sont déplacées en quarantaine locale (récupérables), jamais supprimées définitivement.",
+  "{{count}} duplicate copies moved to quarantine": "{{count}} doublon(s) déplacé(s) en quarantaine",
+  "Could not quarantine duplicates": "Impossible de mettre les doublons en quarantaine",
+  "Updating…": "Mise à jour…"
 } as const;
 
 export type TranslationKey = keyof typeof fr;
