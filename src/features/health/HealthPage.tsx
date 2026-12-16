@@ -487,6 +487,14 @@ export function HealthPage({
           detailText={selectedDuplicate.detail}
           onClose={() => setSelectedDuplicate(null)}
           onOpenLibrary={onOpenLibrary}
+          onQuarantined={() => {
+            void Promise.all([gateway.load(), contentGateway.loadHealth()]).then(
+              ([next, content]) => {
+                setSnapshot(next);
+                setContentHealth(content);
+              }
+            );
+          }}
           loadLocalSnapshot={loadLocalSnapshot}
         />
       ) : null}

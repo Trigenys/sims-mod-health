@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Topbar } from "../../components/layout/Topbar";
 import { Button } from "../../components/ui/Button";
 import { LineIcon } from "../../components/ui/LineIcon";
+import { ModThumbnail } from "../../components/ui/ModThumbnail";
 import { Panel } from "../../components/ui/Panel";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { useToast } from "../../components/ui/Toast";
@@ -44,6 +45,9 @@ export function ModDetailPage({
   const [activeTab, setActiveTab] = useState<DetailTab>("summary");
   const [reviewOpen, setReviewOpen] = useState(false);
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
+  const [isEnabled, setIsEnabled] = useState(item.enabled);
+  const [primaryPath, setPrimaryPath] = useState(item.localFiles?.[0] ?? null);
+  const [toggling, setToggling] = useState(false);
   const health = item.health;
 
   const identityLabel =
@@ -88,6 +92,30 @@ export function ModDetailPage({
     }
   };
 
+  const toggleEnabled = async () => {
+    if (!primaryPath || toggling) return;
+    setToggling(true);
+    try {
+      const next = await invoke<{ relativePath: string; enabled: boolean }>("toggle_mod_enabled", {
+        relativePath: primaryPath,
+        enabled: !isEnabled
+      });
+      setIsEnabled(next.enabled);
+      setPrimaryPath(next.relativePath);
+      showToast(next.enabled ? t("Mod enabled") : t("Mod disabled (.disabled)"), "healthy");
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      showToast(
+        msg.includes("game_is_running")
+          ? t("Close The Sims 4 before changing mod files")
+          : t("Could not toggle mod state"),
+        "warning"
+      );
+    } finally {
+      setToggling(false);
+    }
+  };
+
   const openUpdateTab = () => {
     setReviewOpen(true);
     if (item.liveInventory) {
@@ -119,9 +147,11 @@ export function ModDetailPage({
 
       <section className="detail-hero" aria-labelledby="mod-detail-title">
         <div className="detail-hero__identity">
-          <span className="detail-monogram" aria-hidden="true">
-            {item.canonicalName.slice(0, 2).toUpperCase()}
-          </span>
+          <ModThumbnail
+            relativePath={primaryPath}
+            fallback={item.canonicalName.slice(0, 2).toUpperCase()}
+            size="lg"
+          />
           <div>
             <p className="eyebrow">
               <LineIcon name={item.kind === "Script mod" ? "file-code" : "package"} />
@@ -134,7 +164,7 @@ export function ModDetailPage({
             <h1 id="mod-detail-title">{item.canonicalName}</h1>
             <p className="detail-hero__meta">
               {tx(item.creator)} · {tx(item.category)} · {tx(item.kind)} ·{" "}
-              {item.enabled ? t("Enabled") : t("Disabled")}
+              {isEnabled ? t("Enabled") : t("Disabled")}
             </p>
             {item.whatItDoes && (
               <p className="detail-hero__purpose">
@@ -147,6 +177,19 @@ export function ModDetailPage({
         <div className="detail-hero__status">
           <StatusBadge tone={item.tone}>{tx(item.status)}</StatusBadge>
           <div className="smh-action-row">
+            {primaryPath && (item.liveInventory || isTauri()) && (
+              <Button
+                variant="secondary"
+                disabled={toggling}
+                onClick={() => void toggleEnabled()}
+              >
+                {toggling
+                  ? t("Updating…")
+                  : isEnabled
+                    ? t("Disable mod")
+                    : t("Enable mod")}
+              </Button>
+            )}
             {canReviewUpdate && (
               <Button variant="primary" onClick={openUpdateTab}>
                 {t("Review update")}

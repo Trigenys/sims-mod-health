@@ -3,6 +3,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { Topbar } from "../../components/layout/Topbar";
 import { BrandLoader } from "../../components/ui/BrandLoader";
 import { LineIcon } from "../../components/ui/LineIcon";
+import { ModThumbnail } from "../../components/ui/ModThumbnail";
 import { PaginationBar, type PageSize } from "../../components/ui/PaginationBar";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { useToast } from "../../components/ui/Toast";
@@ -452,6 +453,20 @@ export function LibraryPage({
                 <LineIcon name="help-circle" size={14} />
                 <span>{t("Unidentified")}</span>
               </button>
+              <button
+                type="button"
+                className={
+                  state.filters.enabled === "Disabled"
+                    ? "smh-chip smh-chip--active"
+                    : "smh-chip"
+                }
+                onClick={() =>
+                  updateFilter("enabled", state.filters.enabled === "Disabled" ? "All" : "Disabled")
+                }
+              >
+                <LineIcon name="eye-off" size={14} />
+                <span>{t("Disabled")}</span>
+              </button>
             </div>
 
             <div className="filter-strip">
@@ -630,14 +645,16 @@ function LibraryRow({
   return (
     <button
       type="button"
-      className="library-row"
+      className={item.enabled ? "library-row" : "library-row library-row--disabled"}
       onClick={() => onOpen(item)}
       aria-label={t("Open {{name}}", { name: item.canonicalName })}
     >
       <span className="library-row__identity">
-        <span className="library-avatar" aria-hidden="true">
-          {item.canonicalName.slice(0, 2).toUpperCase()}
-        </span>
+        <ModThumbnail
+          relativePath={item.localFiles?.[0]}
+          fallback={item.canonicalName.slice(0, 2).toUpperCase()}
+          size="sm"
+        />
         <span>
           <strong>{item.canonicalName}</strong>
           <small>

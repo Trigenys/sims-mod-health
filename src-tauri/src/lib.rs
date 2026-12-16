@@ -14,6 +14,7 @@ mod installation_plan;
 mod installation_rehearsal;
 mod library;
 mod live_installation;
+mod mod_actions;
 mod mod_install_transaction;
 mod mods_gate;
 mod mutation;
@@ -1025,6 +1026,68 @@ fn reveal_mod_file(state: State<'_, AppState>, relative_path: String) -> Result<
     }
 }
 
+#[tauri::command]
+async fn toggle_mod_enabled(
+    state: State<'_, AppState>,
+    relative_path: String,
+    enabled: bool,
+) -> Result<mod_actions::ToggleModResult, String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        mod_actions::toggle_mod_enabled(&database, &relative_path, enabled)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn quarantine_duplicate_copies(
+    state: State<'_, AppState>,
+    keep_relative_path: String,
+    remove_relative_paths: Vec<String>,
+    expected_sha256: String,
+) -> Result<mod_actions::QuarantineDuplicatesResult, String> {
+    let database = state.database_path.clone();
+    let app_data = state.app_data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        mod_actions::quarantine_duplicate_copies(
+            &database,
+            &app_data,
+            &keep_relative_path,
+            &remove_relative_paths,
+            &expected_sha256,
+        )
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn get_mod_thumbnail(
+    state: State<'_, AppState>,
+    relative_path: String,
+) -> Result<Option<String>, String> {
+    let database = state.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let lower = relative_path.trim().to_ascii_lowercase();
+        if !lower.ends_with(".package") && !lower.ends_with(".package.disabled") {
+            return Ok(None);
+        }
+        let connection = storage::open(&database).map_err(|error| error.to_string())?;
+        let mods_root: String = connection
+            .query_row(
+                "SELECT mods_root FROM installations ORDER BY last_seen_at DESC, id DESC LIMIT 1",
+                [],
+                |row| row.get(0),
+            )
+            .map_err(|_| "installation_not_found".to_string())?;
+        let target = mod_actions::resolve_confined_file(Path::new(&mods_root), &relative_path)?;
+        dbpf::thumbnail::extract_thumbnail_data_uri(&target)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -1105,7 +1168,10 @@ pub fn run() {
             get_bulk_preparation_inspection,
             list_exact_duplicates,
             analyze_local_conflicts,
-            reveal_mod_file
+            reveal_mod_file,
+            toggle_mod_enabled,
+            quarantine_duplicate_copies,
+            get_mod_thumbnail
         ])
         .run(tauri::generate_context!())
         .expect("error while running Tauri application");
