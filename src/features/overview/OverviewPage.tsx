@@ -42,7 +42,8 @@ export function OverviewPage({
   contentGateway = gameContentGateway,
   onOpenSettings, onStartGuide, onOpenHealth, onOpenDiscover, onOpenLibrary, onGlobalSearch
 }: OverviewPageProps) {
-  const { t, tx } = useI18n();
+  const { t, tx, locale } = useI18n();
+  const formatCount = (value: number) => value.toLocaleString(locale === "fr" ? "fr-FR" : "en-US");
   const [data, setData] = useState<OverviewSnapshot | null>(null);
   const [gameContent, setGameContent] = useState<GameContentHealthSnapshot | null>(null);
   const [progress, setProgress] = useState<ScanProgress | null>(null);
@@ -115,19 +116,33 @@ export function OverviewPage({
     return <OverviewLoading />;
   }
 
-  const liveProgress = progress ?? {
-    filesSeen: data.scan.filesSeen,
-    filesHashed: data.scan.filesHashed,
-    filesSkipped: data.scan.filesSkipped,
-    observations: data.scan.observations
-  };
-  const scanPercent = scanning
-    ? liveProgress.filesSeen === 0
-      ? 8
-      : Math.min(94, Math.max(12, Math.round((liveProgress.filesHashed + liveProgress.filesSkipped) / liveProgress.filesSeen * 100)))
+  const liveProgress = progress;
+  const hasRealTotal = Boolean(liveProgress && liveProgress.totalFiles && liveProgress.totalFiles > 0);
+  const scanPercent: number | null = scanning
+    ? !liveProgress
+      ? 0
+      : hasRealTotal
+        ? Math.min(100, Math.round((liveProgress.filesSeen / (liveProgress.totalFiles ?? 1)) * 100))
+        : liveProgress.filesSeen === 0
+          ? 0
+          : null
     : data.scan.status === "completed"
       ? 100
-      : 24;
+      : 0;
+  const scanProgressCopy = !liveProgress || (liveProgress.filesSeen === 0 && !hasRealTotal)
+    ? t("Discovering files…")
+    : hasRealTotal
+      ? t("{{seen}} / {{total}} files · {{hashed}} hashed · {{skipped}} unchanged", {
+          seen: formatCount(liveProgress.filesSeen),
+          total: formatCount(liveProgress.totalFiles ?? 0),
+          hashed: formatCount(liveProgress.filesHashed),
+          skipped: formatCount(liveProgress.filesSkipped)
+        })
+      : t("{{seen}} seen · {{hashed}} hashed · {{skipped}} unchanged", {
+          seen: formatCount(liveProgress.filesSeen),
+          hashed: formatCount(liveProgress.filesHashed),
+          skipped: formatCount(liveProgress.filesSkipped)
+        });
 
   const measurement = gameContentMeasurement(gameContent, data.gameVersion);
   const overallHealthScore = measurement.compatibilityReady ? data.healthScore : null;
@@ -153,14 +168,36 @@ export function OverviewPage({
         onSearchSubmit={onGlobalSearch}
       />}
 
+      {scanning && (
+        <section className="smh-scan-progress-card" role="status" aria-live="polite" aria-label={t("Scan progress")}>
+          <div className="smh-scan-progress-card__header">
+            <strong>{t("Scanning your library…")}</strong>
+            {scanPercent !== null && (
+              <span className="smh-scan-progress-card__percent">
+                {t("{{percent}}%", { percent: scanPercent })}
+              </span>
+            )}
+          </div>
+          <div
+            className={scanPercent === null || (!liveProgress && scanning) ? "scan-meter scan-meter--indeterminate" : "scan-meter"}
+            role="progressbar"
+            aria-label={t("Scan progress")}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={scanPercent ?? undefined}
+          >
+            <span style={{ width: (scanPercent ?? 35) + "%" }} />
+          </div>
+          <p className="scan-progress-copy">{scanProgressCopy}</p>
+        </section>
+      )}
+
       {onStartGuide && onOpenHealth && onOpenLibrary && <QuickStartDashboard data={data} gameVersion={measurement.version} attention={unifiedAttention} scanning={scanning} onSetup={onStartGuide} onScan={() => void runScan()} onHealth={onOpenHealth} onLibrary={onOpenLibrary} />}
       <OverviewStateBanner data={data} scanning={scanning} scanError={scanError} compact={Boolean(onStartGuide)} />
 
       {!data.hasInstallation ? (
         <SimsSetupPanel onScanComplete={refresh} />
-      ) : onStartGuide && onOpenHealth && onOpenLibrary ? (
-        scanning && <div className="scan-meter" role="progressbar" aria-label={t("Scan progress")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={scanPercent}><span style={{ width: scanPercent + "%" }} /></div>
-      ) : (
+      ) : onStartGuide && onOpenHealth && onOpenLibrary ? null : (
         <>
           <section className="page-heading" aria-labelledby="overview-title">
             <div>
@@ -297,19 +334,20 @@ export function OverviewPage({
               </div>
 
               <div
-                className="scan-meter"
+                className={scanPercent === null ? "scan-meter scan-meter--indeterminate" : "scan-meter"}
                 role="progressbar"
                 aria-label={t("Scan progress")}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                aria-valuenow={scanPercent}
+                aria-valuenow={scanPercent ?? undefined}
               >
-                <span style={{ width: scanPercent + "%" }} />
+                <span style={{ width: (scanPercent ?? 35) + "%" }} />
               </div>
 
               {scanning && (
                 <p className="scan-progress-copy" role="status">
-                  {t("{{seen}} seen · {{hashed}} hashed · {{skipped}} unchanged", { seen: liveProgress.filesSeen, hashed: liveProgress.filesHashed, skipped: liveProgress.filesSkipped })}
+                  {scanPercent !== null ? t("{{percent}}%", { percent: scanPercent }) + " · " : ""}
+                  {scanProgressCopy}
                 </p>
               )}
 
@@ -370,7 +408,8 @@ function OverviewStateBanner({
   scanError: string | null;
   compact?: boolean;
 }) {
-  const { t, tx } = useI18n();
+  const { t, tx, locale } = useI18n();
+  const formatCount = (value: number) => value.toLocaleString(locale === "fr" ? "fr-FR" : "en-US");
   const notices = useMemo(() => {
     const result: { tone: string; title: string; detail: string }[] = [];
 

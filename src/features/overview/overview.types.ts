@@ -87,6 +87,7 @@ export type OverviewSnapshot = {
 
 export type ScanProgress = {
   filesSeen: number;
+  totalFiles?: number;
   filesHashed: number;
   filesSkipped: number;
   observations: number;

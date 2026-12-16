@@ -1132,7 +1132,11 @@ const fr = {
   "Open in Explorer": "Ouvrir le dossier",
   "Opened folder in Explorer": "Dossier ouvert dans l’Explorateur",
   "Could not open folder in Explorer": "Impossible d’ouvrir le dossier dans l’Explorateur",
-  "File path copied": "Chemin du fichier copié"
+  "File path copied": "Chemin du fichier copié",
+  "Discovering files…": "Découverte des fichiers…",
+  "Scanning your library…": "Analyse de votre bibliothèque…",
+  "{{seen}} / {{total}} files · {{hashed}} hashed · {{skipped}} unchanged": "{{seen}} / {{total}} fichiers · {{hashed}} hachés · {{skipped}} inchangés",
+  "{{percent}}%": "{{percent}} %"
 } as const;
 
 export type TranslationKey = keyof typeof fr;
